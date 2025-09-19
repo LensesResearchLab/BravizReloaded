@@ -35,6 +35,8 @@ import os, argparse, sys, pydicom, numpy as np
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
+# GUI (Tkinter) se importa perezosamente en la función main_gui
+
 
 def z_of(ds: pydicom.dataset.FileDataset) -> float:
     """Obtiene una coordenada Z consistente para ordenar cortes.
@@ -62,7 +64,114 @@ def z_of(ds: pydicom.dataset.FileDataset) -> float:
 
 
 
-def load_series(series_dir: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+def _classify_series_modality(ds: pydicom.dataset.FileDataset) -> str:
+    """Intenta clasificar la modalidad/contraste de RM o tipo de serie.
+
+    Usa heurísticas sobre `SeriesDescription`, `ProtocolName`, `ImageType` y `Modality`.
+    Devuelve etiquetas como: "T1", "T2", "FLAIR", "DTI", "FA", "MD", "Aparc", "Wmparc",
+    "MRI", o "Desconocida".
+    """
+    desc = str(getattr(ds, "SeriesDescription", "")).upper()
+    proto = str(getattr(ds, "ProtocolName", "")).upper()
+    itype = "|".join(list(getattr(ds, "ImageType", []))).upper()
+
+    def hay(k: str) -> bool:
+        return (k in desc) or (k in proto) or (k in itype)
+
+    if hay("FLAIR"):
+        return "FLAIR"
+    if hay("T1"):
+        return "T1"
+    if hay("T2"):
+        return "T2"
+    if any(hay(k) for k in ("FA", "FRACTIONAL ANISOTROPY")):
+        return "FA"
+    if any(hay(k) for k in ("MD", "MEAN DIFFUSIVITY")):
+        return "MD"
+    if any(hay(k) for k in ("DTI", "DIFFUSION")):
+        return "DTI"
+    if hay("APARC"):
+        return "Aparc"
+    if hay("WMPARC"):
+        return "Wmparc"
+    if hay("MR") or str(getattr(ds, "Modality", "")).upper() == "MR":
+        return "MRI"
+    return "Desconocida"
+
+
+def list_series_in_dir(series_dir: str) -> Tuple[Optional[List[Dict[str, Any]]], Optional[str]]:
+    """Lista series detectadas en un directorio con metadatos para selección en GUI.
+
+    No lee píxeles (rápido); devuelve id, descripción, tamaño aproximado, num de instancias,
+    bandera de localizer y etiqueta de modalidad inferida.
+    """
+    if not os.path.isdir(series_dir):
+        return None, f"Directorio no encontrado: {series_dir}"
+
+    entries = [f for f in os.listdir(series_dir) if not f.startswith(".")]
+    paths = [os.path.join(series_dir, f) for f in entries if os.path.isfile(os.path.join(series_dir, f))]
+    if not paths:
+        return None, f"No se encontraron archivos en: {series_dir}"
+
+    datasets_hdr: List[pydicom.dataset.FileDataset] = []
+    for p in paths:
+        try:
+            datasets_hdr.append(pydicom.dcmread(p, stop_before_pixels=True))
+        except Exception:
+            # ignorar archivos no DICOM
+            pass
+    if not datasets_hdr:
+        return None, "No se pudieron leer encabezados DICOM válidos."
+
+    def series_key(ds: pydicom.dataset.FileDataset) -> str:
+        sid = getattr(ds, "SeriesInstanceUID", None)
+        if sid is None:
+            sid = f"{getattr(ds, 'StudyInstanceUID', 'NA')}|{getattr(ds, 'SeriesNumber', '0')}"
+        return str(sid)
+
+    groups: Dict[str, List[pydicom.dataset.FileDataset]] = {}
+    for ds in datasets_hdr:
+        groups.setdefault(series_key(ds), []).append(ds)
+
+    series_list: List[Dict[str, Any]] = []
+    for sid, dss in groups.items():
+        # Orden estable para tomar un ejemplo representativo
+        try:
+            dss.sort(key=z_of)
+        except Exception:
+            pass
+        sample = dss[0]
+        desc = str(getattr(sample, "SeriesDescription", "Sin descripción"))
+        itype = "".join(getattr(sample, "ImageType", []))
+        is_localizer = any(k in desc.upper() for k in ("LOCALIZER", "SCOUT")) or "LOCALIZER" in itype.upper()
+        modality_label = _classify_series_modality(sample)
+        # tamaño aproximado
+        shape = None
+        try:
+            r = int(getattr(sample, "Rows", 0))
+            c = int(getattr(sample, "Columns", 0))
+            if r and c:
+                shape = (r, c)
+        except Exception:
+            shape = None
+        series_list.append({
+            "id": sid,
+            "description": desc,
+            "num_instances": len(dss),
+            "target_shape": shape,
+            "is_localizer": is_localizer,
+            "modality_label": modality_label,
+        })
+
+    def sort_key(info: Dict[str, Any]) -> Tuple[int, int, int]:
+        area = (info["target_shape"][0] * info["target_shape"][1]) if info["target_shape"] else 0
+        return (0 if info["is_localizer"] else 1, area, info["num_instances"])
+
+    series_list.sort(key=sort_key, reverse=True)
+    return series_list, None
+
+
+def load_series(series_dir: str, preferred_series_id: Optional[str] = None) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """Carga una serie DICOM desde un directorio y la apila en un volumen.
 
     Qué hace
@@ -165,8 +274,13 @@ def load_series(series_dir: str) -> Tuple[Optional[Dict[str, Any]], Optional[str
             info["area"],
             info["num_instances"],
         )
-    chosen = max(series_infos, key=sort_key)
-    datasets = groups[chosen["id"]]
+    # Permitir selección manual por id si se provee
+    if preferred_series_id and preferred_series_id in groups:
+        chosen = next(s for s in series_infos if s["id"] == preferred_series_id)
+        datasets = groups[preferred_series_id]
+    else:
+        chosen = max(series_infos, key=sort_key)
+        datasets = groups[chosen["id"]]
 
     # Ordenar por posición en Z dentro de la serie elegida
     datasets.sort(key=z_of)
@@ -204,6 +318,9 @@ def load_series(series_dir: str) -> Tuple[Optional[Dict[str, Any]], Optional[str
     dz = float(getattr(datasets_filtered[0], "SpacingBetweenSlices", getattr(datasets_filtered[0], "SliceThickness", 1)))
     spacing = (dz, px[0], px[1])
 
+    # Enriquecer con etiqueta de modalidad inferida
+    modality_label = _classify_series_modality(datasets_filtered[0])
+
     state = {
         "dir": series_dir,
         "datasets": datasets_filtered,
@@ -227,6 +344,8 @@ def load_series(series_dir: str) -> Tuple[Optional[Dict[str, Any]], Optional[str
             "target_shape": chosen["target_shape"],
             "is_localizer": chosen["is_localizer"],
         },
+        "series_id": chosen["id"],
+        "series_modality_label": modality_label,
     }
 
     return state, None
@@ -248,6 +367,8 @@ def print_summary(state):
     print("  Esto representa: número de cortes en eje Z, alto (Y) y ancho (X) por imagen.")
     print(f"- Spacing (dz, dy, dx) en mm: {spacing}")
     print("  dz: distancia entre cortes; dy/dx: tamaño del píxel en el plano.")
+    if state.get("series_modality_label"):
+        print(f"- Modalidad inferida: {state['series_modality_label']}  |  SeriesID: {state.get('series_id','N/A')}")
     if state.get("series_overview"):
         print("- Series detectadas en la carpeta:")
         for i, s in enumerate(state["series_overview"], 1):
@@ -352,6 +473,7 @@ def visualize_slices_2d(state):
         return
 
     stack = state["stack"].astype(np.float32)
+    modality_label = state.get("series_modality_label", "")
 
     # Normalización por percentiles para evitar que valores extremos arruinen el contraste
     p_low, p_high = np.percentile(stack, [0.5, 99.5])
@@ -366,7 +488,16 @@ def visualize_slices_2d(state):
 
     fig, ax = plt.subplots()
     plt.subplots_adjust(bottom=0.18)
-    im = ax.imshow(stack[index], cmap="gray", vmin=vmin, vmax=vmax, interpolation="nearest", aspect=aspect)
+    # Si es un labelmap (aparcamientos, segmentaciones), usar colormap discreto
+    if modality_label.lower() in ("aparc", "wmparc"):
+        try:
+            import matplotlib
+            cmap = matplotlib.cm.get_cmap("tab20", 20)
+        except Exception:
+            cmap = "tab20"
+        im = ax.imshow(stack[index], cmap=cmap, interpolation="nearest", aspect=aspect)
+    else:
+        im = ax.imshow(stack[index], cmap="gray", vmin=vmin, vmax=vmax, interpolation="nearest", aspect=aspect)
     ax.set_title(f"Slice {index+1}/{z_dim}")
     ax.set_xlabel("X (px)")
     ax.set_ylabel("Y (px)")
@@ -432,7 +563,8 @@ def menu_loop(initial_dir=None):
         print("3) Ver metadatos (primer slice)")
         print("4) Visualizar 2D por capas (Matplotlib)")
         print("5) Visualizar 3D (Plotly)")
-        print("6) Salir")
+        print("6) Elegir modalidad/serie y recargar")
+        print("7) Salir")
         choice = input("Seleccione una opción: ").strip()
 
         if choice == "1":
@@ -464,6 +596,27 @@ def menu_loop(initial_dir=None):
             else:
                 visualize_volume_3d(state)
         elif choice == "6":
+            base_dir = state["dir"] if state else input("Ruta del directorio con DICOMs para listar series: ").strip()
+            series_list, err = list_series_in_dir(base_dir)
+            if err:
+                print(err)
+            else:
+                print("Series disponibles:")
+                for i, s in enumerate(series_list, 1):
+                    print(f"  {i}) {s['modality_label']:<9} | {s['description']} | {s['num_instances']} inst | id={s['id']}")
+                sel = input("Seleccione número de serie a cargar: ").strip()
+                try:
+                    idx = int(sel) - 1
+                    chosen = series_list[idx]
+                    state, err = load_series(base_dir, preferred_series_id=chosen['id'])
+                    if err:
+                        print(err)
+                        state = None
+                    else:
+                        print_summary(state)
+                except Exception:
+                    print("Selección no válida.")
+        elif choice == "7":
             print("Saliendo...")
             break
         else:
@@ -478,9 +631,139 @@ if __name__ == "__main__":
         default=None,
         help="Directorio que contiene la serie DICOM (opcional)",
     )
+    parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="Abrir interfaz gráfica (Tkinter)",
+    )
     args = parser.parse_args()
     try:
-        # Si se pasa --dir/-d, intenta cargar esa carpeta al iniciar el menú
-        menu_loop(args.dir)
+        if args.gui:
+            # Cargar GUI
+            def main_gui(initial_dir: Optional[str] = None):
+                try:
+                    import tkinter as tk
+                    from tkinter import ttk, filedialog, messagebox
+                except Exception as e:
+                    print("No se pudo cargar Tkinter.", e, file=sys.stderr)
+                    sys.exit(1)
+
+                class BravizGUI:
+                    def __init__(self, root: tk.Tk, initial_dir: Optional[str] = None):
+                        self.root = root
+                        self.root.title("Braviz DICOM Viewer")
+                        self.series_dir: Optional[str] = initial_dir
+                        self.series_list: List[Dict[str, Any]] = []
+                        self.loaded_state: Optional[Dict[str, Any]] = None
+
+                        frm = ttk.Frame(root, padding=10)
+                        frm.grid(row=0, column=0, sticky="nsew")
+                        root.columnconfigure(0, weight=1)
+                        root.rowconfigure(0, weight=1)
+
+                        # fila 0: selección de carpeta
+                        self.dir_var = tk.StringVar(value=self.series_dir or "")
+                        ttk.Label(frm, text="Carpeta DICOM:").grid(row=0, column=0, sticky="w")
+                        self.dir_entry = ttk.Entry(frm, textvariable=self.dir_var, width=60)
+                        self.dir_entry.grid(row=0, column=1, sticky="we", padx=5)
+                        frm.columnconfigure(1, weight=1)
+                        ttk.Button(frm, text="Elegir...", command=self.choose_dir).grid(row=0, column=2)
+                        ttk.Button(frm, text="Listar series", command=self.refresh_series).grid(row=0, column=3, padx=5)
+
+                        # fila 1: tabla/lista de series
+                        columns = ("idx", "mod", "desc", "inst", "shape", "id")
+                        self.tree = ttk.Treeview(frm, columns=columns, show="headings", height=10)
+                        self.tree.heading("idx", text="#")
+                        self.tree.heading("mod", text="Modalidad")
+                        self.tree.heading("desc", text="Descripción")
+                        self.tree.heading("inst", text="Instancias")
+                        self.tree.heading("shape", text="Tamaño")
+                        self.tree.heading("id", text="SeriesID")
+                        self.tree.column("idx", width=40, anchor="center")
+                        self.tree.column("mod", width=90, anchor="w")
+                        self.tree.column("desc", width=260, anchor="w")
+                        self.tree.column("inst", width=90, anchor="center")
+                        self.tree.column("shape", width=120, anchor="center")
+                        self.tree.column("id", width=260, anchor="w")
+                        self.tree.grid(row=1, column=0, columnspan=4, sticky="nsew", pady=8)
+                        frm.rowconfigure(1, weight=1)
+
+                        # fila 2: acciones
+                        ttk.Button(frm, text="Cargar serie seleccionada", command=self.load_selected).grid(row=2, column=0, pady=4, sticky="w")
+                        ttk.Button(frm, text="Visualizar 2D", command=self.open_2d).grid(row=2, column=1, pady=4, sticky="w")
+                        ttk.Button(frm, text="Visualizar 3D", command=self.open_3d).grid(row=2, column=2, pady=4, sticky="w")
+                        ttk.Button(frm, text="Resumen", command=self.show_summary).grid(row=2, column=3, pady=4, sticky="e")
+
+                        if self.series_dir:
+                            self.refresh_series()
+
+                    def choose_dir(self):
+                        d = filedialog.askdirectory()
+                        if not d:
+                            return
+                        self.series_dir = d
+                        self.dir_var.set(d)
+                        self.refresh_series()
+
+                    def refresh_series(self):
+                        if not self.series_dir or not os.path.isdir(self.series_dir):
+                            messagebox.showerror("Error", "Seleccione una carpeta válida.")
+                            return
+                        self.tree.delete(*self.tree.get_children())
+                        lst, err = list_series_in_dir(self.series_dir)
+                        if err:
+                            messagebox.showerror("Error", err)
+                            return
+                        self.series_list = lst or []
+                        for i, s in enumerate(self.series_list, 1):
+                            shape = s["target_shape"]
+                            shape_str = f"{shape[0]}x{shape[1]}" if shape else "?"
+                            self.tree.insert("", "end", values=(i, s["modality_label"], s["description"], s["num_instances"], shape_str, s["id"]))
+
+                    def load_selected(self):
+                        sel = self.tree.selection()
+                        if not sel:
+                            messagebox.showwarning("Atención", "Seleccione una serie en la lista.")
+                            return
+                        idx = self.tree.index(sel[0])
+                        chosen = self.series_list[idx]
+                        state, err = load_series(self.series_dir, preferred_series_id=chosen['id'])
+                        if err:
+                            messagebox.showerror("Error", err)
+                            return
+                        self.loaded_state = state
+                        messagebox.showinfo("OK", f"Serie cargada: {state['series_chosen']['description']}")
+
+                    def open_2d(self):
+                        if not self.loaded_state:
+                            messagebox.showwarning("Atención", "Cargue primero una serie.")
+                            return
+                        visualize_slices_2d(self.loaded_state)
+
+                    def open_3d(self):
+                        if not self.loaded_state:
+                            messagebox.showwarning("Atención", "Cargue primero una serie.")
+                            return
+                        visualize_volume_3d(self.loaded_state)
+
+                    def show_summary(self):
+                        if not self.loaded_state:
+                            messagebox.showwarning("Atención", "Cargue primero una serie.")
+                            return
+                        # Mostrar en consola y un popup corto
+                        print_summary(self.loaded_state)
+                        s = self.loaded_state
+                        msg = f"Volumen: {s['stack'].shape}\nSpacing: {s['spacing']}\nModalidad: {s.get('series_modality_label','?')}"
+                        messagebox.showinfo("Resumen", msg)
+
+                root = tk.Tk()
+                BravizGUI(root, initial_dir)
+                root.geometry("960x520")
+                root.mainloop()
+
+            main_gui(args.dir)
+        else:
+            # CLI clásica
+            menu_loop(args.dir)
     except KeyboardInterrupt:
         print("\nSaliendo...")
