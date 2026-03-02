@@ -17,9 +17,9 @@
 ##############################################################################
 
 
-from __future__ import division
+
 from scipy import io as sio
-from itertools import izip
+
 from collections import namedtuple
 import numpy as np
 
@@ -41,7 +41,7 @@ def get_contrasts_dict(spm_file_path):
     contrasts_info = spm_struct["xCon"]
     n_contrasts = contrasts_info.shape[1]
     contrast_names = {}
-    for i in xrange(n_contrasts):
+    for i in range(n_contrasts):
         contrast_names[i + 1] = contrasts_info[0, i]["name"][0]
     return contrast_names
 
@@ -75,7 +75,7 @@ class SpmFileReader(object):
         contrasts_info = spm_struct["xCon"]
         n_contrasts = contrasts_info.shape[1]
         contrasts = {}
-        for i in xrange(n_contrasts):
+        for i in range(n_contrasts):
             name = contrasts_info[0, i]["name"][0]
             design = contrasts_info[0, i]["c"].squeeze()
             stat = contrasts_info[0, i]["STAT"][0]
@@ -87,10 +87,10 @@ class SpmFileReader(object):
         session = self.spm["Sess"]
         n_conds = session["U"][0, 0].shape[1]
         conditions = []
-        for i in xrange(n_conds):
+        for i in range(n_conds):
             session_info = session["U"][0, 0][0, i]
             cond_name = session_info["name"][0, 0][0]
-            cond_onsets = session_info["ons"][:, 0].astype(np.int)
+            cond_onsets = session_info["ons"][:, 0].astype(np.int64)
             cond_durations = session_info["dur"][:, 0]
             cond = ConditionInfo(cond_name, cond_onsets, cond_durations)
             conditions.append(cond)
@@ -170,7 +170,7 @@ class SpmFileReader(object):
         if self.__experiment_samples is None:
             self.get_time_vector()
         condition = np.zeros(self.__experiment_samples)
-        for onset, duration in izip(cond_onsets, cond_durations):
+        for onset, duration in zip(cond_onsets, cond_durations):
             onset_d = onset * \
                 tr_divisions if units == "scans" else int(onset / time_bin)
             #onset_d = onset if units == "scans" else int(round(onset/tr))
@@ -188,5 +188,5 @@ class SpmFileReader(object):
             A dictionary with contrast indexes (starting at 1) for keys and contrast names for values
         """
         contrasts = self.contrasts
-        contrast_names = dict(((k, v.name) for k, v in contrasts.iteritems()))
+        contrast_names = dict(((k, v.name) for k, v in contrasts.items()))
         return contrast_names

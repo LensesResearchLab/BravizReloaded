@@ -18,7 +18,7 @@
 
 
 """Maptplotlib widgets which represent scalars in several charts"""
-from __future__ import division, print_function
+
 
 import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -26,7 +26,7 @@ from matplotlib.backend_bases import key_press_handler
 from matplotlib.text import Text as matplotlib_text
 
 from matplotlib.figure import Figure
-from itertools import izip
+
 from braviz.utilities import ignored
 from braviz.interaction import ransac
 
@@ -182,7 +182,7 @@ class BarPlot(object):
         lines: coordinates for lines
         dashes True or False array, indicating if the corresponding line should be dashed"""
         self.hlines = []
-        for pos, dash in izip(lines, dashes):
+        for pos, dash in zip(lines, dashes):
             ls = '-'
             if dash is True:
                 ls = ':'
@@ -236,7 +236,7 @@ class BarPlot(object):
             a.set_xlim(-0.5, 0.5)
             self.bar_names = ['']
         else:
-            bar_positions = range(len(self.bar_heights))
+            bar_positions = list(range(len(self.bar_heights)))
             a.set_xlim(-0.5, len(bar_positions) - 0.5)
 
         self.bar_positions = bar_positions
@@ -249,13 +249,13 @@ class BarPlot(object):
             self.show()
             return
         #colors = [self.color_function(x,y) for x,y in izip(self.bar_heights,self.bar_names)]
-        colors = map(self.color_function, self.bar_heights, self.bar_names)
+        colors = list(map(self.color_function, self.bar_heights, self.bar_names))
         if self.style == 'bars':
             if self.back_bars is not None:
-                back_heights, back_widths = zip(*self.back_bars)
+                back_heights, back_widths = list(zip(*self.back_bars))
                 back_names = self.back_codes
-                back_colors = map(
-                    self.color_function, back_heights, back_names)
+                back_colors = list(map(
+                    self.color_function, back_heights, back_names))
                 back_positions = np.cumsum([0] + list(back_widths))
                 back_positions = back_positions[:-1]
                 back_positions = np.subtract(back_positions, 0.8)
@@ -270,7 +270,7 @@ class BarPlot(object):
                       error_kw={'elinewidth': 3, 'ecolor': 'k', 'barsabove': True, 'capsize': 5, 'capthick': 3})
             patches = a.bar(
                 bar_positions, self.bar_heights, color=colors, align='center', yerr=self.yerror)
-            self.pos2name_dict = dict(izip(bar_positions, self.bar_names))
+            self.pos2name_dict = dict(zip(bar_positions, self.bar_names))
             if self.highlight is not None:
                 try:
                     highlighted_rect = patches[self.highlight]
@@ -307,7 +307,7 @@ class BarPlot(object):
         self.bars.remove()
         self.bar_heights = new_heights
         #colors = [self.color_function(x,y) for x,y in izip(self.bar_heights,self.bar_names)]
-        colors = map(self.color_function, self.bar_heights, self.bar_names)
+        colors = list(map(self.color_function, self.bar_heights, self.bar_names))
         a = self.axis
         bar_positions = self.bar_positions
         if self.style == 'bars':
@@ -461,7 +461,7 @@ class ScatterPlot(object):
         self.y_values = y_values
         self.x_values = x_values
         if names is None:
-            self.__data_names = range(len(x_values))
+            self.__data_names = list(range(len(x_values)))
         else:
             self.__data_names = names
         for i, name in enumerate(self.__data_names):
@@ -476,8 +476,8 @@ class ScatterPlot(object):
         a.set_xlim(self.x_limits[0], self.x_limits[1])
         a.set_xlabel(self.x_label)
         a.set_ylabel(self.y_label)
-        colors = map(self.__color_fun, izip(self.x_values, self.y_values),
-                     self.__data_names)
+        colors = list(map(self.__color_fun, zip(self.x_values, self.y_values),
+                     self.__data_names))
         sizes = [20] * len(self.x_values)
         linewidths = [0] * len(self.x_values)
         if self.__highlited is not None:
@@ -491,19 +491,19 @@ class ScatterPlot(object):
         reg_line, r_value = self.get_regression_line(
             None, self.x_values, self.y_values)
 
-        a.plot(self.x_limits, map(reg_line, self.x_limits),
+        a.plot(self.x_limits, list(map(reg_line, self.x_limits)),
                c='k', label="all (r=%.2f)" % r_value)
         if self.__groups_dict is not None:
-            groups = set(self.__groups_dict.itervalues())
+            groups = set(self.__groups_dict.values())
             x_data = np.array(self.x_values)
             y_data = np.array(self.y_values)
             for g in groups:
-                g_idxs = filter(lambda i: self.__groups_dict[
-                                self.__data_names[i]] == g, xrange(len(self.__data_names)))
+                g_idxs = [i for i in range(len(self.__data_names)) if self.__groups_dict[
+                                self.__data_names[i]] == g]
                 # reg_line,r=calculate_regression_line(x_data[g_idxs],y_data[g_idxs])
                 reg_line, r = self.get_regression_line(
                     g, x_data[g_idxs], y_data[g_idxs])
-                a.plot(self.x_limits, map(reg_line, self.x_limits),
+                a.plot(self.x_limits, list(map(reg_line, self.x_limits)),
                        c=self.__color_fun(0, g), label="%s (r=%.2f)" % (g, r))
         leg = a.legend(fontsize='small', fancybox=True)
         leg.get_frame().set_alpha(0.7)
@@ -650,7 +650,7 @@ class SpiderPlot(object):
         self.data_dict = data_dict
         # check dimensions
         N = None
-        for v in data_dict.itervalues():
+        for v in data_dict.values():
             if N is None:
                 N = len(v)
             assert(len(v) == N)
@@ -669,7 +669,7 @@ class SpiderPlot(object):
     def set_groups(self, groups_dict):
         """Divides the data into different groups,
         groups_dict should contain the same keys as the data_dict from set_data, values define groups"""
-        self.__groups = set(groups_dict.itervalues())
+        self.__groups = set(groups_dict.values())
         self.__groups_dict = groups_dict
 
     def set_color_fun(self, color_fun):
@@ -688,7 +688,7 @@ class SpiderPlot(object):
                                         axisbg='w', projection='radar', label=g)
             filtered_keys = []
             pickers_dict = {}
-            for k, val in self.data_dict.iteritems():
+            for k, val in self.data_dict.items():
                 if self.__groups_dict.get(k) == g:
                     filtered_keys.append(k)
                     col = self.color_fun(val, k)
@@ -785,7 +785,7 @@ class SpiderPlot(object):
     def get_custom_picker_function(filtered_keys2, pickers_dict2):
         """picks the outer web which stills traps the mouse"""
         filtered_keys = filtered_keys2[:]
-        pickers_dict = dict(pickers_dict2.iteritems())
+        pickers_dict = dict(iter(pickers_dict2.items()))
 
         def custom_pick(artist, event=None):
             if event.ydata is None:
@@ -807,7 +807,7 @@ class SpiderPlot(object):
 
 
 if __name__ == '__main__':
-    import Tkinter as tk
+    import tkinter as tk
     import random
     root = tk.Tk()
     bar_plot = BarPlot()
@@ -824,19 +824,19 @@ if __name__ == '__main__':
     def color_fun(value, key):
         import seaborn
         color_array = seaborn.color_palette("BrBG",10)
-        return map(lambda x: x / 255.0, color_array[key])
+        return [x / 255.0 for x in color_array[key]]
     spider_plot.set_color_fun(color_fun)
 
     def recalc():
-        test_data = [random.randrange(1, 10) for i in xrange(10)]
+        test_data = [random.randrange(1, 10) for i in range(10)]
         highlight = random.randrange(0, 10)
-        bar_plot.set_data(test_data, range(10), 2)
+        bar_plot.set_data(test_data, list(range(10)), 2)
         bar_plot.set_higlight_index(highlight)
         bar_plot.set_y_limits(0, 10)
         bar_plot.paint_bar_chart()
 
-        test_data_x = [random.random() for i in xrange(10)]
-        test_data_y = [random.random() * 2 for i in xrange(10)]
+        test_data_x = [random.random() for i in range(10)]
+        test_data_y = [random.random() * 2 for i in range(10)]
         scatter_plot.set_limits((0, 1), (0, 2))
         scatter_plot.set_data(test_data_x, test_data_y)
         scatter_plot.set_higlight_index(highlight)
@@ -845,9 +845,9 @@ if __name__ == '__main__':
         N = random.randrange(3, 10)
 
         spider_test_data = {}
-        for i in xrange(10):
-            spider_test_data[i] = [random.random() for j in xrange(N)]
-        spider_plot.set_data(spider_test_data, range(N))
+        for i in range(10):
+            spider_test_data[i] = [random.random() for j in range(N)]
+        spider_plot.set_data(spider_test_data, list(range(N)))
         spider_plot.set_highlighted_key(highlight)
         spider_plot.draw_spider()
 

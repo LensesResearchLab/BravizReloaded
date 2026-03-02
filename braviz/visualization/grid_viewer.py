@@ -19,10 +19,10 @@
 
 """A class for displaying multiple solids organized in a grid, and related functions"""
 
-from __future__ import print_function
-from __future__ import division
+
+
 import math
-from itertools import izip
+
 import gc
 import logging
 
@@ -323,7 +323,7 @@ class GridView(vtk.vtkRenderWindow):
         self.clear_selection()
         for act in self.__picking_dict:
             act.SetVisibility(0)
-        for f_id, polydata in data_dict.iteritems():
+        for f_id, polydata in data_dict.items():
             # center polydata
             if hasattr(polydata, '__iter__'):
                 polydata = merge_polydata(polydata)
@@ -339,12 +339,12 @@ class GridView(vtk.vtkRenderWindow):
             trans.Update()
             polydata2 = trans.GetOutput()
             self.__poly_data_dict[f_id] = polydata2
-            if not self.__mapper_dict.has_key(f_id):
+            if f_id not in self.__mapper_dict:
                 mapper = vtk.vtkPolyDataMapper()
                 self.__mapper_dict[f_id] = mapper
             mapper = self.__mapper_dict[f_id]
             mapper.SetInputData(polydata2)
-            if not self.__actors_dict.has_key(f_id):
+            if f_id not in self.__actors_dict:
                 #actor = vtk.vtkActor()
                 if self.__use__lod is True:
                     actor = vtk.vtkLODProp3D()
@@ -415,7 +415,7 @@ class GridView(vtk.vtkRenderWindow):
         """messages_dict must be a dictionary containing names and messages"""
         # for key, message in messages_dict.iteritems():
         #    self.balloon_w.AddBalloon(self.__actors_dict[key], message)
-        for key, actor in self.__actors_dict.iteritems():
+        for key, actor in self.__actors_dict.items():
             self.balloon_w.AddBalloon(actor, messages_dict.get(key, key))
 
     def sort(self, sorted_ids, title=None, overlay=False):
@@ -472,15 +472,15 @@ class GridView(vtk.vtkRenderWindow):
         if scalar_colors is True, the first argument is ommited
         the opacity value will be applied to all actors"""
         self.__color_function = color_function
-        for subj, ac in self.__actors_dict.iteritems():
+        for subj, ac in self.__actors_dict.items():
             prop = self.__prop_dict[ac]
             prop.SetColor(color_function(subj))
             prop.SetOpacity(opacity)
         if scalar_colors is True:
-            for mapper in self.__mapper_dict.itervalues():
+            for mapper in self.__mapper_dict.values():
                 mapper.ScalarVisibilityOn()
         else:
-            for mapper in self.__mapper_dict.itervalues():
+            for mapper in self.__mapper_dict.values():
                 mapper.ScalarVisibilityOff()
         self.__opacity = opacity
 
@@ -608,7 +608,7 @@ class GridView(vtk.vtkRenderWindow):
         data_list = []
         self.__mini_scatter_dict.clear()
         reverse_scatter_dict = {}
-        for i, (key, val) in enumerate(data_dict.iteritems()):
+        for i, (key, val) in enumerate(data_dict.items()):
             self.__mini_scatter_dict[key] = i
             reverse_scatter_dict[i] = key
             data_list.append(val)
@@ -662,7 +662,7 @@ class GridView(vtk.vtkRenderWindow):
             self.remove_labels(True)
             labels_dict = self.__labels_dict
 
-        for key, value in labels_dict.iteritems():
+        for key, value in labels_dict.items():
             try:
                 center_point = self.__actors_dict[key].GetPosition()
             except:
@@ -701,7 +701,7 @@ class GridView(vtk.vtkRenderWindow):
     def remove_labels(self, partial=False):
         """Removes the labels associated to each object
         if partial is True, only the actors are removed """
-        for caption in self.__captions_dict.itervalues():
+        for caption in self.__captions_dict.values():
             self.ren.RemoveViewProp(caption)
         self.__captions_dict.clear()
         if partial is False:
@@ -729,12 +729,12 @@ if __name__ == '__main__':
         sp.Update()
         test_data[i] = sp.GetOutput()
     test.set_data(test_data)
-    test.sort(range(2, 10))
+    test.sort(list(range(2, 10)))
     test.reset_camera()
     import random
 
     def rand_color(f_id):
-        return [random.random() for _ in xrange(3)]
+        return [random.random() for _ in range(3)]
 
     messages = {}
     for i in range(10):
@@ -749,17 +749,17 @@ if __name__ == '__main__':
     test_iren.SetRenderWindow(test)
     test.set_interactor(test_iren)
     test.start_interaction()
-    ids = range(10)
+    ids = list(range(10))
     random.shuffle(ids)
     test.sort(ids)
     test.reset_camera()
     test.set_sort_message_visibility(True)
     test.update_sort_message('hola')
     data = [(random.random(), random.random()) for i in range(10)]
-    data_dict = dict(izip(range(10), data))
+    data_dict = dict(zip(list(range(10)), data))
     test.update_mini_scatter(data_dict)
     test.set_mini_scatter_visible(True)
-    labels_dict = dict(izip(range(10), ['probando'] * 10))
+    labels_dict = dict(zip(list(range(10)), ['probando'] * 10))
     test.start_interaction()
     test.add_labels(labels_dict)
     test.Render()

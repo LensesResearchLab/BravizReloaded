@@ -17,11 +17,11 @@
 ##############################################################################
 
 
-from __future__ import division
+
 import itertools
 import os
 import logging
-from itertools import izip
+
 
 import vtk
 import nibabel as nib
@@ -61,7 +61,7 @@ def get_color(tens, i=-1):
 
 def encode_chars(chars_tuple):
     """Encode a tuple of three chars into a long ing"""
-    chars_tuple = map(int, chars_tuple)
+    chars_tuple = list(map(int, chars_tuple))
     r, g, b = chars_tuple
     # g=b=0
     # g=random.randint(0,255)
@@ -89,7 +89,7 @@ def readTensorImage(tensor_file, fa_file=None, min_fa=0.3):
     img = nib.load(tensor_file)
     shape = img.get_shape()
     points = [(i, j, k) for i, j, k in itertools.product(
-        range(shape[0]), range(shape[1]), range(shape[2]))]
+        list(range(shape[0])), list(range(shape[1])), list(range(shape[2])))]
     # print "points = %d"%len(points)
     img_data = img.get_data()
     get_tensor = tensorFromImgData(img_data)
@@ -98,9 +98,9 @@ def readTensorImage(tensor_file, fa_file=None, min_fa=0.3):
     # Scale to make them closer to 1
     if fa_file:
         tensors = [np.dot(t, 2e9 * fa_data[p])
-                   for t, p in izip(tensors, points)]
+                   for t, p in zip(tensors, points)]
     else:
-        tensors = [np.dot(t, 2e9) for t, p in izip(tensors, points)]
+        tensors = [np.dot(t, 2e9) for t, p in zip(tensors, points)]
     vtk_points = vtk.vtkPoints()
     farray = vtk.vtkFloatArray()
     farray.SetNumberOfComponents(9)
@@ -111,7 +111,7 @@ def readTensorImage(tensor_file, fa_file=None, min_fa=0.3):
             return x > min_fa
     else:
         filtro = lambda x: 0
-    for i, (p, t) in enumerate(itertools.ifilter(filtro, izip(points, tensors))):
+    for i, (p, t) in enumerate(filter(filtro, zip(points, tensors))):
         # for i,(p,t) in enumerate(izip(points,tensors)):
         vtk_points.InsertPoint(i, p)
         farray.InsertTuple(i, t)
@@ -123,7 +123,7 @@ def readTensorImage(tensor_file, fa_file=None, min_fa=0.3):
     colors.SetNumberOfComponents(1)
     colors.SetName('Encoded RGB_scalars')
     colors.SetNumberOfTuples(farray.GetNumberOfTuples())
-    for i in xrange(farray.GetNumberOfTuples()):
+    for i in range(farray.GetNumberOfTuples()):
         color = get_color(farray.GetTuple(i), i)
         colors.SetTupleValue(i, [encode_chars(color), ])
 

@@ -18,7 +18,7 @@
 
 
 """Visualizations based on vtkCharts"""
-from __future__ import division
+
 import logging
 
 import vtk
@@ -87,7 +87,7 @@ class LinePlot(vtk.vtkContextActor):
         arrX.SetName("X_axis")
         table.AddColumn(arrX)
 
-        for i in xrange(len(values) - 1):
+        for i in range(len(values) - 1):
             arrS = vtk.vtkFloatArray()
             arrS.SetName("Signal_%d" % i)
             table.AddColumn(arrS)
@@ -95,7 +95,7 @@ class LinePlot(vtk.vtkContextActor):
         table.SetNumberOfRows(len(values[0]))
         try:
             for c, column in enumerate(values):
-                for i in xrange(len(values[0])):
+                for i in range(len(values[0])):
                     table.SetValue(i, c, float(column[i]))
         except IndexError:
             log = logging.getLogger(__name__)
@@ -103,7 +103,7 @@ class LinePlot(vtk.vtkContextActor):
             raise Exception("All arrays in values must have the same length")
         # create line plots
         self.chart.ClearPlots()
-        for signal in xrange(1, len(values)):
+        for signal in range(1, len(values)):
             line_plot = self.chart.AddPlot(vtk.vtkChart.LINE)
             line_plot.SetInputData(table, 0, signal)
             if color is not None and color[signal - 1] is not None:
@@ -526,9 +526,9 @@ class multi_bar_plot(vtk.vtkContextView):
     def set_lines(self, line_pos, dashed=None):
         """Dashed must be a true or false array of the same length as line_pos"""
         if dashed and len(dashed) == len(line_pos):
-            lines = zip(line_pos, dashed)
+            lines = list(zip(line_pos, dashed))
         else:
-            lines = zip(line_pos, [False] * len(line_pos))
+            lines = list(zip(line_pos, [False] * len(line_pos)))
         self.lines = lines
         return True
 
@@ -567,7 +567,7 @@ class multi_bar_plot(vtk.vtkContextView):
             if self.enphasis is not None:
                 enph_vect[self.enphasis] = True
             positions = [x_2 + x for x in range(len(data))]
-            all_values = zip(positions, data, codes, enph_vect)
+            all_values = list(zip(positions, data, codes, enph_vect))
             for pos, d, code, enph in all_values:
                 self.chart.SetBarWidthFraction(b)
                 bar_n = self.__add_bar2(
@@ -699,13 +699,13 @@ class mini_scatter_plot(vtk.vtkContextActor):
         """sets colors for the dots"""
         if type(color[0]) == float:
             rgb_color = np.dot(color, 255)
-            color = map(int, rgb_color)
+            color = list(map(int, rgb_color))
         self.color = color
 
     def add_correlation(self, data):
         """Adds a regression line"""
         from scipy.stats import linregress
-        x, y = zip(*data)
+        x, y = list(zip(*data))
         if len(x) < 2:
             return
         slope, intercept, r_value, p_value, std_err = linregress(x, y)

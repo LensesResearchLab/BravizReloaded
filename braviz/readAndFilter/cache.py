@@ -65,7 +65,7 @@ def cache_function(cache_container):
                         log.info("freeing cache")
                         try:
                             while mem > 0.9 * f.cache_container.max_cache:
-                                for i in xrange(len(f.cache) // 10 + 1):
+                                for i in range(len(f.cache) // 10 + 1):
                                     rem_key, val = f.cache.popitem(last=False)
                                     # print "removing %s with access time=
                                     # %s"%(rem_key,val[1])

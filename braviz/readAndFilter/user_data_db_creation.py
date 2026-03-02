@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import print_function
+
 import sys
 
 from braviz.readAndFilter.tabular_data import get_connection
@@ -116,7 +116,7 @@ def update_current_applications(conn=None):
     add_q = "INSERT INTO applications VALUES (?,?)"
     update_q = "UPDATE OR ABORT applications SET exec_name = ? WHERE app_idx = ?"
     with conn:
-        for k, v in applications.iteritems():
+        for k, v in applications.items():
             v2 = db_dict.get(k)
             if v2 is None:
                 conn.execute(add_q, (k, v))

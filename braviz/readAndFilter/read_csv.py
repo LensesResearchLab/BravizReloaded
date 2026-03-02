@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 from collections import namedtuple
 import logging
 
@@ -246,7 +246,7 @@ def read_free_surfer_csv_file(file_name, row, search_col=None, col=None):
                     # Now we must parse each line
                     l2 = l.split(' ')
                     # remove empty
-                    l2 = filter(lambda x: len(x) > 0, l2)
+                    l2 = [x for x in l2 if len(x) > 0]
                     # compare with row
                     if l2[search_col_index] == row:
                         if col is None:

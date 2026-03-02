@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import print_function
+
 import braviz
 from braviz.readAndFilter.tabular_data import get_connection
 

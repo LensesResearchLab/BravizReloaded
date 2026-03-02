@@ -19,7 +19,7 @@
 
 __author__ = 'Diego'
 
-import cPickle
+import pickle
 
 from braviz.readAndFilter.tabular_data import get_connection
 from braviz.readAndFilter.tabular_data import retry_write
@@ -116,7 +116,7 @@ def save_checkpoints_bundle(bundle_name, operation_is_and, waypoints):
     else:
         btype = 2
 
-    data = buffer(cPickle.dumps(waypoints, 2))
+    data = pickle.dumps(waypoints, 2)
     q = """INSERT OR FAIL INTO fiber_bundles (bundle_name, bundle_type, bundle_data) VALUES (?,?,?) """
     conn = get_connection()
     conn.execute(q, (bundle_name, btype, data))
@@ -156,7 +156,7 @@ def save_logic_bundle(bundle_name, logic_tree_dict):
         logic_tree_dict (dict) : Dictionary describing the bundle, see :func:`.get_logic_bundle_dict`
 
     """
-    tree_blob = buffer(cPickle.dumps(logic_tree_dict, 2))
+    tree_blob = pickle.dumps(logic_tree_dict, 2)
     q = """INSERT OR FAIL INTO fiber_bundles (bundle_name, bundle_type, bundle_data) VALUES (?,10,?) """
     con = get_connection()
     con.execute(q, (bundle_name, tree_blob))
@@ -200,7 +200,7 @@ def get_logic_bundle_dict(bundle_id=None, bundle_name=None):
     if r1 is None:
         raise Exception("Fiber doesn't exist")
     data_buf = r1[0]
-    data_dict = cPickle.loads(str(data_buf))
+    data_dict = pickle.loads(str(data_buf))
     return data_dict
 
 

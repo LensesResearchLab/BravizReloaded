@@ -17,13 +17,13 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 __author__ = 'Diego'
 
 from pandas.io import sql
 import pandas as pd
-import cPickle
+import pickle
 import logging
 import os
 import braviz.readAndFilter
@@ -83,7 +83,7 @@ def update_scenario(scenario_id, name=None, description=None, scenario_data=None
         conn.execute(
             "UPDATE scenarios SET scn_desc = ? WHERE scn_id = ?", (description, scenario_id))
     if scenario_data is not None:
-        scenario_data = buffer(cPickle.dumps(scenario_data))
+        scenario_data = pickle.dumps(scenario_data)
         conn.execute(
             "UPDATE scenarios SET scn_data = ? WHERE scn_id = ?", (scenario_data, scenario_id))
     if application is not None:
@@ -142,11 +142,11 @@ def get_scenario_data_dict(scn_id):
     """
     res = _get_scenario_data(scn_id)
     try:
-        scn_dict = json.loads(unicode(res))
+        scn_dict = json.loads(str(res))
     except TypeError as e:
         logger = logging.getLogger(__name__)
         logger.warning("scenario in old format")
-        scn_dict = cPickle.loads(str(res))
+        scn_dict = pickle.loads(str(res))
     return scn_dict
 
 
@@ -213,8 +213,7 @@ def save_sub_sample(name, elements, description):
     name = str(name)
     description = str(description)
     size = len(elements)
-    str_data = cPickle.dumps(elements, 2)
-    str_data = buffer(str_data)
+    str_data = pickle.dumps(elements, 2)
     conn = get_connection()
     q = "INSERT INTO subj_samples (sample_name, sample_desc, sample_data, sample_size) VALUES (?,?,?,?)"
     conn.execute(q, (name, description, str_data, size))
@@ -305,7 +304,7 @@ def get_sample_data(sample_idx):
     if res is None:
         raise Exception("Invalid sample index")
     data_str = res[0]
-    data = cPickle.loads(str(data_str))
+    data = pickle.loads(str(data_str))
     return data
 
 

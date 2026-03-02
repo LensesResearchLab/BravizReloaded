@@ -20,7 +20,7 @@
 """Contains a class for accessing Braviz configuration from configuration files and functions to access such files"""
 
 import os
-from ConfigParser import RawConfigParser
+from configparser import RawConfigParser
 import logging
 
 import vtk
@@ -44,7 +44,7 @@ class BravizConfig(RawConfigParser):
         """
         back_string = self.get('VTK', 'background')
         back_list = back_string.split(' ')
-        back_nums = map(float, back_list)
+        back_nums = list(map(float, back_list))
         return tuple(back_nums)
 
     def get_interaction_style(self):
@@ -59,7 +59,7 @@ class BravizConfig(RawConfigParser):
             vtkInteractorStyle class
         """
         vtk_attrs = dir(vtk)
-        upper_vtk_attrs = map(lambda x: x.upper(), vtk_attrs)
+        upper_vtk_attrs = [x.upper() for x in vtk_attrs]
         custom_interactor_style = self.get('VTK', 'interaction_style')
         interaction_style = 'vtkInteractorStyle%s' % custom_interactor_style
         try:

@@ -18,7 +18,7 @@
 
 
 """Contains functions for transforming ColorBrewer schemes into lookuptables"""
-from __future__ import division
+
 import logging
 
 import vtk

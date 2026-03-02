@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import division, print_function
+
 
 import json
 import logging
@@ -81,7 +81,7 @@ class ParallelCoordinatesHandler(tornado.web.RequestHandler):
         conf = get_apps_config()
         variables = conf.get_default_variables()
         var_keys = ("nom1", "nom2", "ratio1", "ratio2")
-        all_vars = map(variables.get, var_keys)
+        all_vars = list(map(variables.get, var_keys))
         codes = [tab_data.get_var_idx(v) for v in all_vars if v is not None]
         def_vars = ",".join(str(c) for c in codes if c is not None)
         return def_vars
@@ -93,7 +93,7 @@ class ParallelCoordinatesHandler(tornado.web.RequestHandler):
             vars_s = ParallelCoordinatesHandler.get_default_vars()
             self.default_variables = vars_s
         sample_idx = self.get_query_argument("sample", None)
-        variables = map(int, vars_s.split(","))
+        variables = list(map(int, vars_s.split(",")))
         traits_idx_json = json.dumps(variables[1:])
         cath_idx = variables[0]
 
@@ -123,7 +123,7 @@ class ParallelCoordinatesHandler(tornado.web.RequestHandler):
 
         labels = tab_data.get_labels_dict(variables[0])
 
-        for i, (k, v) in enumerate(labels.iteritems()):
+        for i, (k, v) in enumerate(labels.items()):
             if v is None or len(v) == 0:
                 v = "level_%d" % i
             elif v[0].isdigit():
@@ -137,7 +137,7 @@ class ParallelCoordinatesHandler(tornado.web.RequestHandler):
 
         json_data = data.to_json(orient="records")
 
-        caths = labels.values()
+        caths = list(labels.values())
         caths_json = json.dumps(list(caths))
 
         # 1: cathegories, -1: code
@@ -161,7 +161,7 @@ class ParallelCoordinatesHandler(tornado.web.RequestHandler):
             self.send_error(409)
         else:
             log.info("Name is unique")
-            subj_list = map(int, subjs.split(","))
+            subj_list = list(map(int, subjs.split(",")))
             log.info(subj_list)
             user_data.save_sub_sample(name, subj_list, desc)
             self.write("ok")
@@ -210,7 +210,7 @@ class ParallelCoordsDataHandler(tornado.web.RequestHandler):
             data.columns = cols2
         labels = tab_data.get_labels_dict(vars_list[0])
         # sanitize label name
-        for i, (k, v) in enumerate(labels.iteritems()):
+        for i, (k, v) in enumerate(labels.items()):
             if v is None:
                 labels[k] = "label%s" % k
             if v is None or len(v) == 0:
@@ -222,7 +222,7 @@ class ParallelCoordsDataHandler(tornado.web.RequestHandler):
         data[col0] = data[col0].map(labels)
         data["code"] = data.index
         data_dict = data.to_dict("records")
-        cats = labels.values()
+        cats = list(labels.values())
 
         attrs = list(data.columns[1:-1])
 
@@ -272,10 +272,10 @@ class SubjectSwitchHandler(tornado.web.RequestHandler):
         sample_names = [(i, samples_df.sample_name[i]) for i in samples_df.index]
         sample = self.get_argument("sample", None)
         if sample is None:
-            subjs = [unicode(s) for s in tab_data.get_subjects()]
+            subjs = [str(s) for s in tab_data.get_subjects()]
             sample_id = ""
         else:
-            subjs = [unicode(s) for s in sorted(user_data.get_sample_data(sample))]
+            subjs = [str(s) for s in sorted(user_data.get_sample_data(sample))]
             sample_id = sample
 
         self.render("subject_switch.html", subjs=subjs, samples=sample_names, sample_id=sample_id)
@@ -301,7 +301,7 @@ class HistogramHandler(tornado.web.RequestHandler):
         df.dropna(inplace=True)
         df["index"]=df.index.astype(str)
         labels = tab_data.get_labels_dict(var_name=color_name)
-        for i, (k, v) in enumerate(labels.iteritems()):
+        for i, (k, v) in enumerate(labels.items()):
             if v is None or len(v) == 0:
                 v = "level_%d" % i
             labels[k] = v
@@ -342,7 +342,7 @@ class HistogramDataHandler(tornado.web.RequestHandler):
         df.dropna(inplace=True)
         df["index"]=df.index.astype(str)
         labels = tab_data.get_labels_dict(var_idx=color_index)
-        for i, (k, v) in enumerate(labels.iteritems()):
+        for i, (k, v) in enumerate(labels.items()):
             if v is None or len(v) == 0:
                 v = "level_%d" % i
             labels[k] = v
@@ -435,7 +435,7 @@ class SessionDataHandler(tornado.web.RequestHandler):
                                                        "date":c.date.strftime(self.full_time),
                                                        "text":c.annotation,
                                                        })
-            sorted_events =  sorted(events.itervalues(),key=lambda x:x["full_date"])
+            sorted_events =  sorted(iter(events.values()),key=lambda x:x["full_date"])
             app_ids = {}
             for e in sorted_events:
                 app = e["application"]
@@ -558,7 +558,7 @@ class SliceViewerHandler(tornado.web.RequestHandler):
         self.images += [("LABEL/"+n,n) for n in sorted(labels)]
         self.images += [("/".join(("FMRI",n,str(ci))),"FMRI-"+n.title()+": "+cn)
                         for n in sorted(fmri)
-                        for ci, cn in fmri_contrasts[n].iteritems()
+                        for ci, cn in fmri_contrasts[n].items()
                         ]
 
     def get(self):
@@ -634,7 +634,7 @@ class SliceViewerDataHandler(tornado.web.RequestHandler):
     def get_slice_img(self, subj, slice_number, orientation, coordinates, img_type, img_name):
             import braviz.readAndFilter.images
             import braviz.visualization.fmri_view
-            from cStringIO import StringIO
+            from io import BytesIO
             import PIL.Image
             import numpy as np
             import vtk
@@ -683,7 +683,7 @@ class SliceViewerDataHandler(tornado.web.RequestHandler):
                 slice_img = np_img[:, :, slice_number].astype(np.uint8)
 
             pillow_img = PIL.Image.fromarray(slice_img)
-            out_buffer = StringIO()
+            out_buffer = BytesIO()
             pillow_img.save(out_buffer,"png")
             return out_buffer.getvalue()
 

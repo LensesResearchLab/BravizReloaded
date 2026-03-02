@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import print_function
+
 import sqlite3
 import datetime
 import os
@@ -108,7 +108,7 @@ def add_event(application_script, instance_id, event_text, state=None, screensho
              ?, ?, ?,
               ?
             ,?)"""
-    if state is not None and not isinstance(state, basestring):
+    if state is not None and not isinstance(state, str):
         state = json.dumps(state)
     now = datetime.datetime.now()
     normal_exec_name = os.path.basename(application_script).split(".")[0]

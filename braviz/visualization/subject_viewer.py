@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 import vtk
 from vtk.qt4.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
@@ -32,7 +32,7 @@ from braviz.interaction.structure_metrics import solve_laterality
 import braviz.readAndFilter.tabular_data
 import braviz.readAndFilter.config_file
 import seaborn as sbs
-from itertools import izip
+
 from braviz.interaction import structure_metrics
 from functools import wraps
 import numpy as np
@@ -1159,7 +1159,7 @@ class ModelManager(object):
         """
         float_opacity = int_opacity / 100
         self.__opacity = float_opacity
-        for _, _, ac in self.__pd_map_act.itervalues():
+        for _, _, ac in self.__pd_map_act.values():
             prop = ac.GetProperty()
             prop.SetOpacity(float_opacity)
 
@@ -1181,7 +1181,7 @@ class ModelManager(object):
             float_rgb_color (tuple) : An rgb value, if ``None`` the freesurfer lookuptable is used
         """
         self.__current_color = float_rgb_color
-        for k, (_, _, ac) in self.__pd_map_act.iteritems():
+        for k, (_, _, ac) in self.__pd_map_act.items():
             prop = ac.GetProperty()
             if self.__current_color is None:
                 rl_name = solve_laterality(self.__laterality, k)
@@ -2029,7 +2029,7 @@ class SurfaceManager(object):
         ref = self.__subject
         lut = self.reader.get(
             "SURF_SCALAR", ref, scalars=self.__current_scalars, lut=True, hemi="l")
-        for trio in self.__surf_trios.itervalues():
+        for trio in self.__surf_trios.values():
             mapper = trio[1]
             mapper.SetLookupTable(lut)
         self.__lut = lut
@@ -2159,7 +2159,7 @@ class SurfaceManager(object):
         if int_opacity == self.__opacity:
             return
         self.__opacity = int_opacity
-        for trio in self.__surf_trios.itervalues():
+        for trio in self.__surf_trios.values():
             ac = trio[2]
             opac = self.__opacity / 100
             ac.GetProperty().SetOpacity(opac)
@@ -3210,7 +3210,7 @@ class SphereProp(object):
             g (int) : green
             b (int) : blue
         """
-        r, g, b = map(lambda x: x / 255.0, (r, g, b))
+        r, g, b = [x / 255.0 for x in (r, g, b)]
         self.__actor.GetProperty().SetColor(r, g, b)
 
     def remove_from_renderer(self):

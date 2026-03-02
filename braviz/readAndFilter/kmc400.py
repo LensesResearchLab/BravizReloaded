@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 import os
 import re
@@ -215,7 +215,7 @@ This is done to protect raw data and to allow to share it between different user
             log = logging.getLogger(__name__)
             log.exception(e)
             log.error("File %s not found" % wholeName)
-            raise (Exception('File not found'))
+            raise Exception
 
         if kw.get('format', '').upper() == 'VTK':
             if image_name == "MD":

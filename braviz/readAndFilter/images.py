@@ -38,7 +38,7 @@ def write_vtk_image(image_data, out_file):
     """
     dx, dy, dz = image_data.GetDimensions()
     data = np.zeros((dx, dy, dz), np.uint8)
-    for i, j, k in itertools.product(xrange(dx), xrange(dy), xrange(dz)):
+    for i, j, k in itertools.product(range(dx), range(dy), range(dz)):
         v = image_data.GetScalarComponentAsDouble(i, j, k, 0)
         data[i, j, k] = v
     sx, sy, sz = image_data.GetSpacing()
@@ -105,7 +105,7 @@ def numpy2vtk_img(d, data_type=None):
         importer.SetDataScalarTypeToDouble()
         d = d.astype(np.float64)
         #======================================
-    dstring = d.flatten(order='F').tostring()
+    dstring = d.flatten(order='F').tobytes()
     if array_data_type.byteorder == '>':
         # Fix byte order
         dflat_l = d.flatten(order='F').tolist()
@@ -143,7 +143,7 @@ def nifti_rgb2vtk(nifti_rgb):
 
     importer.SetDataScalarTypeToUnsignedChar()
     importer.SetNumberOfScalarComponents(3)
-    dstring = data2.flatten(order='F').tostring()
+    dstring = data2.flatten(order='F').tobytes()
     importer.CopyImportVoidPointer(dstring, len(dstring))
     dshape = data.shape
     importer.SetDataExtent(

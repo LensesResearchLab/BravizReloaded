@@ -19,7 +19,7 @@
 
 """Contains utilities for displaying fMRI images"""
 
-from __future__ import division
+
 
 import vtk
 from braviz.readAndFilter.cache import memoize
@@ -151,7 +151,7 @@ def get_fmri_lut(alpha=False, threshold=0, n_pts=200):
     fmri_lut.SetTableRange(-7.0, 7.0)
     fmri_lut.SetNumberOfColors(n_pts + 1)
     fmri_lut.Build()
-    for i in xrange(n_pts + 1):
+    for i in range(n_pts + 1):
         s = -7 + 14 * i / n_pts
         if threshold <= 0 or (abs(s) >= threshold):
             color = list(color_interpolator.GetColor(s)) + [1.0]
