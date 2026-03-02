@@ -18,7 +18,7 @@
 
 
 """Functions for calculating or reading structure metrics"""
-from __future__ import division
+
 import random
 import logging
 
@@ -173,7 +173,7 @@ def get_fibers_metric(reader, struct_name, code, metric='number', ):
     """
     # print "calculating for subject %s"%code
     if hasattr(struct_name, "__iter__") and len(struct_name) == 1:
-        struct_name = iter(struct_name).next()
+        struct_name = next(iter(struct_name))
     if (type(struct_name) == str) and struct_name.startswith('Fibs:'):
         # print "we are dealing with special fibers"
         try:
@@ -274,7 +274,7 @@ def cached_get_struct_metric_col(reader, codes, struct_name, metric,
     if force_reload is not True:
         cached = reader.load_from_cache(key)
         if cached is not None:
-            cache_codes, struct_metrics_col, = zip(*cached)
+            cache_codes, struct_metrics_col, = list(zip(*cached))
             if np.sum(np.isnan(struct_metrics_col)) / len(cache_codes) > 0.5:
                 log = logging.getLogger(__name__)
                 log.warning("Cache looks wrong, recalculating")
@@ -297,7 +297,7 @@ def cached_get_struct_metric_col(reader, codes, struct_name, metric,
         scalar = calc_function(reader, struct_name2, code, metric)
         temp_struct_metrics_col.append(scalar)
         state_variables['number_calculated'] = len(temp_struct_metrics_col)
-    reader.save_into_cache(key, zip(codes, temp_struct_metrics_col))
+    reader.save_into_cache(key, list(zip(codes, temp_struct_metrics_col)))
     state_variables['output'] = temp_struct_metrics_col
     state_variables['working'] = False
     return temp_struct_metrics_col
@@ -352,7 +352,7 @@ def solve_laterality(laterality, names):
             Only cortical structures and named fibers are supported, read above.
     """
     new_names = []
-    if isinstance(names,basestring):
+    if isinstance(names,str):
         names2 = (names,)
     else:
         names2 = names
@@ -370,7 +370,7 @@ def solve_laterality(laterality, names):
             h = get_right_or_left_hemisphere(name[-1], laterality)
             new_name = name[:-1] + h
         new_names.append(new_name)
-    if isinstance(names,basestring):
+    if isinstance(names,str):
         return new_names[0]
     else:
         return new_names
@@ -393,7 +393,7 @@ def mean_inside(reader, subject, structures, img2, paradigm=None, contrast=1):
     """
     if len(structures) == 0:
         return float("nan")
-    if isinstance(structures, basestring):
+    if isinstance(structures, str):
         structures = (structures,)
     # find label
     # print "label:",label

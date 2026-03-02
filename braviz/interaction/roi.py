@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 import vtk
 import numpy as np

@@ -339,4 +339,4 @@ class Ui_LogicBundlesApp(object):
         self.actionSave_Bundle.setText(_translate("LogicBundlesApp", "Save Bundle", None))
         self.actionLoad_Bundle.setText(_translate("LogicBundlesApp", "Load Bundle", None))
 
-import resources_rc
+from . import resources_rc

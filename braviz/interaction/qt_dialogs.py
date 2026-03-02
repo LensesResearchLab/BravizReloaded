@@ -17,10 +17,10 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 import itertools
-import cPickle
+import pickle
 import logging
 
 import PyQt4.QtGui as QtGui
@@ -56,7 +56,7 @@ from braviz.readAndFilter import bundles_db
 import braviz.readAndFilter.user_data as braviz_user_data
 import os
 
-from itertools import izip
+
 
 import seaborn as sns
 
@@ -275,7 +275,7 @@ class VariableSelectDialog(QtGui.QDialog):
 
         # save description
         desc_text = self.ui.var_description.toPlainText()
-        save_var_description_by_name(self.var_name, unicode(desc_text))
+        save_var_description_by_name(self.var_name, str(desc_text))
 
         # save other values
         if var_type == 1:
@@ -468,7 +468,7 @@ class MultiPlotOutcomeSelectDialog(OutcomeSelectDialog):
         self.ui = Ui_SelectOutcomeMPDialog()
         self.ui.setupUi(self)
         if available_plots is not None:
-            for k in available_plots.iterkeys():
+            for k in available_plots.keys():
                 self.ui.plot_type.addItem(k)
         self.available_plots = available_plots
         self.data = np.zeros(0)
@@ -494,7 +494,7 @@ class MultiPlotOutcomeSelectDialog(OutcomeSelectDialog):
         if self.available_plots is None:
             plot_type = default_plot
         else:
-            plot_str = unicode(self.ui.plot_type.currentText())
+            plot_str = str(self.ui.plot_type.currentText())
             plot_type = self.available_plots.get(plot_str, default_plot)
         log = logging.getLogger(__name__)
         log.info(plot_type)
@@ -546,7 +546,7 @@ class MultiPlotOutcomeSelectDialog(OutcomeSelectDialog):
                 nominal_factors[0])
             colors = sns.color_palette("Dark2", len(top_labels_dict))
             # print top_labels_strings
-            colors_dict = dict(izip(top_labels_dict.iterkeys(), colors))
+            colors_dict = dict(zip(iter(top_labels_dict.keys()), colors))
             plot_color = colors_dict
             # Get Data
             data = get_data_frame_by_name(
@@ -560,7 +560,7 @@ class MultiPlotOutcomeSelectDialog(OutcomeSelectDialog):
             colors = []
             labels = []
             urls = []
-            for k, v in top_labels_dict.iteritems():
+            for k, v in top_labels_dict.items():
                 if k is None:
                     continue
                 if v is None:
@@ -775,8 +775,8 @@ class InteractionSelectDialog(QtGui.QDialog):
         self.full_model.add_interactor(selected_row_numbers)
 
     def add_all_combinations(self):
-        rows = range(self.only_regs_model.rowCount())
-        for r in xrange(2, len(rows) + 1):
+        rows = list(range(self.only_regs_model.rowCount()))
+        for r in range(2, len(rows) + 1):
             for i in itertools.combinations(rows, r):
                 self.full_model.add_interactor(i)
 
@@ -858,12 +858,12 @@ class NewVariableDialog(QtGui.QDialog):
         self.ui.optimum_real_value.setNum(real_value)
 
     def activate_save_button(self):
-        if len(unicode(self.ui.var_name_input.text())) > 0:
+        if len(str(self.ui.var_name_input.text())) > 0:
             self.ui.save_button.setEnabled(True)
 
     def save_new_variable(self):
         # create new variable
-        var_name = unicode(self.ui.var_name_input.text())
+        var_name = str(self.ui.var_name_input.text())
         is_real = 1 - self.ui.var_type_combo.currentIndex()
         var_idx = register_new_variable(var_name, is_real)
         if var_idx is None:
@@ -881,7 +881,7 @@ class NewVariableDialog(QtGui.QDialog):
         else:
             self.nominal_model.save_into_db(var_idx)
             # description
-        desc = unicode(self.ui.var_description.toPlainText())
+        desc = str(self.ui.var_description.toPlainText())
         save_var_description(var_idx, desc)
         # values
         self.values_model.save_into_db(var_idx)
@@ -1059,7 +1059,7 @@ class SaveFibersBundleDialog(QtGui.QDialog):
         self._and = operation_is_and
 
     def check_name(self):
-        name = unicode(self.ui.lineEdit.text())
+        name = str(self.ui.lineEdit.text())
         if len(name) < 2:
             self.ui.buttonBox.button(
                 QtGui.QDialogButtonBox.Save).setEnabled(False)
@@ -1077,7 +1077,7 @@ class SaveFibersBundleDialog(QtGui.QDialog):
     def accept_save(self):
         log = logging.getLogger(__name__)
         log.info("saving")
-        name = unicode(self.ui.lineEdit.text())
+        name = str(self.ui.lineEdit.text())
         log.info(name)
         op = "and" if self._and else "or"
         log.info(op)
@@ -1127,7 +1127,7 @@ class SaveLogicFibersBundleDialog(QtGui.QDialog):
             QtGui.QDialogButtonBox.Ok).clicked.connect(self.accept)
 
     def check_name(self):
-        name = unicode(self.ui.lineEdit.text())
+        name = str(self.ui.lineEdit.text())
         if len(name) < 2:
             self.ui.buttonBox.button(
                 QtGui.QDialogButtonBox.Save).setEnabled(False)
@@ -1145,7 +1145,7 @@ class SaveLogicFibersBundleDialog(QtGui.QDialog):
     def accept_save(self):
         log = logging.getLogger(__name__)
         log.info("saving")
-        name = unicode(self.ui.lineEdit.text())
+        name = str(self.ui.lineEdit.text())
         log.info(name)
         tree_dict = self.__tree_model.root.to_dict()
         log.info(tree_dict)
@@ -1197,10 +1197,10 @@ class SaveScenarioDialog(QtGui.QDialog):
         self.ui.succesful_message.setText("")
 
     def save_into_db(self):
-        scenario_name = unicode(self.ui.scenario_name.text())
+        scenario_name = str(self.ui.scenario_name.text())
         if len(scenario_name) == 0:
             scenario_name = "<Unnamed>"
-        description = unicode(self.ui.scn_description.toPlainText())
+        description = str(self.ui.scn_description.toPlainText())
         scn_id = braviz_user_data.save_scenario(
             self.app_name, scenario_name, description, self.data)
         self.params["scn_id"] = scn_id
@@ -1317,7 +1317,7 @@ class LoadLogicBundle(QtGui.QDialog):
         self.accepted.connect(self.before_accepting)
 
     def update_tree(self, index):
-        name = unicode(self.__bundles_model.data(index, QtCore.Qt.DisplayRole))
+        name = str(self.__bundles_model.data(index, QtCore.Qt.DisplayRole))
         data = bundles_db.get_logic_bundle_dict(bundle_name=name)
         self.current_data = data
         self.__tree_root = LogicBundleNode.from_dict(data)

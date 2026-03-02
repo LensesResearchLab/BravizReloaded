@@ -446,7 +446,7 @@ class AnovaRegressorsModel(QAbstractTableModel):
         # self.layoutAboutToBeChanged.emit()
         self.beginRemoveRows(QtCore.QModelIndex(), row, row + count - 1)
         indexes = list(self.data_frame.index)
-        for i in xrange(count):
+        for i in range(count):
             r = indexes.pop(row)
             # print r
             if r in self.__interactors_dict:
@@ -507,7 +507,7 @@ class AnovaRegressorsModel(QAbstractTableModel):
             return
 
         # check if already added:
-        if frozenset(factor_indexes) in self.__interactors_dict.values():
+        if frozenset(factor_indexes) in list(self.__interactors_dict.values()):
             log = logging.getLogger(__name__)
             log.warning("Trying to add duplicated interaction")
             return
@@ -550,7 +550,7 @@ class AnovaRegressorsModel(QAbstractTableModel):
     def _remove_invalid_interactions(self):
         index = frozenset(self.data_frame.index)
         to_remove = []
-        for k, v in self.__interactors_dict.iteritems():
+        for k, v in self.__interactors_dict.items():
             for i in v:
                 if i not in index:
                     to_remove.append(k)
@@ -693,12 +693,12 @@ class NominalVariablesMeta(QAbstractTableModel):
         self.modelAboutToBeReset.emit()
         if var_name is None:
             # generic labels
-            self.labels_list = range(1, 3)
+            self.labels_list = list(range(1, 3))
             self.names_dict = {}
             return
         self.var_name = var_name
         self.names_dict = braviz_tab_data.get_labels_dict_by_name(var_name)
-        self.labels_list = self.names_dict.keys()
+        self.labels_list = list(self.names_dict.keys())
         self.modelReset.emit()
 
     def save_into_db(self, var_idx=None):
@@ -709,7 +709,7 @@ class NominalVariablesMeta(QAbstractTableModel):
             var_idx (int) : Index of the variable to which the labels will be saved, only required if *var_name*
                 is not set.
         """
-        tuples = ((k, v) for k, v in self.names_dict.iteritems())
+        tuples = ((k, v) for k, v in self.names_dict.items())
         if self.var_name is not None:
             braviz_tab_data.save_nominal_labels_by_name(self.var_name, tuples)
         else:
@@ -731,7 +731,7 @@ class NominalVariablesMeta(QAbstractTableModel):
         Args:
             labels_dict (dict) : Dictionary that maps numerical labels to textual labels
         """
-        self.labels_list = labels_dict.keys()
+        self.labels_list = list(labels_dict.keys())
         self.names_dict = labels_dict
         self.modelReset.emit()
 
@@ -921,7 +921,7 @@ class DataFrameModel(QAbstractTableModel):
 
     def format_data(self, col_i, data):
         if col_i in self.__string_cols:
-            return unicode(data)
+            return str(data)
         else:
             try:
                 if isinstance(data,(int, np.integer)):
@@ -937,7 +937,7 @@ class DataFrameModel(QAbstractTableModel):
             if int_role == QtCore.Qt.DisplayRole:
                 if self.index_as_column:
                     if p_int == 0:
-                        return unicode(self.__df.index.name)
+                        return str(self.__df.index.name)
                     else:
                         return self.__cols[p_int - 1]
                 else:
@@ -1081,14 +1081,14 @@ class SampleTree(QAbstractItemModel):
             self.__id_index[aspect_id] = new_item
 
         # check index integrity
-        for i in xrange(self.__next_id):
-            assert self.__id_index.has_key(i)
+        for i in range(self.__next_id):
+            assert i in self.__id_index
 
     def _populate_aspect(self, var_name, aspect_id):
         # get labels
         d = braviz_tab_data.get_labels_dict_by_name(var_name)
         labels_list = []
-        for i, (label, name) in enumerate(d.iteritems()):
+        for i, (label, name) in enumerate(d.items()):
             if label is None:
                 continue
             lab_id = self.__get_next_id()
@@ -1324,7 +1324,7 @@ class SubjectsTable(QAbstractTableModel):
         self.__is_var_real = dict(
             (i + 1, is_var_code_real[idx]) for i, idx in enumerate(columns))
         self.__labels = {}
-        for i, is_real in self.__is_var_real.iteritems():
+        for i, is_real in self.__is_var_real.items():
             if not is_real:
                 # column 0 is reserved for the Code
                 self.__labels[i] = braviz_tab_data.get_labels_dict(
@@ -1414,7 +1414,7 @@ class ContextVariablesModel(QAbstractTableModel):
             self.editables_dict = dict((idx, False)
                                        for idx in context_vars_list)
         else:
-            assert frozenset(editable_dict.keys())==frozenset(context_vars_list)
+            assert frozenset(list(editable_dict.keys()))==frozenset(context_vars_list)
         self.headers_dict = {0: "Variable", 1: "Type", 2: "Editable"}
 
     def rowCount(self, QModelIndex_parent=None, *args, **kwargs):
@@ -1502,7 +1502,7 @@ class ContextVariablesModel(QAbstractTableModel):
         # self.layoutAboutToBeChanged.emit()
         self.beginRemoveRows(QtCore.QModelIndex(), row, row + count - 1)
         indexes = self.data_frame.index.tolist()
-        for i in xrange(count):
+        for i in range(count):
             var_idx = indexes[row + i]
             del self.editables_dict[var_idx]
             self.data_frame.drop(var_idx, inplace=True)
@@ -1600,7 +1600,7 @@ class SubjectDetails(QAbstractTableModel):
                 if not (a <= datum <= b):
                     message = "* " + message
                 return message
-            return unicode(datum)
+            return str(datum)
         else:
             return None
 
@@ -2201,7 +2201,7 @@ class SamplesFilterModel(QAbstractListModel):
         """
         output_set = input_set
         for _, f in self.__filters_list:
-            output_set = filter(f, output_set)
+            output_set = list(filter(f, output_set))
         return output_set
 
     def remove_filter(self, index):
@@ -2468,7 +2468,7 @@ class SubjectCheckTable(QAbstractTableModel):
             else:
                 if int_role == QtCore.Qt.DisplayRole:
                     try:
-                        return unicode(self.__data[col - 1][row])
+                        return str(self.__data[col - 1][row])
                     except IndexError:
                         return None
                 if int_role == QtCore.Qt.TextAlignmentRole:

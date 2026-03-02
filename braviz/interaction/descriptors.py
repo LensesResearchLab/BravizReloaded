@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division,print_function
+
 
 
 import braviz
@@ -91,7 +91,7 @@ def _get_descriptors(aseg, labels, draw=False):
             points = vtk.vtkPoints()
             points.SetNumberOfPoints(len(vs))
             len(vs)
-            for i in xrange(len(vs)):
+            for i in range(len(vs)):
                 points.SetPoint(i, vs[i, :])
             pd = vtk.vtkPolyData()
             pd.SetPoints(points)

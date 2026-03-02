@@ -18,7 +18,7 @@
 
 
 """Creating hierarchies from free surfer names"""
-from __future__ import print_function
+
 import braviz
 from braviz.utilities import recursive_default_dict
 

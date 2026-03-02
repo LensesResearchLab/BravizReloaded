@@ -268,4 +268,4 @@ class Ui_OrtoMeasure(object):
         self.actionSave_line_as.setText(_translate("OrtoMeasure", "Save line as...", None))
         self.actionSwitch_line.setText(_translate("OrtoMeasure", "Switch line", None))
 
-import resources_rc
+from . import resources_rc

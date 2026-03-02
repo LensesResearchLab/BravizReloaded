@@ -794,4 +794,4 @@ class Ui_subject_overview(object):
         self.actionSend_sample.setText(_translate("subject_overview", "Send sample", None))
         self.actionTake_screenshot.setText(_translate("subject_overview", "Take screenshot", None))
 
-import resources_rc
+from . import resources_rc

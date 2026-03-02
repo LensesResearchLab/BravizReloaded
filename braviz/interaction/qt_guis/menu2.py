@@ -248,4 +248,4 @@ class Ui_BavizMenu(object):
         self.samples.setText(_translate("BavizMenu", "Samples", None))
         self.users.setText(_translate("BavizMenu", "Users", None))
 
-import resources_rc
+from . import resources_rc

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 __author__ = 'Diego'
 
@@ -239,7 +239,7 @@ class StructureTreeModel(QAbstractItemModel):
         self.modelReset.emit()
 
     def __load_sub_tree(self, sub_root, hierarchy_dict):
-        for k, v in sorted(hierarchy_dict.items(), key=lambda x: x[0]):
+        for k, v in sorted(list(hierarchy_dict.items()), key=lambda x: x[0]):
             new_node = sub_root.add_child(k)
             new_node_id = id(new_node)
             self.__id_index[new_node_id] = new_node

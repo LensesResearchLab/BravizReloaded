@@ -251,4 +251,4 @@ class Ui_fMRI_Explorer(object):
         self.actionFrozen_Table.setText(_translate("fMRI_Explorer", "Frozen Table", None))
         self.actionSda.setText(_translate("fMRI_Explorer", "sda", None))
 
-import resources_rc
+from . import resources_rc

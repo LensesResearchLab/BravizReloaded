@@ -339,4 +339,4 @@ class Ui_BavizMenu(object):
         self.network_button.setStatusTip(_translate("BavizMenu", "Untoggle to disconnect applications syncrhonization", None))
         self.network_button.setText(_translate("BavizMenu", "...", None))
 
-import resources_rc
+from . import resources_rc

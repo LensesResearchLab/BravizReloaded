@@ -157,4 +157,4 @@ class Ui_correlation_app(object):
         self.actionSend_sample.setText(_translate("correlation_app", "Send sample", None))
         self.actionSend_sample.setToolTip(_translate("correlation_app", "Send Sample (removed points will be omited)", None))
 
-import resources_rc
+from . import resources_rc

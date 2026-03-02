@@ -16,10 +16,10 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import division, print_function
-import cPickle
+
+import pickle
 from functools import wraps
-from itertools import izip
+
 import itertools
 import logging
 
@@ -356,14 +356,14 @@ class MatplotWidget(FigureCanvas):
             if ls.get_markersize() == 10:
                 ls.set_picker(5)
                 poss_ids = dict()
-                for x, y in izip(*ls.get_data()):
+                for x, y in zip(*ls.get_data()):
                         if x_var is not None:
                             ids=data.loc[(data[x_var] == x_permutation[x]) & (data[y_var] == y)].index
                         else:
                             ids=data.loc[(data[y_var] == y)].index
                         poss_ids.setdefault((x, y), set()).update(ids)
                 urls = []
-                for x, y in izip(*ls.get_data()):
+                for x, y in zip(*ls.get_data()):
                     u = poss_ids[(x, y)].pop()
                     urls.append(u)
                 ls.set_url(urls)
@@ -432,7 +432,7 @@ class MatplotWidget(FigureCanvas):
         for ls in self.axes.get_lines():
             if ls.get_markersize() == 10:
                 ls.set_picker(5)
-                for x, y in izip(*ls.get_data()):
+                for x, y in zip(*ls.get_data()):
                     xx = np.round(x)
                     zz = x - xx + offset
                     zz = np.round(zz/each_width)
@@ -441,7 +441,7 @@ class MatplotWidget(FigureCanvas):
                     ids = data.loc[(data[x_name] == x_val)&(data[outcome] == y)&(data[z_name] == z_val)].index
                     poss_ids.setdefault((x,y),set()).update(ids)
                 urls = []
-                for x, y in izip(*ls.get_data()):
+                for x, y in zip(*ls.get_data()):
                     urls.append(poss_ids[(x, y)].pop())
                 ls.set_url(urls)
         self.axes.set_ylabel(outcome)
@@ -501,9 +501,9 @@ class MatplotWidget(FigureCanvas):
         if self.x_order is not None:
             if isinstance(self.x_order, dict):
                 if z_coords is not None:
-                    x_coords = map(self.x_order.get, izip(x_coords, z_coords))
+                    x_coords = list(map(self.x_order.get, zip(x_coords, z_coords)))
                 else:
-                    x_coords = map(self.x_order.get, x_coords)
+                    x_coords = list(map(self.x_order.get, x_coords))
             else:
                 raise Exception("deprecated")
         if color is None:
@@ -591,7 +591,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
 
             config = config_file.get_apps_config()
             if initial_variable_idxs is None:
-                var_names = config.get_default_variables().values()
+                var_names = list(config.get_default_variables().values())
                 initial_variable_idxs = [
                     braviz_tab_data.get_var_idx(v) for v in var_names]
             if initial_subject is None:
@@ -658,7 +658,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         if editables is None:
             self.__editables_dict = dict((idx, False) for idx in variables)
         else:
-            assert frozenset(variables) == frozenset(editables.keys())
+            assert frozenset(variables) == frozenset(list(editables.keys()))
             self.__editables_dict = editables
         self._reset_internal_widgets()
 
@@ -672,12 +672,12 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         """
         Get a list of tuples (var_code, editable) indicating which variables are editable
         """
-        return self.__editables_dict.items()
+        return list(self.__editables_dict.items())
 
     def _reset_internal_widgets(self):
         # clear layout
         self.__save_changes_button = None
-        for i in xrange(self.layout.count() - 1, -1, -1):
+        for i in range(self.layout.count() - 1, -1, -1):
             w = self.layout.takeAt(i)
             wgt = w.widget()
             if wgt is not None:
@@ -730,7 +730,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         # calculate maximum width
         if is_variable_nominal(idx):
             lens = [(x, len(x))
-                    for x in self.__labels_dict[idx].itervalues() if x is not None]
+                    for x in self.__labels_dict[idx].values() if x is not None]
             if len(lens) == 0:
                 longest = "<Unknown>"
             else:
@@ -752,7 +752,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
     def _get_editable_widget(self, idx):
         if self.__is_nominal.get(idx) is True:
             value_widget = QtGui.QComboBox()
-            for i, lbl in self.__labels_dict[idx].iteritems():
+            for i, lbl in self.__labels_dict[idx].items():
                 if not np.isnan(float(i)):
                     value_widget.addItem(lbl, i)
             value_widget.insertSeparator(value_widget.count())
@@ -1005,7 +1005,7 @@ class ContrastComboManager(QtCore.QObject):
         if contrast_dict is None:
             self.combo_box.setEnabled(False)
         else:
-            items = sorted(contrast_dict.items(), key=lambda x: x[0])
+            items = sorted(list(contrast_dict.items()), key=lambda x: x[0])
 
             self.combo_box.clear()
             for i, (k, n) in enumerate(items):

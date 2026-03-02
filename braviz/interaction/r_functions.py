@@ -16,13 +16,13 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import print_function
+
 from collections import defaultdict
 
 __author__ = 'Diego'
 
 import logging
-from itertools import izip
+
 
 import pandas as pd
 from rpy2.robjects import pandas2ri
@@ -90,7 +90,7 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
     values_data_frame.dropna(0, thresh=n_cols//10, inplace=True)
     # fill nas with other values
     # shuffle
-    permutation = np.random.permutation(range(len(values_data_frame)))
+    permutation = np.random.permutation(list(range(len(values_data_frame))))
     values_data_frame = values_data_frame.iloc[permutation]
     values_data_frame.fillna(method="pad", inplace=True)
     rev_perm = list(reversed(permutation))
@@ -104,7 +104,7 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
 
     # More R friendly column names
     values_data_frame.columns = [
-        "c%s" % i for i in xrange(len(values_data_frame.columns))]
+        "c%s" % i for i in range(len(values_data_frame.columns))]
 
     r_df = values_data_frame
     # if oucome is nominal transform into factor
@@ -140,7 +140,7 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
 
     # extract column vector
     imp_v = np.zeros(imp.nrow)
-    for i in xrange(imp.nrow):
+    for i in range(imp.nrow):
         imp_v[i] = imp.rx(i + 1, interesting_column_index)[0]
 
     # Remove target variable from original_names
@@ -211,7 +211,7 @@ def calculate_anova(outcome, regressors_data_frame, interactions_dict, sample):
 
     # construct r data frame
 
-    new_names = ["r%d" % i for i in xrange(len(var_names))]
+    new_names = ["r%d" % i for i in range(len(var_names))]
     new_names[-1] = "o"
 
     pandas_df.columns = new_names
@@ -231,7 +231,7 @@ def calculate_anova(outcome, regressors_data_frame, interactions_dict, sample):
     regressors = new_names[:-1]
     interactions = []
     # print interactions_dict
-    for products in interactions_dict.itervalues():
+    for products in interactions_dict.values():
         factors = []
         for f in products:
             f_name = regressors_data_frame["variable"][f]
@@ -285,7 +285,7 @@ def calculate_anova(outcome, regressors_data_frame, interactions_dict, sample):
             fs.append(f)
         return ":".join(fs)
 
-    decoded_names = map(decode_colum_names, row_names)
+    decoded_names = list(map(decode_colum_names, row_names))
 
     output_df = pd.DataFrame(output_dict, index=decoded_names)
 
@@ -361,7 +361,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     # for binary and nominal variables we need the labels dict
     mean_sigma = dict()
     labels_dicts = dict()
-    for var, t in var_type.iteritems():
+    for var, t in var_type.items():
         if t == "r":
             m = np.mean(data_frame[var])
             std = np.std(data_frame[var])
@@ -384,7 +384,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
         np.mean(data_frame[outcome]), np.std(data_frame[outcome]))
     # variable names can be strange (unicode) ... we are going to change them
     # to more abstract names like in anova
-    standard_var_names = ["var_%d_R" % i for i in xrange(len(all_variables))]
+    standard_var_names = ["var_%d_R" % i for i in range(len(all_variables))]
     # now create a data frame with the new names
     data_frame_std = data_frame.copy()
     assert np.all(data_frame_std.columns == all_variables)
@@ -395,7 +395,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     # create factor variables
     r_environment = robjects.globalenv
     r_environment["r_df"] = r_data_frame
-    for var, s_name in izip(all_variables, standard_var_names):
+    for var, s_name in zip(all_variables, standard_var_names):
         t = var_type.get(var, "r")
         if t != "r":
             robjects.r('r_df["%s"] <- factor( r_df[["%s"]])' %
@@ -403,7 +403,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     r_data_frame = r_environment["r_df"]
     # construct the formula
     coefficients = standard_var_names
-    for products in interactions_dict.itervalues():
+    for products in interactions_dict.values():
         factors = []
         for f in products:
             f_name = regressors_data_frame["variable"][f]
@@ -428,16 +428,16 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     ses_r = fit_summary.rx2("coefficients").rx(True, 2)
     cof_t_r = fit_summary.rx2("coefficients").rx(True, 3)
     cof_p_r = fit_summary.rx2("coefficients").rx(True, 4)
-    conf_95_std = dict((k, (l, h)) for k, l, h in izip(conf_intervals.rx(
+    conf_95_std = dict((k, (l, h)) for k, l, h in zip(conf_intervals.rx(
         True, 1).names, conf_intervals.rx(True, 1), conf_intervals.rx(True, 2)))
 
     # now we have to extract the results
     log.info(standardized_model)
     r_coeffs = standardized_model.rx2("coefficients")
-    coef_dict_std = dict(izip(r_coeffs.names, r_coeffs))
-    std_errors_std = dict(izip(ses_r.names, ses_r))
-    t_stats_std = dict(izip(cof_t_r.names, cof_t_r))
-    coefs_p_std = dict(izip(cof_p_r.names, cof_p_r))
+    coef_dict_std = dict(zip(r_coeffs.names, r_coeffs))
+    std_errors_std = dict(zip(ses_r.names, ses_r))
+    t_stats_std = dict(zip(cof_t_r.names, cof_t_r))
+    coefs_p_std = dict(zip(cof_p_r.names, cof_p_r))
     residuals = list(standardized_model.rx2("residuals"))
     std_model = standardized_model.rx2("model")
 
@@ -446,7 +446,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     std_names2orig_names_labels = dict()
     orig_names_labels2orig_vars = dict()
     dummy_vars_levels = defaultdict(dict)
-    for std_name in coef_dict_std.iterkeys():
+    for std_name in coef_dict_std.keys():
         if std_name == intercept:
             # handle special case
             std_names2orig_names_labels[std_name] = std_name
@@ -476,7 +476,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
                 # sentinel from above
                 if dummy_level == -1:
 
-                    ls = labels_dicts[orig_name].items()
+                    ls = list(labels_dicts[orig_name].items())
                     ls.sort(key=lambda x: x[0])
                     lst = tuple(l[1] for l in ls)
                     label = "%s-%s" % lst
@@ -500,16 +500,16 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
         orig_names_labels2orig_vars[orig_name_flat] = tuple(orig_factors)
 
     coef_dicts = dict(
-        (std_names2orig_names_labels[k], v) for k, v in coef_dict_std.iteritems())
+        (std_names2orig_names_labels[k], v) for k, v in coef_dict_std.items())
     std_errors = dict(
-        (std_names2orig_names_labels[k], v) for k, v in std_errors_std.iteritems())
+        (std_names2orig_names_labels[k], v) for k, v in std_errors_std.items())
     coef_t = dict(
-        (std_names2orig_names_labels[k], v) for k, v in t_stats_std.iteritems())
+        (std_names2orig_names_labels[k], v) for k, v in t_stats_std.items())
     coef_p = dict(
-        (std_names2orig_names_labels[k], v) for k, v in coefs_p_std.iteritems())
+        (std_names2orig_names_labels[k], v) for k, v in coefs_p_std.items())
     conf_95 = dict(
-        (std_names2orig_names_labels[k], v) for k, v in conf_95_std.iteritems())
-    r_names = dict((v, k) for k, v in std_names2orig_names_labels.iteritems())
+        (std_names2orig_names_labels[k], v) for k, v in conf_95_std.items())
+    r_names = dict((v, k) for k, v in std_names2orig_names_labels.items())
     # combine all this into a data frame
     coefs_df = pd.DataFrame(pd.Series(coef_dicts, name="Slope"))
     coefs_df["T Value"] = pd.Series(coef_t)
@@ -524,7 +524,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
 
     # translate columns to standard names
     std_names2orig_names = dict()
-    for var, r_var in izip(all_variables, standard_var_names):
+    for var, r_var in zip(all_variables, standard_var_names):
         t = var_type.get(var, "r")
         if t == "r":
             std_names2orig_names["z." + r_var] = var
