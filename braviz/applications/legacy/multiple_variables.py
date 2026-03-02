@@ -17,18 +17,18 @@
 ##############################################################################
 
 
-from __future__ import division
-import Tkinter as tk
-from Tkinter import Frame as tkFrame
-import ttk
-from itertools import izip
+
+import tkinter as tk
+from tkinter import Frame as tkFrame
+import tkinter.ttk
+
 import os
 from collections import defaultdict, OrderedDict
-from tkFileDialog import askopenfile, asksaveasfile
+from tkinter.filedialog import askopenfile, asksaveasfile
 from collections import namedtuple
-from tkMessageBox import showerror, showinfo
+from tkinter.messagebox import showerror, showinfo
 import json
-import thread
+import _thread
 import threading
 
 import numpy as np
@@ -61,10 +61,10 @@ class VariableSelectFrame(tkFrame):
         tkFrame.__init__(self, parent, **kwargs)
         super_tree_frame = tk.Frame(self)
         self.columnconfigure(0, weight=1)
-        super_tree = ttk.Treeview(
+        super_tree = tkinter.ttk.Treeview(
             super_tree_frame, show='tree', selectmode='browse')
         super_tree_frame.grid(row=0, sticky='nsew', padx=2, pady=5)
-        super_tree_scroll = ttk.Scrollbar(
+        super_tree_scroll = tkinter.ttk.Scrollbar(
             super_tree_frame, orient=tk.VERTICAL, command=super_tree.yview)
         super_tree['yscrollcommand'] = super_tree_scroll.set
         super_tree.grid(row=0, column=0, sticky='nsew')
@@ -80,7 +80,7 @@ class VariableSelectFrame(tkFrame):
         metric_label = tk.Label(metric_select_frame, text='Metric: ')
         metric_selection_var = tk.StringVar()
         metric_selection_var.set('None')
-        metric_select_box = ttk.Combobox(
+        metric_select_box = tkinter.ttk.Combobox(
             metric_select_frame, width=10, textvariable=metric_selection_var)
         metric_label.grid(row=0, column=0, sticky='w')
         metric_select_box.grid(row=0, column=1, sticky='ew')
@@ -113,7 +113,7 @@ class VariableSelectFrame(tkFrame):
             bottom_buttons_frame, text='Apply Selection')
         progress = tk.IntVar()
         progress.set(100)
-        progress_bar = ttk.Progressbar(bottom_buttons_frame, orient='horizontal', length='100', mode='determinate',
+        progress_bar = tkinter.ttk.Progressbar(bottom_buttons_frame, orient='horizontal', length='100', mode='determinate',
                                        variable=progress)
         clear_selection_button.grid(row=0, column=0, sticky='ew')
         remove_from_selection_button.grid(row=0, column=1, sticky='ew')
@@ -316,11 +316,11 @@ class VtkWidget(tkFrame):
 
     def set_groups_dict(self, groups_dict, group_colors):
         self.__groups_dict = groups_dict
-        self.__codes = groups_dict.keys()
+        self.__codes = list(groups_dict.keys())
         inv_groups_dict = defaultdict(list)
-        for subj, group in groups_dict.iteritems():
+        for subj, group in groups_dict.items():
             inv_groups_dict[group].append(subj)
-        groups_list = inv_groups_dict.items()
+        groups_list = list(inv_groups_dict.items())
         groups_list.sort(key=lambda x: x[0])
         self.__groups_list_list = [x[1] for x in groups_list]
 
@@ -332,10 +332,10 @@ class VtkWidget(tkFrame):
         self.__models_dict = {}
         self.grid_view.clear_all()
 
-    def update_structures(self, struct_list, fibers_list, async=True, state_vars=None):
+    def update_structures(self, struct_list, fibers_list, async_mode=True, state_vars=None):
         if not state_vars: state_vars = {}
         models_dict = {}
-        if async is False:
+        if async_mode is False:
             self.grid_view.clear_all()
         if len(struct_list) + len(fibers_list) == 0:
             struct_list = self.__default_struct_list
@@ -358,8 +358,8 @@ class VtkWidget(tkFrame):
                 try:
                     model = self.get_structure(cod, struct)
                 except Exception as e:
-                    print "**couldn't load model %s for subject %s" % (struct, cod)
-                    print e
+                    print("**couldn't load model %s for subject %s" % (struct, cod))
+                    print(e)
                 else:
                     if model is not None:
                         model_list.append(model)
@@ -368,7 +368,7 @@ class VtkWidget(tkFrame):
                 # print "loading fibers %s for subject %s" % (fibers_list, cod)
                 fibers = self.get_fibers(cod, fibers_list2)
             except Exception:
-                print "couldn't load fibers %s for subject %s" % (fibers_list2, cod)
+                print("couldn't load fibers %s for subject %s" % (fibers_list2, cod))
             else:
                 if fibers is not None:
                     model_list.append(fibers)
@@ -376,7 +376,7 @@ class VtkWidget(tkFrame):
                 models_dict[cod] = model_list
         state_vars['number_loaded'] = len(self.__codes)
         self.__models_dict = models_dict
-        if async is False:
+        if async_mode is False:
             self.render()
 
     def render(self):
@@ -384,8 +384,8 @@ class VtkWidget(tkFrame):
         self.__grid_viewer.set_data(models_dict)
         self.__grid_viewer.set_color_function(self.__color_fun, opacity=0.05)
         group_list = self.__groups_list_list[:]
-        filter_func = lambda y: filter(lambda x: x in models_dict.keys(), y)
-        group_list = map(filter_func, group_list)
+        filter_func = lambda y: [x for x in y if x in list(models_dict.keys())]
+        group_list = list(map(filter_func, group_list))
         self.__grid_viewer.sort(group_list, overlay=True)
         self.__grid_viewer.reset_camera()
         self.__grid_viewer.Render()
@@ -510,36 +510,36 @@ class GraphFrame(tkFrame):
         self.columnconfigure(0, weight=1)
         self.__widget = bar_widget
         good_data = dict(((k, v)
-                          for k, v in data_dict.iteritems() if np.isfinite(v)))
+                          for k, v in data_dict.items() if np.isfinite(v)))
         if len(good_data) == 0:
-            print "Something went wrong... there are not real values"
+            print("Something went wrong... there are not real values")
             return
         term_data = [
-            v for k, v in good_data.iteritems() if self.__group_dict[k] == '3']
+            v for k, v in good_data.items() if self.__group_dict[k] == '3']
         term_mean = np.mean(term_data)
         term_std = np.std(term_data)
-        good_min = np.min(good_data.values())
-        good_max = np.max(good_data.values())
+        good_min = np.min(list(good_data.values()))
+        good_max = np.max(list(good_data.values()))
         good_extent = good_max - good_min
         bar_plot.set_y_limits(
             good_min - good_extent / 20, good_max + good_extent / 20)
         bar_plot.set_lines(
             [term_mean - term_std, term_mean, term_mean + term_std], (True, False, True))
         bar_plot.set_y_title(y_label)
-        data_tuples = good_data.items()
+        data_tuples = list(good_data.items())
         data_tuples.sort(key=lambda x: self.__group_dict[x[0]])
 
         bar_plot.set_color_fun(self.__color_fun, code_and_val=True)
-        codes, datums = zip(*data_tuples)
+        codes, datums = list(zip(*data_tuples))
         bar_plot.set_data(datums, codes)
         for i, cd in enumerate(codes):
             self.__name2idx[cd] = i
         group_stats = self.get_group_stats(good_data)
         groups = sorted(group_stats.keys())
-        means, stds, ns = zip(*map(group_stats.get, groups))
+        means, stds, ns = list(zip(*list(map(group_stats.get, groups))))
 
         bar_plot.set_back_bars(
-            back_bars=zip(means, ns), back_error=stds, back_codes=("1", "2", "3"))
+            back_bars=list(zip(means, ns)), back_error=stds, back_codes=("1", "2", "3"))
         bar_plot.paint_bar_chart()
 
     def draw_scatter(self, data_dict):
@@ -555,7 +555,7 @@ class GraphFrame(tkFrame):
         self.__widget = scatter_widget
         x_label, x_data_dict = good_data_dict.popitem()
         y_label, y_data_dict = good_data_dict.popitem()
-        codes = x_data_dict.keys()
+        codes = list(x_data_dict.keys())
         for i, cd in enumerate(codes):
             self.__name2idx[cd] = i
         y_data = [y_data_dict[k] for k in codes]
@@ -599,11 +599,11 @@ class GraphFrame(tkFrame):
 
         norm_data = self.normalize_variables(good_data_dict)
         spider_dict = {}
-        variables = norm_data.keys()
-        codes = norm_data[variables[0]].keys()
+        variables = list(norm_data.keys())
+        codes = list(norm_data[variables[0]].keys())
         for cd in codes:
             spider_dict[cd] = [norm_data[v][cd] for v in variables]
-        spider.set_data(spider_dict, range(len(variables)))
+        spider.set_data(spider_dict, list(range(len(variables))))
         spider.set_groups(self.__group_dict)
         spider.set_rmax(1)
         spider.set_color_fun(self.__color_fun)
@@ -612,27 +612,26 @@ class GraphFrame(tkFrame):
 
     @staticmethod
     def normalize_variables(data_frame):
-        for key, data_dict in data_frame.iteritems():
-            keys, values = zip(*data_dict.items())
+        for key, data_dict in data_frame.items():
+            keys, values = list(zip(*list(data_dict.items())))
             minimum = np.min(values)
             maximum = np.max(values)
             width = maximum - minimum
             if width < 0.001:
                 width = 1
-            norm_values = map(
-                lambda x: 0.9 * (x - minimum) / width + 0.1, values)
-            data_dict.update(izip(keys, norm_values))
+            norm_values = [0.9 * (x - minimum) / width + 0.1 for x in values]
+            data_dict.update(zip(keys, norm_values))
         return data_frame
 
     def get_group_stats(self, data_dict):
         group_values_dict = {}
-        for cd, value in data_dict.iteritems():
+        for cd, value in data_dict.items():
             group = self.__group_dict[cd]
             if np.isfinite(value):
                 group_values_dict.setdefault(group, []).append(value)
         results = {}
         # 1=canguro, 2=control, 3=gorditos
-        for g, values in group_values_dict.iteritems():
+        for g, values in group_values_dict.items():
             n = len(values)
             if len(values) > 0:
                 mean = np.mean(values)
@@ -648,30 +647,30 @@ class GraphFrame(tkFrame):
         """ Removes all ids which contain nan values"""
 
         subjects_dir = defaultdict(dict)
-        for col, col_data in data.iteritems():
-            for subj, value in col_data.iteritems():
+        for col, col_data in data.items():
+            for subj, value in col_data.items():
                 subjects_dir[subj][col] = col_data.get(subj, float('nan'))
-        for subj, data_dict in subjects_dir.items():
-            if not np.all(np.isfinite(data_dict.values())):
+        for subj, data_dict in list(subjects_dir.items()):
+            if not np.all(np.isfinite(list(data_dict.values()))):
                 subjects_dir.pop(subj)
         out_data = OrderedDict()
-        for col in data.iterkeys():
+        for col in data.keys():
             out_data[col] = dict((k, values[col])
-                                 for k, values in subjects_dir.iteritems())
+                                 for k, values in subjects_dir.items())
         return out_data
 
     def update_popups_messages(self):
         messages = {}
         subj_data = {}
         axes = []
-        for var, var_dict in self.__data.iteritems():
+        for var, var_dict in self.__data.items():
             axes.append(var)
             group_stats = self.get_group_stats(var_dict)
-            for subj, value in var_dict.iteritems():
+            for subj, value in var_dict.items():
                 subj_group = self.__group_dict[subj]
                 subj_data.setdefault(subj, ["%s ( group %s )" % (subj, subj_group)]).append(
                     "%s : %.2f (%.2f)" % (var, value, group_stats.get(subj_group, (0,))[0]))
-        for subj, data in subj_data.iteritems():
+        for subj, data in subj_data.items():
             messages[subj] = "\n".join(data)
         self.__messages = messages
         self.__axes = axes
@@ -771,7 +770,7 @@ class DataFetcher(object):
         decoded_col = data_codes_dict[decoded_col]
         data_col = get_column(tms_csv_file, decoded_col + h, numeric=True)
         codes_col = get_column(tms_csv_file, 'CODE', numeric=False)
-        data_dict = dict(izip(codes_col, data_col))
+        data_dict = dict(zip(codes_col, data_col))
         return data_dict
 
     def set_codes(self, codes):
@@ -793,7 +792,7 @@ class DataFetcher(object):
             self.__reader.get_data_root(), self.__tms_file)
         codes_col = get_column(tms_csv_file, 'CODE', numeric=False)
         ubica_col = get_column(tms_csv_file, 'UBICA', numeric=False)
-        return dict(izip(codes_col, ubica_col))
+        return dict(zip(codes_col, ubica_col))
 
     def get_later_dict(self):
         if self.__laterality is not None:
@@ -811,7 +810,7 @@ class DataFetcher(object):
                 return "l"
             else:
                 return "u"
-        return dict(izip(codes_col, map(words_laterality, ubica_col)))
+        return dict(zip(codes_col, list(map(words_laterality, ubica_col))))
 
     def get_structural_data_col(self, col, state_vars=None):
 
@@ -832,7 +831,7 @@ class DataFetcher(object):
         metric = metrics_dict[tokens[0]]
         sub_d = self.__struct_hierarchy
         for tok in tokens[1:]:
-            if sub_d.has_key(tok):
+            if tok in sub_d:
                 sub_d = sub_d[tok]
             else:
                 sub_d = sub_d[tok.replace('_', ' ')]
@@ -842,8 +841,8 @@ class DataFetcher(object):
             children = (tokens,)
         else:
             children_str = get_leafs(sub_d, col)
-            children = map(lambda x: x.split(':'), children_str)
-        names = map(self.__reconstruct_struct_name, children)
+            children = [x.split(':') for x in children_str]
+        names = list(map(self.__reconstruct_struct_name, children))
         # unique names
         names = set(names)
         codes = self.get_codes()
@@ -853,7 +852,7 @@ class DataFetcher(object):
 
         data_col = cached_get_struct_metric_col(self.__reader, codes, names, metric, force_reload=False,
                                                 laterality_dict=self.__laterality, state_variables=state_vars)
-        result_dict = dict(izip(codes, data_col))
+        result_dict = dict(zip(codes, data_col))
         struct_tuple = namedtuple(
             'struct_descriptor', ['with_fibers', 'names'])
         if metric.endswith('fibers') and (len(names) > 1 or not iter(names).next().startswith('Fibs:')):
@@ -869,7 +868,7 @@ class DataFetcher(object):
         decoded_col = tokens[-1]
         data_col = get_column(matrix_file, decoded_col, numeric=True)
         codes_col = get_column(matrix_file, 'code', numeric=False)
-        data_dict_1 = dict(izip(codes_col, data_col))
+        data_dict_1 = dict(zip(codes_col, data_col))
         data_dict_2 = dict(
             ((cd, data_dict_1.get(cd, float('nan'))) for cd in self.get_codes()))
         return data_dict_2
@@ -913,7 +912,7 @@ class DataFetcher(object):
         return name
 
     def get_braint_data_col(self, col):
-        print "Braint data Not yet implemented"
+        print("Braint data Not yet implemented")
         raise Exception("Not Implemented")
 
 
@@ -993,21 +992,21 @@ class AsyncUpdataAll(object):
         external_state = {}
 
         def fetch_data(state_vars):
-            print "getting variables"
-            print "================="
+            print("getting variables")
+            print("=================")
             self.fetched_data = self.fetcher.get_data(
                 new_data_vars, state_dict=external_state)
 
         def generate_vtk(state_vars):
-            print "generating vtk graphics"
-            print "================="
+            print("generating vtk graphics")
+            print("=================")
             new_data, structures, fibers = self.fetched_data
             self.vtk_view.update_structures(
-                structures, fibers, async=True, state_vars=state_vars)
+                structures, fibers, async_mode=True, state_vars=state_vars)
 
         def generate_plots():
-            print "generating plot"
-            print "================="
+            print("generating plot")
+            print("=================")
             new_data, _, _ = self.fetched_data
             self.plots.update_representation(new_data)
             self.vtk_view.set_messages(self.plots.get_messages_dict())
@@ -1018,8 +1017,8 @@ class AsyncUpdataAll(object):
                 # final stage
                 self.vtk_view.render()
                 generate_plots()
-                print "done"
-                print "================="
+                print("done")
+                print("=================")
                 self.var_select.set_progress(100)
                 internal_vars['stage'] = 5
             elif internal_vars['stage'] == 0:
@@ -1051,7 +1050,7 @@ class AsyncUpdataAll(object):
                 self.var_select.after(20, poll_progress)
             else:
                 self.var_select.enable_apply()
-                print "number of threads: ", threading.active_count()
+                print("number of threads: ", threading.active_count())
                 return
 
         def async_update():
@@ -1062,7 +1061,7 @@ class AsyncUpdataAll(object):
                 generate_vtk(external_state)
                 internal_vars['stage'] = 2
             except Exception as e:
-                print e
+                print(e)
                 raise e
             finally:
                 return None
@@ -1070,7 +1069,7 @@ class AsyncUpdataAll(object):
         self.var_select.set_progress(1)
         self.vtk_view.clear_memory()
         internal_vars['plots_rendered'] = 0
-        thread_id = thread.start_new_thread(async_update, tuple())
+        thread_id = _thread.start_new_thread(async_update, tuple())
         # async_update()
         self.var_select.after(20, poll_progress)
         # async_update()
@@ -1087,7 +1086,7 @@ class MultipleVariablesApp(object):
         self.reader2 = braviz.readAndFilter.BravizAutoReader()
         # reader2=braviz.readAndFilter.kmc40AutoReader()
 
-        self.panned_window = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
+        self.panned_window = tkinter.ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         self.panned_window.grid(sticky='nsew')
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
@@ -1110,8 +1109,8 @@ class MultipleVariablesApp(object):
             '3': [166, 86, 40]}
 
         self.float_colors = {}
-        for key, color in self.int_colors.iteritems():
-            self.float_colors[key] = map(lambda x: x / 255.0, color)
+        for key, color in self.int_colors.items():
+            self.float_colors[key] = [x / 255.0 for x in color]
         self.groups_colors_matplotlib = self.float_colors
 
         def group_color_fun(val, key2):

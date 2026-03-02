@@ -173,7 +173,7 @@ class BraintTree(QAbstractItemModel):
     def get_antecessors(self, var_id):
         nodes = self.__get_antecessors(var_id)
         nodes.append(self.__var_id_index[var_id])
-        indexes = map(self.get_node_index, nodes)
+        indexes = list(map(self.get_node_index, nodes))
         return indexes
 
     def __delete_sons(self, node):

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division,print_function
+
 
 
 import braviz
@@ -36,7 +36,7 @@ def _get_descriptors(aseg, labels, draw=False):
         labels = [labels]
 
     data = aseg.get_data()
-    pre_coords = np.zeros(data.shape, np.bool)
+    pre_coords = np.zeros(data.shape, bool)
     for l in labels:
         pre_coords |= data == l
 
@@ -91,7 +91,7 @@ def _get_descriptors(aseg, labels, draw=False):
             points = vtk.vtkPoints()
             points.SetNumberOfPoints(len(vs))
             len(vs)
-            for i in xrange(len(vs)):
+            for i in range(len(vs)):
                 points.SetPoint(i, vs[i, :])
             pd = vtk.vtkPolyData()
             pd.SetPoints(points)

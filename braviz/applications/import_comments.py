@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import print_function
+
 from braviz.readAndFilter import user_data
 import pandas as pd
 import sys
@@ -38,7 +38,7 @@ def import_comments(excel_path, columns):
                 com3 = com2
             comments[i] = com3
 
-    for k, v in comments.iteritems():
+    for k, v in comments.items():
         print("%d : %s" % (k, v))
         user_data.update_comment(int(k), v)
 
@@ -55,8 +55,8 @@ if __name__ == "__main__":
         """ % args[0])
     path = args[1]
     if len(args) == 2:
-        cols = [u'WASI_Observaciones', u'NHPT_observacionesNHPT', u'CVLT_Observaciones', u'PEDIATRIA_AnosRepetidosCuales', u'PEDIATRIA_AnosRepetidosRazon',
-                u'PEDIATRIA_Observaciones3', u'NEURO_Porquefalta', u'NEURO_Grupoasignado', u'NEURO_DiagnosticWMlesions', u'NEURO_COMENTARIO']
+        cols = ['WASI_Observaciones', 'NHPT_observacionesNHPT', 'CVLT_Observaciones', 'PEDIATRIA_AnosRepetidosCuales', 'PEDIATRIA_AnosRepetidosRazon',
+                'PEDIATRIA_Observaciones3', 'NEURO_Porquefalta', 'NEURO_Grupoasignado', 'NEURO_DiagnosticWMlesions', 'NEURO_COMENTARIO']
 
     else:
         cols = args[2:]

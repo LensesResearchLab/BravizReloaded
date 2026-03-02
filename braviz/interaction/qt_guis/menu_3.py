@@ -417,4 +417,4 @@ class Ui_BravizMenu(object):
         self.action_about.setText(_translate("BravizMenu", "About", None))
         self.action_usage.setText(_translate("BravizMenu", "Braviz Help", None))
 
-import resources_rc
+from . import resources_rc

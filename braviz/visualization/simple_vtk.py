@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import print_function
+
 import numpy as np
 import vtk
 from vtk import vtkImagePlaneWidget
@@ -218,11 +218,11 @@ def remove_nan_from_grid(grid):
     out.SetPoints(points)
     lines = vtk.vtkCellArray()
     lines.Initialize()
-    for ic in xrange(grid.GetNumberOfCells()):
+    for ic in range(grid.GetNumberOfCells()):
         c = grid.GetCell(ic)
         pids = c.GetPointIds()
         l = []
-        for ip in xrange(pids.GetNumberOfIds()):
+        for ip in range(pids.GetNumberOfIds()):
             pid = pids.GetId(ip)
             pt = grid.GetPoint(pid)
             if np.all(np.isfinite(pt)):
@@ -348,7 +348,7 @@ class persistentImagePlane(vtkImagePlaneWidget):
                     label = self.get_label(x1, y1, z1)
                     message += ': %s' % label
                 if self.alternative_text1:
-                    ix, iy, iz = map(int, (x, y, z))
+                    ix, iy, iz = list(map(int, (x, y, z)))
                     value = self.alternative_img.GetScalarComponentAsDouble(
                         ix, iy, iz, 0)
                     message2 = '( %d, %d, %d ) : %f' % (x, y, z, value)
@@ -838,8 +838,8 @@ def build_grid(orig_img, img_slice, sampling_rate=5):
 
     points = vtk.vtkPoints()
     points.SetNumberOfPoints(n_points)
-    for j in xrange(dimensions[1]):
-        for k in xrange(dimensions[2]):
+    for j in range(dimensions[1]):
+        for k in range(dimensions[2]):
             idx = flat_index(j, k)
             coords = img2world(img_slice, j, k)
             points.SetPoint(idx, coords)
@@ -847,16 +847,16 @@ def build_grid(orig_img, img_slice, sampling_rate=5):
     grid.SetPoints(points)
     lines = vtk.vtkCellArray()
     # vertical:
-    for j in xrange(dimensions[1]):
+    for j in range(dimensions[1]):
         if j % sampling_rate == 0:
             lines.InsertNextCell(dimensions[2])
-            for k in xrange(dimensions[2]):
+            for k in range(dimensions[2]):
                 lines.InsertCellPoint(flat_index(j, k))
     # horizontal
-    for k in xrange(dimensions[2]):
+    for k in range(dimensions[2]):
         if k % sampling_rate == 0:
             lines.InsertNextCell(dimensions[1])
-            for j in xrange(dimensions[1]):
+            for j in range(dimensions[1]):
                 lines.InsertCellPoint(flat_index(j, k))
 
     grid.SetLines(lines)

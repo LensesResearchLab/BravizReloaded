@@ -18,7 +18,7 @@
 
 
 from braviz.readAndFilter.tabular_data import get_connection
-from itertools import izip
+
 __author__ = 'Diego'
 
 

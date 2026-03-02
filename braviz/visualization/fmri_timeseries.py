@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 __author__ = 'Diego'
 
@@ -92,7 +92,7 @@ class TimeseriesPlot(FigureCanvas):
             self.bold = None
             return
         self.bold = bold_image.get_data()
-        self.volumes_times = np.arange(0, self.bold.shape[3],dtype=np.float)
+        self.volumes_times = np.arange(0, self.bold.shape[3],dtype=np.float64)
         self.volumes_times *= self.spm.tr
         self.volumes_times += self.spm.tr / 2  # middle of acquisition
         # HACK
@@ -126,7 +126,7 @@ class TimeseriesPlot(FigureCanvas):
         self.axes.set_ylim(-2, 2, auto=False)
         self.axes.set_xlim(0, self.spm.tr + self.volumes_times[-1], auto=False)
 
-        coordinates = np.array(coordinates).astype(np.int)
+        coordinates = np.array(coordinates).astype(np.int64)
         signal = self.bold[coordinates[0], coordinates[1], coordinates[2], :]
         normalized_signal = (signal - np.mean(signal)) / np.std(signal)
         bold_artist = self.axes.plot(
@@ -160,7 +160,7 @@ class TimeseriesPlot(FigureCanvas):
     def draw_frozen_bold_signals(self):
         dark_gray = (0.2, 0.2, 0.2)
         if self.__frozen_aggregration is False:
-            for k, v in self.__frozen_points_signals.iteritems():
+            for k, v in self.__frozen_points_signals.items():
                 # adjust length
                 vn = self.normalize_time_signal_length(v)
                 if self.__frozen_colors is None:
@@ -172,18 +172,18 @@ class TimeseriesPlot(FigureCanvas):
         else:
             if self.__frozen_groups is None:
                 n_signals = [self.normalize_time_signal_length(
-                    s) for s in self.__frozen_points_signals.itervalues()]
+                    s) for s in self.__frozen_points_signals.values()]
                 print(len(n_signals))
                 if len(n_signals) > 0:
                     sns.tsplot(n_signals, time=self.volumes_times,
                                legend=False, color="k", ax=self.axes, ci=(95, 68))
             else:
                 grouped_signals = dict()
-                for k, s in self.__frozen_points_signals.iteritems():
+                for k, s in self.__frozen_points_signals.items():
                     g = self.__frozen_groups(k)
                     grouped_signals.setdefault(g, []).append(
                         self.normalize_time_signal_length(s))
-                for g, ss in grouped_signals.iteritems():
+                for g, ss in grouped_signals.items():
                     color = self.__frozen_group2color[g]
                     if len(ss) > 0:
                         sns.tsplot(
@@ -269,8 +269,8 @@ class TimeseriesPlot(FigureCanvas):
     def export_frozen_signals(self, filename):
         # create numpy object array
         obj_array = np.zeros(
-            (len(self.__frozen_points_signals),), dtype=np.object)
-        for i, (k, v) in enumerate(self.__frozen_points_signals.iteritems()):
+            (len(self.__frozen_points_signals),), dtype=object)
+        for i, (k, v) in enumerate(self.__frozen_points_signals.items()):
             obj = {"subj": k[0], "coordinates": k[1:], "signal": v}
             obj_array[i] = obj
         output = {"signals": obj_array, "time": self.volumes_times}

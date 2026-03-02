@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 from braviz.readAndFilter.tabular_data import get_connection
 import numpy as np
 from pandas.io import sql

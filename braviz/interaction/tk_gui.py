@@ -19,8 +19,8 @@
 
 """This module contains complex -tk widgets and associated functions which can be used for building tk interfaces"""
 
-import Tkinter as tk
-from Tkinter import LabelFrame
+import tkinter as tk
+from tkinter import LabelFrame
 import ast
 import logging
 
@@ -38,11 +38,11 @@ class subjects_list(LabelFrame):
         the function is called whenever the selection changes
         master is the parent tk_widget
         Additional keyword parameters are directly passed to the tk_widget frame constructor"""
-        if not kw.has_key('text'):
+        if 'text' not in kw:
             kw['text'] = 'Subject'
-        if not kw.has_key('padx'):
+        if 'padx' not in kw:
             kw['padx'] = 10
-        if not kw.has_key('pady'):
+        if 'pady' not in kw:
             kw['pady'] = 5
         LabelFrame.__init__(self, master, **kw)
         list_and_bar = tk.Frame(self)
@@ -74,7 +74,7 @@ class subjects_list(LabelFrame):
 
     def config(self, **kw):
         """Intercepts state option and passes it to the listbox widget, other options are passed directly to the tkFrame"""
-        if kw.has_key('state'):
+        if 'state' in kw:
             new_state = kw.pop('state')
             self.subjects_list.config(state=new_state)
         LabelFrame.config(self, **kw)
@@ -119,11 +119,11 @@ class structureList(LabelFrame):
         command is called whenever the selection changes, with 'add' or 'remove' as first argument and the changed model name as second argument
         parent is the parent tk_widget
         Additional keyword parameters are directly passed to the tk_widget frame constructor"""
-        if not kw.has_key('text'):
+        if 'text' not in kw:
             kw['text'] = 'Models'
-        if not kw.has_key('padx'):
+        if 'padx' not in kw:
             kw['padx'] = 10
-        if not kw.has_key('pady'):
+        if 'pady' not in kw:
             kw['pady'] = 5
         LabelFrame.__init__(self, parent, **kw)
         model_list_and_bar = tk.Frame(self)
@@ -220,7 +220,7 @@ class structureList(LabelFrame):
 
     def config(self, **kw):
         """Intercepts state kw and passes it to the listbox widget, other argument are passed directly to the tkFrame"""
-        if kw.has_key('state'):
+        if 'state' in kw:
             new_state = kw.pop('state')
             self.model_list.config(state=new_state)
         LabelFrame.config(self, **kw)
@@ -259,7 +259,7 @@ def hierarchy_dict_to_tree(tree_view, hierarchy_dict, root='', tags=tuple(), too
     the hierarchy_dict. If tooltip_source does not contain dict, the default message will be used instead
     """
 
-    for name, childs in sorted(hierarchy_dict.items(), key=lambda x: x[0]):
+    for name, childs in sorted(list(hierarchy_dict.items()), key=lambda x: x[0]):
         tags2 = tags[:]
         if len(childs) > 0:
             tags2.append('parent')

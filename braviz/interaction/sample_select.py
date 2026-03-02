@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 import os
 from braviz.utilities import set_pyqt_api_2
 
@@ -548,7 +548,7 @@ class AddFilterDialog(braviz_dialogs.VariableSelectDialog):
     def filter_plot(self):
         if self.ui.var_type_combo.currentIndex() != 0:
             unchecked_labels = self.nominal_model.get_unchecked()
-            unchecked_indices = np.zeros((len(self.data_vals)), np.bool)
+            unchecked_indices = np.zeros((len(self.data_vals)), bool)
             for i, x in enumerate(self.data_vals):
                 if x in unchecked_labels:
                     unchecked_indices[i] = 1
@@ -703,7 +703,7 @@ class SampleManager(QtCore.QObject):
         else:
             raise ValueError("Valid sample policies are 'ask', 'always' and 'never'")
 
-        for k, v in self._menu_actions.iteritems():
+        for k, v in self._menu_actions.items():
             if k == new_policy:
                 v.setChecked(True)
             else:
@@ -770,7 +770,7 @@ class SampleManager(QtCore.QObject):
         self._menu_actions["never"].triggered.connect(lambda: self._update_sample_policy_menu("never"))
         self._menu_actions["always"].triggered.connect(lambda: self._update_sample_policy_menu("always"))
 
-        for a in self._menu_actions.itervalues():
+        for a in self._menu_actions.values():
             a.setCheckable(True)
 
         for k in ["ask", "never", "always"]:
@@ -843,7 +843,7 @@ if __name__ == "__main__":
     server_bc = None
     server_rcv = None
 
-    print(sys.argv)
+    print((sys.argv))
     if len(sys.argv) >= 6:
             parent_name = sys.argv[5]
             if parent_name == "-1":

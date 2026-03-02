@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2
 set_pyqt_api_2()
 

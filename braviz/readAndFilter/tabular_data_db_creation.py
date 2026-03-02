@@ -17,12 +17,12 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 __author__ = 'Diego'
 
 import pandas as pd
-import StringIO
+import io
 import os
 import sqlite3
 import braviz.readAndFilter.tabular_data
@@ -38,7 +38,7 @@ def read_csv_file(path=None):
     with open(path) as csv_file:
         file_buffer = csv_file.read()
     file_buffer = file_buffer.replace(',', '.')
-    file_s_io = StringIO.StringIO(file_buffer)
+    file_s_io = io.StringIO(file_buffer)
     data = pd.read_csv(file_s_io, sep=";", header=0, index_col="code", na_values="#NULL!", keep_default_na=True,
                        encoding='latin-1', dtype={"code": object})
     return data

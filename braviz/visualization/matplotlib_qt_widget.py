@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 __author__ = 'Diego'
 
@@ -30,7 +30,7 @@ from matplotlib.figure import Figure
 import matplotlib.axes
 import matplotlib.gridspec as gridspec
 
-from itertools import izip
+
 
 import numpy as np
 import pandas as pd
@@ -559,7 +559,7 @@ class CoefficientsPlot(AbstractPlot):
         self.h68 = self.centers + self._df.Std_error
         self.names = list(self._df.index)
         self.n_coefs = len(self._df)
-        self.pos = range(self.n_coefs)
+        self.pos = list(range(self.n_coefs))
         self.color = matplotlib.rcParams['axes.color_cycle'][1]
         self.axes.tick_params(
             'x', bottom='on', labelbottom='on', labeltop='off', top='off')
@@ -576,12 +576,12 @@ class CoefficientsPlot(AbstractPlot):
         self.axes.minorticks_off()
 
         # draw 95
-        for p, l, h in izip(self.pos, self.l95, self.h95):
+        for p, l, h in zip(self.pos, self.l95, self.h95):
             self.axes.plot([l, h], [p, p], color=self.color,
                            solid_capstyle="round", lw=1, zorder=1, picker=0.5)
 
         # draw 68
-        for p, l, h in izip(self.pos, self.l68, self.h68):
+        for p, l, h in zip(self.pos, self.l68, self.h68):
             self.axes.plot(
                 [l, h], [p, p], c=self.color, solid_capstyle="round", lw=2.5, zorder=5)
 
@@ -768,7 +768,7 @@ class ScatterPlot(AbstractPlot):
             else:
                 # first one is too light
                 colors = sns.color_palette("YlOrRd", n_levels + 1)[1:]
-            for c, l in izip(colors, unique_levels):
+            for c, l in zip(colors, unique_levels):
                 df2 = self.df[self.df[self.z_name] == l]
                 if self.hue_labels is not None:
                     label = self.hue_labels.get(int(l), "?")
@@ -782,7 +782,7 @@ class ScatterPlot(AbstractPlot):
         log = logging.getLogger(__name__)
         log.info(self.x_ticks)
         if self.x_ticks is not None:
-            keys, labels = zip(*self.x_ticks.iteritems())
+            keys, labels = list(zip(*iter(self.x_ticks.items())))
             self.axes.set_xticks(keys)
             self.axes.set_xticklabels(labels)
         if self.to_highlight is not None:
@@ -880,7 +880,7 @@ class InterceptPlot(AbstractPlot):
             self.x_data = [
                 i + 0.3 + 0.4 * np.random.random(len(a)) for i, a in enumerate(arrays)]
             x_ser = pd.Series(index=self.internal_df.index)
-            for xd, ix in izip(self.x_data, urls):
+            for xd, ix in zip(self.x_data, urls):
                 x_ser[ix] = xd
             self.internal_df["x_data"] = x_ser
         if self.ci_plot is True:
@@ -902,7 +902,7 @@ class InterceptPlot(AbstractPlot):
         self.axes.clear()
         ax = self.axes
         c = self.color
-        for i in xrange(len(self.arrays)):
+        for i in range(len(self.arrays)):
             y_data = self.arrays[i]
             x_data = self.x_data[i]
             m = self.means[i]

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2
 set_pyqt_api_2()
 
@@ -131,7 +131,7 @@ class NewMeasure(QDialog):
         self.accepted.connect(self.before_accepting)
 
     def check_name(self):
-        self.name = unicode(self.ui.roi_name.text())
+        self.name = str(self.ui.roi_name.text())
 
         if len(self.name) > 2:
             if geom_db.roi_name_exists(self.name):
@@ -145,7 +145,7 @@ class NewMeasure(QDialog):
 
     def before_accepting(self):
         self.coords = self.ui.roi_space.currentIndex()
-        self.desc = unicode(self.ui.roi_desc.toPlainText())
+        self.desc = str(self.ui.roi_desc.toPlainText())
         self.plane = globals()[str(self.ui.plane_combo.currentText()).upper()]
 
 
@@ -164,7 +164,7 @@ class LoadRoiDialog(QDialog):
 
     def select(self, index):
         name_index = self.model.index(index.row(), 0)
-        self.name = unicode(self.model.data(name_index, QtCore.Qt.DisplayRole))
+        self.name = str(self.model.data(name_index, QtCore.Qt.DisplayRole))
         self.ui.buttonBox.button(self.ui.buttonBox.Open).setEnabled(1)
 
 

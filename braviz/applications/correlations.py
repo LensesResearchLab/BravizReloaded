@@ -21,7 +21,7 @@
 Explore correlations between two variables
 """
 
-from __future__ import print_function
+
 from braviz.utilities import set_pyqt_api_2, get_instance_id
 
 set_pyqt_api_2()
@@ -391,12 +391,12 @@ class CorrelationsApp(QtGui.QMainWindow):
         self.vars_model.update_list(mask)
 
     def save_matrix(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Matrix", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
         self.cor_mat.f.savefig(filename)
 
     def save_reg(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Scatter", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
         self.reg_plot.f.savefig(filename)
 

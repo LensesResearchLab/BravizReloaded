@@ -106,4 +106,4 @@ class Ui_parallel_coordinates(object):
         self.actionSelect_Sample.setText(_translate("parallel_coordinates", "Select Sample", None))
 
 from PyQt4 import QtWebKit
-import resources_rc
+from . import resources_rc

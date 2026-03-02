@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import division
+
 import logging
 import os
 import nibabel as nib
@@ -208,7 +208,7 @@ def readFreeSurferTransform(filename):
             trans = [l[0:4] for l in trans]
             # possible semicolomg in the last term
             trans[2][3] = trans[2][3].rstrip(";")
-            trans_f = [map(float, l) for l in trans]
+            trans_f = [list(map(float, l)) for l in trans]
             trans_f.append([0] * 3 + [1])
             np.array(trans_f)
             nar = np.array(trans_f)

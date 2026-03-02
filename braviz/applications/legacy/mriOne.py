@@ -17,9 +17,9 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
-import Tkinter as tk
-import ttk
+
+import tkinter as tk
+import tkinter.ttk
 
 import numpy as np
 import vtk
@@ -305,7 +305,7 @@ if __name__ == "__main__":
     coordinates_label = tk.Label(control_frame, text='Coordinates:', pady=10)
     coordinates_label.pack(side='top')
     space_var = tk.StringVar()
-    space_sel = ttk.Combobox(control_frame, textvariable=space_var)
+    space_sel = tkinter.ttk.Combobox(control_frame, textvariable=space_var)
     space_sel['values'] = ('subject', 'Talairach', 'Dartel')
     space_sel['state'] = 'readonly'
     space_sel.set('subject')
@@ -321,7 +321,7 @@ if __name__ == "__main__":
     image_label = tk.Label(control_frame, text='Image:', pady=10)
     image_label.pack(side='top')
     image_var = tk.StringVar()
-    image_sel = ttk.Combobox(control_frame, textvariable=image_var)
+    image_sel = tkinter.ttk.Combobox(control_frame, textvariable=image_var)
     image_sel['values'] = ('MRI', 'FA', 'APARC') + tuple(FUNCTIONAL_PARADIGMS)
     image_sel['state'] = 'readonly'
     image_sel.set('MRI')
@@ -329,7 +329,7 @@ if __name__ == "__main__":
     image_sel.bind('<<ComboboxSelected>>', setSubj)
 
     #---------------------------------------------------------
-    separator = ttk.Separator(control_frame, orient='horizontal')
+    separator = tkinter.ttk.Separator(control_frame, orient='horizontal')
     separator.pack(side='top', fill='x', pady=20)
 
     active_fibers = tk.BooleanVar()
@@ -340,7 +340,7 @@ if __name__ == "__main__":
     tract_label = tk.Label(control_frame, text='Color:', pady=10)
     tract_label.pack(side='top')
     tract_var = tk.StringVar()
-    tract_sel = ttk.Combobox(control_frame, textvariable=tract_var)
+    tract_sel = tkinter.ttk.Combobox(control_frame, textvariable=tract_var)
     tract_sel['values'] = ('Orient', 'FA', 'Curv', 'Rand', 'y')
     tract_sel['state'] = 'readonly'
     tract_sel.set('orient')

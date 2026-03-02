@@ -17,9 +17,9 @@
 ##############################################################################
 
 
-from __future__ import print_function
+
 import sqlite3
-from itertools import izip, repeat
+from itertools import repeat
 import os
 import threading
 import logging
@@ -27,7 +27,7 @@ from functools import wraps
 import random
 import time
 
-from pandas.io import sql
+import numpy as np
 import pandas as pd
 
 import braviz
@@ -117,10 +117,10 @@ def get_variables(mask=None):
     """
     conn = get_connection()
     if mask is None:
-        data = sql.read_sql(
+        data = pd.read_sql(
             "SELECT var_idx, var_name from variables;", conn, index_col="var_idx")
     else:
-        data = sql.read_sql("SELECT var_idx, var_name from variables WHERE var_name like ?;", conn, params=(mask,),
+        data = pd.read_sql("SELECT var_idx, var_name from variables WHERE var_name like ?;", conn, params=(mask,),
                             index_col="var_idx")
     return data
 
@@ -137,10 +137,10 @@ def get_variables_and_type(mask=None):
     """
     conn = get_connection()
     if mask is None:
-        data = sql.read_sql(
+        data = pd.read_sql(
             "SELECT var_idx, var_name, is_real  from variables;", conn, index_col="var_idx")
     else:
-        data = sql.read_sql("SELECT var_idx, var_name, is_real from variables WHERE var_name like ?;", conn, params=(mask,),
+        data = pd.read_sql("SELECT var_idx, var_name, is_real from variables WHERE var_name like ?;", conn, params=(mask,),
                             index_col="var_idx")
     return data
 
@@ -198,10 +198,10 @@ def get_data_frame_by_name(columns, ):
         :class:`pandas.DataFrame` with subject ids as index and one column for each variable
 
     """
-    if isinstance(columns, basestring):
+    if isinstance(columns, str):
         columns = (columns,)
     conn = get_connection()
-    data = sql.read_sql(
+    data = pd.read_sql(
         "SELECT subject from SUBJECTS", conn, index_col="subject")
     for var in columns:
         # language=SQLite
@@ -209,9 +209,9 @@ def get_data_frame_by_name(columns, ):
         FROM subjects NATURAL JOIN var_values
         WHERE var_idx = (SELECT var_idx FROM variables WHERE var_name = ?)
         """
-        col = sql.read_sql(
-            query, conn, index_col="subject", params=(unicode(var),), coerce_float=True)
-        data[var] = col.astype(pd.np.float64)
+        col = pd.read_sql(
+            query, conn, index_col="subject", params=(str(var),))
+        data[var] = col.astype(np.float64)
 
     return data
 
@@ -231,7 +231,7 @@ def get_data_frame_by_index(columns, col_name_index=False):
         columns = (columns,)
 
     conn = get_connection()
-    data = sql.read_sql(
+    data = pd.read_sql(
         "SELECT subject from SUBJECTS", conn, index_col="subject")
     col_names = []
     for i in columns:
@@ -244,17 +244,17 @@ def get_data_frame_by_index(columns, col_name_index=False):
         else:
             col_names.append("Var_%d" % i)
 
-    for var_idx, var_name in izip(columns, col_names):
+    for var_idx, var_name in zip(columns, col_names):
         query = """SELECT subject, value
         FROM subjects NATURAL JOIN var_values
         WHERE var_idx = ?
         """
-        col = sql.read_sql(
-            query, conn, index_col="subject", params=(int(var_idx),), coerce_float=True)
+        col = pd.read_sql(
+            query, conn, index_col="subject", params=(int(var_idx),))
         if col_name_index is True:
-            data[var_idx] = col.astype(pd.np.float64)
+            data[var_idx] = col.astype(np.float64)
         else:
-            data[var_name] = col.astype(pd.np.float64)
+            data[var_name] = col.astype(np.float64)
 
     return data
 
@@ -327,7 +327,7 @@ def is_variable_name_real(var_name):
     """
     conn = get_connection()
     cur = conn.execute(
-        "SELECT is_real FROM variables  WHERE var_name = ?", (unicode(var_name),))
+        "SELECT is_real FROM variables  WHERE var_name = ?", (str(var_name),))
     return False if cur.fetchone()[0] == 0 else True
 
 
@@ -469,7 +469,7 @@ def get_labels_dict_by_name(var_name):
 
         ORDER BY label2
         """
-    cur = conn.execute(q, (unicode(var_name), unicode(var_name)))
+    cur = conn.execute(q, (str(var_name), str(var_name)))
     ans_dict = dict(cur.fetchall())
     return ans_dict
 
@@ -507,7 +507,7 @@ def get_var_idx(var_name):
     """
     conn = get_connection()
     cur = conn.execute(
-        "SELECT var_idx FROM variables WHERE var_name = ?", (unicode(var_name),))
+        "SELECT var_idx FROM variables WHERE var_name = ?", (str(var_name),))
     res = cur.fetchone()
     if res is None:
         return None
@@ -608,12 +608,12 @@ def get_min_max_values_by_name(var_name):
     """
     conn = get_connection()
     cur = conn.execute("SELECT min_val, max_val FROM ratio_meta NATURAL JOIN variables WHERE var_name = ?",
-                       (unicode(var_name),))
+                       (str(var_name),))
     res = cur.fetchone()
     if res is None:
         q = """select MIN(value), MAX(value) from (select * from var_values where value != "nan")
         where var_idx = (SELECT var_idx FROM variables WHERE var_name = ?) group by var_idx"""
-        cur = conn.execute(q, (unicode(var_name),))
+        cur = conn.execute(q, (str(var_name),))
         res = cur.fetchone()
     return res
 
@@ -635,12 +635,12 @@ def get_min_max_opt_values_by_name(var_name):
     """
     conn = get_connection()
     cur = conn.execute("SELECT min_val, max_val, optimum_val FROM ratio_meta NATURAL JOIN variables WHERE var_name = ?",
-                       (unicode(var_name),))
+                       (str(var_name),))
     res = cur.fetchone()
     if res is None:
         q = """select MIN(value), MAX(value), AVG(VALUE) from (select * from var_values where value != "nan")
         where var_idx = (SELECT var_idx FROM variables WHERE var_name = ?) group by var_idx"""
-        cur = conn.execute(q, (unicode(var_name),))
+        cur = conn.execute(q, (str(var_name),))
         res = cur.fetchone()
     return res
 
@@ -747,7 +747,7 @@ def get_var_description_by_name(var_name):
     """
     conn = get_connection()
     q = "SELECT description FROM var_descriptions NATURAL JOIN variables WHERE var_name = ?"
-    cur = conn.execute(q, (unicode(var_name),))
+    cur = conn.execute(q, (str(var_name),))
     res = cur.fetchone()
     if res is None:
         return ""
@@ -766,7 +766,7 @@ def save_is_real_by_name(var_name, is_real):
     conn = get_connection()
     with conn:
         query = "UPDATE variables SET is_real = ? WHERE var_name = ?"
-        conn.execute(query, (is_real, unicode(var_name)))
+        conn.execute(query, (is_real, str(var_name)))
 
 
 @retry_write
@@ -935,7 +935,7 @@ def register_new_variable(var_name, is_real=1):
     Returns:
         Database index of the new variable
     """
-    var_name = unicode(var_name)
+    var_name = str(var_name)
     conn = get_connection()
     try:
         with conn:
@@ -1082,7 +1082,7 @@ def add_data_frame(df, callback=None):
     log = logging.getLogger(__name__)
     conn = get_connection()
     columns = df.columns
-    columns = map(remove_non_ascii, columns)
+    columns = list(map(remove_non_ascii, columns))
     df.columns = columns
     tot_cols = len(columns)
     subjs = df.index.get_values().astype(int)
@@ -1107,7 +1107,7 @@ def add_data_frame(df, callback=None):
                 vals = [_float_or_nan(s) for s in col.get_values()]
             q2 = """INSERT OR REPLACE INTO var_values (var_idx,subject,value)
             VALUES ( ?, ?,?)"""
-            conn.executemany(q2, izip(repeat(var_idx), subjs, vals))
+            conn.executemany(q2, zip(repeat(var_idx), subjs, vals))
             if callback is not None:
                 callback(i)
 

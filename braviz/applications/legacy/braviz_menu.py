@@ -17,13 +17,13 @@
 ##############################################################################
 
 
-import Tkinter as tk
-from Tkinter import Frame as tkFrame
+import tkinter as tk
+from tkinter import Frame as tkFrame
 import os
 import os.path as os_path
 import subprocess
 import sys
-import tkFont
+import tkinter.font
 import logging
 
 from braviz.utilities import configure_logger_from_conf
@@ -84,7 +84,7 @@ if __name__ == "__main__":
             *applications_dict[key], parent=root, width=140, height=140)
         button1.grid(row=row, column=column, sticky='NSEW', padx=5, pady=5)
 
-    font = tkFont.Font(size=12)
+    font = tkinter.font.Font(size=12)
     single_label = tk.Label(
         root, text="Single Subject:", font=font, justify=tk.LEFT)
     single_label.grid(row=5, column=0, columnspan=1, sticky="WEN", pady=10)

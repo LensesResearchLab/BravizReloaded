@@ -17,13 +17,13 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
-import Tkinter as tk
-import tkFont
-import ttk
+
+import tkinter as tk
+import tkinter.font
+import tkinter.ttk
 import threading
-import thread
-from itertools import izip
+import _thread
+
 
 import vtk
 import numpy as np
@@ -165,7 +165,7 @@ class CompareFibers(object):
                     ren = ren1
                 subj = curr_subj
 
-            if models_dict.has_key(model_name):
+            if model_name in models_dict:
                 # update
                 model, mapper, actor = models_dict[model_name]
                 if model_name in availableModels:
@@ -239,7 +239,7 @@ class CompareFibers(object):
                 else:
                     ren = ren1
                     ball = balloon
-            if not models_dict.has_key(model_name):
+            if model_name not in models_dict:
                 return
             model, mapper, actor = models_dict.pop(model_name)
             ren.RemoveActor(actor)
@@ -252,7 +252,7 @@ class CompareFibers(object):
 
         def update_balloons():
             # to call when ref changes
-            for model_name in other_models.iterkeys():
+            for model_name in other_models.keys():
                 vol_r, area_r = braviz.interaction.compute_volume_and_area(
                     ref_models[model_name][0])
                 vol_o, area_o = braviz.interaction.compute_volume_and_area(
@@ -340,7 +340,7 @@ class CompareFibers(object):
         def fibers_balloons():
             ref_key = "ref %s %s" % (ref_subj, str(select_model.get()))
             # print ref_key
-            if descriptors_cache.has_key(ref_key):
+            if ref_key in descriptors_cache:
                 d_r = descriptors_cache[ref_key]
             else:
                 d_r = braviz.interaction.get_fiber_bundle_descriptors(fibers_t)
@@ -353,7 +353,7 @@ class CompareFibers(object):
             Std: %.2f""" % d_r
             # TODO: Add a cache to avoid recalculating this
             other_key = "other %s %s" % (curr_subj, str(select_model.get()))
-            if descriptors_cache.has_key(other_key):
+            if other_key in descriptors_cache:
                 d_o = descriptors_cache[other_key]
             else:
                 d_o = braviz.interaction.get_fiber_bundle_descriptors(
@@ -362,7 +362,7 @@ class CompareFibers(object):
 
             deltas = np.subtract(d_o, d_r)
             combined_d = []
-            for o, d in izip(d_o, deltas):
+            for o, d in zip(d_o, deltas):
                 combined_d += [o, d]
             custom_message = """Bundle
         Number of fibers: %d ( %+d )
@@ -391,7 +391,7 @@ class CompareFibers(object):
             processing_fibers = True
             processing_fibers_lock.release()
             # async_read_fibers()
-            thread.start_new_thread(async_read_fibers, tuple())
+            _thread.start_new_thread(async_read_fibers, tuple())
             top.after(10, end_refresh_fibers)
 
         #==========GUI========================
@@ -451,7 +451,7 @@ class CompareFibers(object):
         ref_frame = tk.Frame(control_frame)
         ref_label = tk.Label(
             ref_frame, text=' Reference: ', justify='left', border=1)
-        ref_label_font = tkFont.Font(font=ref_label['font'])
+        ref_label_font = tkinter.font.Font(font=ref_label['font'])
         ref_label_font['weight'] = 'bold'
         ref_label.config(font=ref_label_font)
 
@@ -518,10 +518,10 @@ class CompareFibers(object):
                 visibility = 1
             else:
                 visibility = 0
-            for k in ref_models.keys():
+            for k in list(ref_models.keys()):
                 actor = ref_models[k][2]
                 actor.SetVisibility(visibility)
-            for k in other_models.keys():
+            for k in list(other_models.keys()):
                 actor = other_models[k][2]
                 actor.SetVisibility(visibility)
             refresh_display()
@@ -549,7 +549,7 @@ class CompareFibers(object):
         coordinates_label = tk.Label(space_frame, text='Coordinates:', pady=1)
         coordinates_label.grid(row=0, column=0, sticky='w')
         space_var = tk.StringVar()
-        space_sel = ttk.Combobox(space_frame, textvariable=space_var, width=10)
+        space_sel = tkinter.ttk.Combobox(space_frame, textvariable=space_var, width=10)
         space_sel['values'] = ('subject', 'Talairach', 'Dartel')
         space_sel['state'] = 'readonly'
         space_sel.set('Talairach')
@@ -637,7 +637,7 @@ class CompareFibers(object):
         split_label = tk.Label(split_frame, text='Split:', pady=1)
         split_label.grid(row=0, column=0, sticky='w')
         split_var = tk.StringVar()
-        split_sel = ttk.Combobox(split_frame, textvariable=split_var, width=10)
+        split_sel = tkinter.ttk.Combobox(split_frame, textvariable=split_var, width=10)
         split_sel['values'] = ('Horizontal', 'Vertical', 'Together')
         split_sel['state'] = 'readonly'
         split_sel.set('Horizontal')
@@ -657,7 +657,7 @@ class CompareFibers(object):
         color_label = tk.Label(color_frame, text='Color:', pady=1)
         color_label.grid(row=0, column=0, sticky='w')
         color_var = tk.StringVar()
-        color_sel = ttk.Combobox(color_frame, textvariable=color_var, width=10)
+        color_sel = tkinter.ttk.Combobox(color_frame, textvariable=color_var, width=10)
         color_sel['values'] = ('Orient', 'FA', 'Y', 'Rand', 'Curv')
         color_sel['state'] = 'readonly'
         color_sel.set('Orient')
@@ -700,7 +700,7 @@ class CompareFibers(object):
         progress = tk.IntVar()
         progress.set(progress_internal.get())
 
-        fibers_progress_bar = ttk.Progressbar(
+        fibers_progress_bar = tkinter.ttk.Progressbar(
             control_frame, orient='horizontal', length='100', mode='determinate', variable=progress)
         fibers_progress_bar.grid(row=22, pady=10)
 
@@ -897,8 +897,8 @@ class CompareFibers(object):
         def move_sphere(obj, event):
             new_pos = sphere_widget_repr.GetCenter()
             displacement = [
-                x - y for x, y in izip(new_pos, initial_sphere_pos)]
-            for triplet in other_models.values():
+                x - y for x, y in zip(new_pos, initial_sphere_pos)]
+            for triplet in list(other_models.values()):
                 actor = triplet[2]
                 actor.SetPosition(displacement)
             fibers_actor2.SetPosition(displacement)
@@ -926,10 +926,10 @@ class CompareFibers(object):
         def reset_planes():
             global ref_plane_Widget, ref_plane_Widget2, plane_reset_queued
             print('resetting')
-            keys = other_models.keys()
+            keys = list(other_models.keys())
             for k in keys:
                 removeModel(k, False)
-            keys = ref_models.keys()
+            keys = list(ref_models.keys())
             for k in keys:
                 removeModel(k, True)
 

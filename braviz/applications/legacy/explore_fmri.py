@@ -17,9 +17,9 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
-import Tkinter as tk
-import ttk
+
+import tkinter as tk
+import tkinter.ttk
 from math import ceil, floor
 from functools import partial
 
@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
     reader = braviz.readAndFilter.BravizAutoReader()
     subject = reader.get("ids")[0]
-    initial_fmri = iter(reader.get("fmri", subject, index=True)).next()
+    initial_fmri = next(iter(reader.get("fmri", subject, index=True)))
     t_stat_img = reader.get(
         'fMRI', subject, format='VTK', space='func', name=initial_fmri)
     origin = t_stat_img.GetOrigin()
@@ -181,7 +181,7 @@ if __name__ == "__main__":
         except IndexError:
             bold_signal = np.zeros(2)
 
-        time_signal = [t * TR for t in xrange(1, n_time_slices)]
+        time_signal = [t * TR for t in range(1, n_time_slices)]
         min_y = floor(min(bold_signal))
         max_y = ceil(max(bold_signal))
         scale = max_y - min_y
@@ -490,7 +490,7 @@ if __name__ == "__main__":
     #--------------------
     paradigm_panel = tk.Frame(control_frame)
     paradigm_var = tk.StringVar()
-    select_paradigm = ttk.Combobox(
+    select_paradigm = tkinter.ttk.Combobox(
         paradigm_panel, textvariable=paradigm_var, width=10)
     select_paradigm.grid(row=0, column=1)
     select_paradigm['values'] = list(reader.get("fmri", None, index=True))
@@ -521,7 +521,7 @@ if __name__ == "__main__":
     slice_frame = tk.Frame(control_frame)
     slice_label = tk.Label(slice_frame, text='Slice: ')
     slice_view_var = tk.StringVar()
-    select_slice = ttk.Combobox(
+    select_slice = tkinter.ttk.Combobox(
         slice_frame, textvariable=slice_view_var, width=10)
     select_slice['values'] = ('Axial', 'Coronal', 'Sagital')
     select_slice['state'] = 'readonly'

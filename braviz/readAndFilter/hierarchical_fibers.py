@@ -116,7 +116,7 @@ def get_all_lines(subj, reader):
     """
     pd = reader.get("FIBERS", subj)
     assert pd.GetNumberOfCells() == pd.GetNumberOfLines()
-    all_lines = set(xrange(pd.GetNumberOfCells()))
+    all_lines = set(range(pd.GetNumberOfCells()))
     return all_lines
 
 
@@ -174,11 +174,11 @@ def _brute_force_lines_in_sphere(fibers, ctr, radius):
     r2 = radius**2
     assert n_lines == n_cells
 
-    for i in xrange(n_lines):
+    for i in range(n_lines):
         l = fibers.GetCell(i)
         pts = l.GetPoints()
         n_pts = l.GetNumberOfPoints()
-        for j in xrange(n_pts):
+        for j in range(n_pts):
             p = pts.GetPoint(j)
             if np.dot((p - c), (p - c)) <= r2:
                 ans.add(i)

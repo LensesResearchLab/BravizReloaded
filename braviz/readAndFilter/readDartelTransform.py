@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 import itertools
 import os
 import logging
@@ -70,7 +70,7 @@ def dartel2GridTransform(y_file, assume_general_matrix=False):
         difference = warped_position - original_position
         index_val = [index + (i, v) for i, v in enumerate(difference)]
         return index_val
-    indexes = map(xrange, dimensions)
+    indexes = list(map(xrange, dimensions))
     # This loop takes 233s to run -> almost 4 minutes... must be cached or
     # improved in performance
     for index in itertools.product(*indexes):

@@ -37,7 +37,7 @@ from matplotlib.path import Path
 from matplotlib.spines import Spine
 from matplotlib.projections.polar import PolarAxes
 from matplotlib.projections import register_projection
-from itertools import izip
+
 
 
 def radar_factory(num_vars, frame='circle'):
@@ -201,7 +201,7 @@ if __name__ == '__main__':
         plt.rgrids([0.2, 0.4, 0.6, 0.8])
         ax.set_title(title, weight='bold', size='medium', position=(0.5, 1.1),
                      horizontalalignment='center', verticalalignment='center')
-        for d, color in izip(data[title], colors):
+        for d, color in zip(data[title], colors):
             ax.plot(theta, d, color=color)
             ax.fill(theta, d, facecolor=color, alpha=0.25)
         ax.set_varlabels(spoke_labels)

@@ -17,12 +17,12 @@
 ##############################################################################
 
 
-from __future__ import division
-import Tkinter as tk
-import ttk
+
+import tkinter as tk
+import tkinter.ttk
 from os.path import join as path_join
-import thread
-from itertools import izip
+import _thread
+
 
 import vtk
 from vtk.tk.vtkTkRenderWindowInteractor import \
@@ -56,7 +56,7 @@ if __name__ == "__main__":
         headers = headers.rstrip('\n')
         headers = headers.split(';')
         if name not in headers:
-            print "column %s not found in file" % name
+            print("column %s not found in file" % name)
             return None
         idx = headers.index(name)
         column = []
@@ -102,7 +102,7 @@ if __name__ == "__main__":
         processing = True
         calculate_button['text'] = 'Cancel'
         # cached_get_struct_metric_col(reader,codes,struct_name_temp,metric_temp,state_variables=async_metrics_variables)
-        thread.start_new_thread(cached_get_struct_metric_col, (reader, codes, struct_name_temp, metric_temp,
+        _thread.start_new_thread(cached_get_struct_metric_col, (reader, codes, struct_name_temp, metric_temp,
                                                                async_metrics_variables))
         top.after(20, finish_get_struct_metric, async_metrics_variables)
         return
@@ -203,8 +203,8 @@ if __name__ == "__main__":
         global corr_coefficient, reg_line_table, reg_line
         # print "adding correlation"
         try:
-            x, y = zip(
-                *filter(lambda x: np.all(np.isfinite(x)), izip(tab_column, struct_metrics_col)))
+            x, y = list(zip(
+                *[x for x in zip(tab_column, struct_metrics_col) if np.all(np.isfinite(x))]))
         except ValueError:
             return
         if len(x) < 2:
@@ -282,7 +282,7 @@ if __name__ == "__main__":
     top.rowconfigure(0, weight=1)
 
     tab_frame = tk.Frame(control_frame)
-    sep = ttk.Separator(control_frame, orient=tk.HORIZONTAL)
+    sep = tkinter.ttk.Separator(control_frame, orient=tk.HORIZONTAL)
     struct_frame = tk.Frame(control_frame)
 
     tab_frame.grid(column=0, row=0, sticky='nsew')
@@ -349,8 +349,8 @@ if __name__ == "__main__":
         'Mean FA of fibers crossing': 'fa_fibers',
     }
     metric_var = tk.StringVar()
-    metric_select = ttk.Combobox(metric_buttons, textvariable=metric_var)
-    metric_select['values'] = sorted(long_names_dict.keys(), reverse=True)
+    metric_select = tkinter.ttk.Combobox(metric_buttons, textvariable=metric_var)
+    metric_select['values'] = sorted(list(long_names_dict.keys()), reverse=True)
     metric_select['state'] = 'readonly'
     metric_var.set('Volume')
 
@@ -399,7 +399,7 @@ if __name__ == "__main__":
                                        'Mean FA of fibers crossing']
         else:
             metric_select['values'] = sorted(
-                long_names_dict.keys(), reverse=True)
+                list(long_names_dict.keys()), reverse=True)
     model_list.bind('<<ListboxSelect>>', check_selection_compatibility)
 
     select_model_frame.grid(row=2, column=0, sticky='snew', pady=5)
@@ -410,7 +410,7 @@ if __name__ == "__main__":
         global struct_name, metric, processing, cancel_calculation_flag
         if processing is True:
             cancel_calculation_flag = True
-            print "CANCELLING"
+            print("CANCELLING")
             calculate_button['text'] = 'Cancelling...'
             return
         for w in widgets:
@@ -425,7 +425,7 @@ if __name__ == "__main__":
     calculate_button.grid(sticky='ew', pady=5)
     progress_bar_var = tk.IntVar()
 
-    progress_bar = ttk.Progressbar(calculate_frame, orient='horizontal', length='100', mode='determinate',
+    progress_bar = tkinter.ttk.Progressbar(calculate_frame, orient='horizontal', length='100', mode='determinate',
                                    variable=progress_bar_var)
     progress_bar.grid(sticky='ew', pady=5)
     calculate_frame.columnconfigure(0, weight=1)
@@ -465,7 +465,7 @@ if __name__ == "__main__":
 
     def clean_exit():
         global renWin
-        print "adios"
+        print("adios")
         renWin.FastDelete()
         # renWin.Finalize()
         del renWin
@@ -478,11 +478,11 @@ if __name__ == "__main__":
     #========================VTK INERACTION==================
 
     def listen_and_print(obj, event):
-        print
-        print event
-        print "================"
+        print()
+        print(event)
+        print("================")
         # print obj
-        print
+        print()
 
     chart.SetTitle("hola")
     title_properties = chart.GetTitleProperties()

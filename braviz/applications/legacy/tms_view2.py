@@ -17,13 +17,13 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
-import Tkinter as tk
-import ttk
+
+import tkinter as tk
+import tkinter.ttk
 import math
 import os
-from itertools import izip
-import thread
+
+import _thread
 
 import numpy as np
 import vtk
@@ -163,7 +163,7 @@ if __name__ == "__main__":
         generating_images = True
         render_widget.after(50, end_get_img, img_type)
         # get_img(subject,img_type,side)
-        thread.start_new_thread(get_img, (subject, img_type, side))
+        _thread.start_new_thread(get_img, (subject, img_type, side))
 
     def get_img(subject, img_type, side='r'):
         global fibers, brain_stem, precentral, generating_images
@@ -245,20 +245,20 @@ if __name__ == "__main__":
         codes = get_column(csv_file, 'CODE')
         if len(laterality_dict) == 0:
             later = get_column(csv_file, 'LATER')
-            laterality_dict.update(izip(codes, later))
+            laterality_dict.update(zip(codes, later))
 
         if len(genders_dict) == 0:
             genres = get_column(csv_file, 'GENDE')
-            genders_dict.update(izip(codes, genres))
+            genders_dict.update(zip(codes, genres))
 
         if len(group_dict) == 0:
             # 1=canguro, 2=control, 3=gorditos
             grupo = get_column(csv_file, 'UBICA')
-            group_dict.update(izip(codes, grupo))
+            group_dict.update(zip(codes, grupo))
 
         TMS_metric = get_column(csv_file, tms_column, True)
         if invert_data_values is True:
-            TMS_metric = map(lambda x: 100 - x, TMS_metric)
+            TMS_metric = [100 - x for x in TMS_metric]
 
         valid_genres = set()
         if male_selected_var.get():
@@ -266,13 +266,13 @@ if __name__ == "__main__":
         if female_selected_var.get():
             valid_genres.add('1')
         #table = izip(codes, genres, grupo, TMS_metric)
-        tms_data_dict = dict(izip(codes, TMS_metric))
+        tms_data_dict = dict(zip(codes, TMS_metric))
 
-        genre_codes = filter(lambda x: genders_dict[x] in valid_genres, codes)
-        term_codes = filter(lambda x: group_dict[x] == '3', genre_codes)
+        genre_codes = [x for x in codes if genders_dict[x] in valid_genres]
+        term_codes = [x for x in genre_codes if group_dict[x] == '3']
         if len(term_codes) > 0:
             term_data = [tms_data_dict[x] for x in term_codes]
-            term_data = filter(lambda x: not math.isnan(x), term_data)
+            term_data = [x for x in term_data if not math.isnan(x)]
             term_mean = np.mean(term_data)
             term_std_dev = np.std(term_data)
         else:
@@ -280,8 +280,7 @@ if __name__ == "__main__":
             term_std_dev = 0
         if len(genre_codes) > 0:
             codes2 = genre_codes
-            tms_data2 = map(
-                lambda x: tms_data_dict.get(x, float('Nan')), codes2)
+            tms_data2 = [tms_data_dict.get(x, float('Nan')) for x in codes2]
         else:
             codes2 = []
             tms_data2 = []
@@ -352,7 +351,7 @@ if __name__ == "__main__":
                 mean = 0
                 std = 0
             results.append((mean, std))
-        return zip(*results)
+        return list(zip(*results))
 
     def draw_bars_1():
         if showing_history is True:
@@ -378,7 +377,7 @@ if __name__ == "__main__":
                 means, stds = get_group_stats()
                 bars_view1.set_data(means, ['KMC', 'INCUB', 'TERM'], stds)
                 group_stats_dict.update(
-                    zip(['KMC', 'INCUB', 'TERM'], zip(means, stds)))
+                    list(zip(['KMC', 'INCUB', 'TERM'], list(zip(means, stds)))))
                 bars_view1.set_higlight_index(None)
 
         bars_view1.paint_bar_chart()
@@ -539,7 +538,7 @@ if __name__ == "__main__":
     }
 
     # data_selection=tk.Frame(select_data_frame,height=200,width=100,relief='sunken',border=5)
-    data_selection_tree = ttk.Treeview(
+    data_selection_tree = tkinter.ttk.Treeview(
         select_data_frame, show='tree', height=8, selectmode='browse')
     data_selection_tree.insert(
         '', 'end', 'motor_brain', text='Motor Brain', tags='parent')

@@ -18,7 +18,7 @@
 
 
 """This module contains functions and classes which facilitate the display of brain data in the screen"""
-from __future__ import division
+
 from braviz.visualization.fmri_view import fMRI_blender
 
 from braviz.visualization.simple_vtk import _test_arrow, SimpleVtkViewer, save_ren_win_picture, remove_nan_from_grid, \

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 import vtk
 
@@ -40,7 +40,7 @@ def iter_id_list(id_list):
         Point ids
     """
     n = id_list.GetNumberOfIds()
-    for i in xrange(n):
+    for i in range(n):
         id_i = id_list.GetId(i)
         yield id_i
 
@@ -70,7 +70,7 @@ def abstract_test_lines_in_polyline(fibers, predicate):
         pts = c.GetPoints()
         npts = pts.GetNumberOfPoints()
         # inside=False
-        for j in xrange(npts):
+        for j in range(npts):
             p = pts.GetPoint(j)
             if predicate(p):
                 # inside=True
@@ -78,7 +78,7 @@ def abstract_test_lines_in_polyline(fibers, predicate):
             # if not inside:
         return False
 
-    for i in xrange(n):
+    for i in range(n):
         if test_polyline(i):
             valid_fibers.add(i)
     return valid_fibers
@@ -224,7 +224,7 @@ def filter_polylines_with_img_slow(polydata, img, label):
         n_p[:3] = p
         coords_h = i_affine.dot(n_p)
         coords = coords_h[:3] / coords_h[3]
-        coords_i = np.round(coords)
+        coords_i = np.round(coords).astype(np.int64)
         try:
             v = data[tuple(coords_i)]
         except IndexError:
@@ -259,13 +259,13 @@ def filter_polylines_with_img(polydata, img, label):
         pts = cell.GetPoints()
         n_pts = pts.GetNumberOfPoints()
         points_array = np.ones((n_pts, 4))
-        for i in xrange(n_pts):
+        for i in range(n_pts):
             points_array[i, :3] = pts.GetPoint(i)
         coords_h = i_affine.dot(points_array.T).T
         coords = coords_h[:, :3]
         divisors = np.repeat(coords_h[:, 3:], 3, axis=1)
         coords = coords / divisors
-        coords_i = np.round(coords).astype(np.int)
+        coords_i = np.round(coords).astype(np.int64)
         # interpolates, too slow
         vals = data[coords_i[:, 0], coords_i[:, 1], coords_i[:, 2]]
         if np.any(vals == label):
@@ -279,7 +279,7 @@ def filter_polylines_with_img(polydata, img, label):
         log.error("Input must be a polydata containing only lines")
         raise Exception("Input must be a polydata containing only lines")
     valid_fibers = set(
-        i for i in xrange(n) if test_poly_line(polydata.GetCell(i)))
+        i for i in range(n) if test_poly_line(polydata.GetCell(i)))
     return valid_fibers
 
 
@@ -316,7 +316,7 @@ def filter_polylines_by_scalar(fibs, scalar):
     out_ids = out.GetPointData().GetScalars("vtkOriginalPointIds")
 
     valid_cell_ids = set()
-    for i in xrange(out_ids.GetNumberOfTuples()):
+    for i in range(out_ids.GetNumberOfTuples()):
         pt_id = int(out_ids.GetTuple(i)[0])
         id_list2 = vtk.vtkIdList()
         fibs.GetPointCells(pt_id, id_list2)

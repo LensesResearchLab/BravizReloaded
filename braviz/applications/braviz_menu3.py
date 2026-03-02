@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import print_function
+
 from braviz.utilities import set_pyqt_api_2
 set_pyqt_api_2()
 
@@ -43,7 +43,7 @@ except ImportError as e:
     braviz.interaction.generate_qt_guis.update_guis()
     print(e.message)
     print("Maybe needs to update gui, please try to load again")
-    _ = raw_input("press enter to quit")
+    _ = input("press enter to quit")
     sys.exit(0)
 
 
@@ -294,4 +294,4 @@ if __name__ == '__main__':
     except Exception as e:
         print("ERROR")
         traceback.print_exc()
-    _ = raw_input("Press enter to close window")
+    _ = input("Press enter to close window")

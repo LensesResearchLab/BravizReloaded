@@ -19,7 +19,7 @@
 
 """This module provides access to common operations on data and common interaction components"""
 
-from __future__ import division, print_function
+
 import logging
 
 import vtk
@@ -53,7 +53,7 @@ def compute_fiber_lengths(fib):
         length = 0
         pts = pl.GetPoints()
         pt1 = pts.GetPoint(0)
-        for i in xrange(1, npts):
+        for i in range(1, npts):
             pt2 = pts.GetPoint(i)
             length += np.linalg.norm(np.subtract(pt1, pt2))
             pt1 = pt2
@@ -63,7 +63,7 @@ def compute_fiber_lengths(fib):
     #    lengths[i] = line_length(fib.GetCell(i))
     n = fib.GetNumberOfLines()
     lengths = np.zeros(n)
-    for i in xrange(n):
+    for i in range(n):
         lengths[i] = line_length(fib.GetCell(i))
     return lengths
 
@@ -97,7 +97,7 @@ def aggregate_fiber_scalar2(fib, component=0, norm_factor=1.0 / 255):
         d = [float('nan')]
     else:
         d = np.zeros(scalars.GetNumberOfTuples())
-        for i in xrange(scalars.GetNumberOfTuples()):
+        for i in range(scalars.GetNumberOfTuples()):
             d[i] = scalars.GetTuple(i)[component]
         d = np.dot(d, norm_factor)
     return len(d), np.mean(d), np.max(d), np.min(d), np.std(d)

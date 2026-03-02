@@ -17,11 +17,11 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 import os
 import re
-import cPickle
+import pickle
 import pickle
 import logging
 
@@ -142,8 +142,8 @@ A read and filter class designed to work with kmc projects. Implements common fu
             try:
                 with open(cache_file, 'wb') as cache_descriptor:
                     try:
-                        cPickle.dump(data, cache_descriptor, -1)
-                    except cPickle.PicklingError:
+                        pickle.dump(data, cache_descriptor, -1)
+                    except pickle.PicklingError:
                         return False
             except OSError:
                 log = logging.getLogger(__name__)
@@ -165,8 +165,8 @@ A read and filter class designed to work with kmc projects. Implements common fu
         try:
             with open(cache_file, 'rb') as cache_descriptor:
                 try:
-                    ans = cPickle.load(cache_descriptor)
-                except (cPickle.UnpicklingError, EOFError):
+                    ans = pickle.load(cache_descriptor)
+                except (pickle.UnpicklingError, EOFError):
                     log.error("File %s is corrupted " % cache_file)
                     return None
                 else:
@@ -362,7 +362,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             return self._read_tracula(subj, space, **kw)
         else:
             log.error("Data type not available")
-            raise (Exception("Data type not available"))
+            raise Exception
 
     _spharm_models = {'Left-Amygdala': 'l_amygdala',
                       'Left-Caudate': 'l_caudate',
@@ -387,7 +387,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             models = [m[0:-4]
                       for m in contents if pattern.match(m) is not None]
             # look for spharm_models
-            for k, val in self._spharm_models.iteritems():
+            for k, val in self._spharm_models.items():
                 if os.path.isfile(os.path.join(spharm_path, "%sSPHARM.vtk" % val)):
                     models.append(k + '-SPHARM')
             return models
@@ -443,7 +443,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
                     return self._movePointsToSpace(output, space, subject)
         else:
             log.error('Either "index" or "name" is required.')
-            raise (Exception('Either "index" or "name" is required.'))
+            raise Exception
 
     def _get_volume(self, subject, model_name):
 
@@ -573,7 +573,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             scalar_name = kw['scalars']
         except KeyError:
             log.error(Exception('scalars is required'))
-            raise (Exception('scalars is required'))
+            raise Exception
 
         if kw.get('lut'):
             if scalar_name in morph:
@@ -587,7 +587,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             hemisphere = kw['hemi']
         except KeyError:
             log.error("hemi is required")
-            raise (Exception("hemi is required"))
+            raise Exception
 
         if scalar_name in morph:
             scalar_filename = os.path.join(
@@ -735,7 +735,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
 
     def _readFibers_from_db(self, subj, db_id, space, **kw):
         from braviz.readAndFilter import bundles_db
-        from hierarchical_fibers import read_logical_fibers
+        from .hierarchical_fibers import read_logical_fibers
         log = logging.getLogger(__name__)
         try:
             _, bundle_type, data = bundles_db.get_bundle_details(db_id)
@@ -854,7 +854,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             # dealing with waypoints
             if kw.get('ids', False):
                 models = kw['waypoint']
-                if isinstance(models, basestring):
+                if isinstance(models, str):
                     return self._cached_filter_fibers(subj, models)
                 sub_ids = [self._cached_filter_fibers(subj, m) for m in models]
                 if kw.get('operation', 'and') == 'and':
@@ -865,7 +865,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             if space == 'subject':
                 # Do filtering in world coordinates
                 models = kw.pop('waypoint')
-                if isinstance(models, basestring):
+                if isinstance(models, str):
                     models = (models,)
                 if (kw.get('operation', 'and') == 'and') and len(models) == 0:
                     # return all fibers
@@ -1070,11 +1070,11 @@ A read and filter class designed to work with kmc projects. Implements common fu
             self.save_into_cache('aparc_color_tuples_dictionary', color_dict)
         out_lut = vtk.vtkLookupTable()
         out_lut.SetNanColor(0.0, 1.0, 0.0, 1.0)
-        out_lut.SetNumberOfTableValues(max(color_dict.iterkeys()) + 1)
+        out_lut.SetNumberOfTableValues(max(color_dict.keys()) + 1)
         out_lut.IndexedLookupOn()
-        for k, v in color_dict.iteritems():
+        for k, v in color_dict.items():
             out_lut.SetAnnotation(k, v[1])
-        for k, v in color_dict.iteritems():  # HACKY.... maybe there is a bug?
+        for k, v in color_dict.items():  # HACKY.... maybe there is a bug?
             idx = out_lut.GetAnnotatedValueIndex(k)
             out_lut.SetTableValue(idx, v[0])
         # self.save_into_cache('free_surfer_vtk_color_lut',out_lut)

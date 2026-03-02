@@ -17,12 +17,12 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
-import Tkinter as tk
+
+import tkinter as tk
 import functools
-import ttk
+import tkinter.ttk
 from os.path import join as path_join
-import thread
+import _thread
 
 import vtk
 from vtk.tk.vtkTkRenderWindowInteractor import vtkTkRenderWindowInteractor
@@ -68,7 +68,7 @@ if __name__ == "__main__":
         async_processing_models = True
         progress.set(0)
         # async_load_models()
-        thread.start_new_thread(
+        _thread.start_new_thread(
             async_load_models, (fibers_var.get(), hide_waypoints_var.get()))
         top.after(20, finish_load_models)
         # finish_load_models()
@@ -139,7 +139,7 @@ if __name__ == "__main__":
             for id_item in id_list:
                 key = sort_data_dict.get(id_item, 'nan')
                 group_dict.setdefault(key, []).append(id_item)
-            sorted_subjects = group_dict.values()
+            sorted_subjects = list(group_dict.values())
         grid_view.sort(sorted_subjects, overlay=overlay)
         if overlay_view != overlay:
             overlay_view = overlay
@@ -208,7 +208,7 @@ if __name__ == "__main__":
     top.rowconfigure(0, weight=1)
 
     tab_frame = tk.Frame(control_frame)
-    sep = ttk.Separator(control_frame, orient=tk.HORIZONTAL)
+    sep = tkinter.ttk.Separator(control_frame, orient=tk.HORIZONTAL)
     struct_frame = tk.Frame(control_frame)
 
     tab_frame.grid(column=0, row=0, sticky='nsew')
@@ -286,7 +286,7 @@ if __name__ == "__main__":
         fibers_frame, text='add fibers', variable=fibers_var, command=set_hide_waypoints_state)
     add_fibers_check.grid(row=0, column=0, sticky='w')
     fibers_op_var.set('through any')
-    add_fibers_operation = ttk.Combobox(
+    add_fibers_operation = tkinter.ttk.Combobox(
         fibers_frame, textvariable=fibers_op_var, state='readonly', width=10)
     add_fibers_operation['values'] = ('through all', 'through any')
     add_fibers_operation.grid(row=0, column=1, sticky='e')
@@ -304,7 +304,7 @@ if __name__ == "__main__":
     progress = tk.IntVar()
     progress.set(0)
 
-    progress_bar = ttk.Progressbar(
+    progress_bar = tkinter.ttk.Progressbar(
         struct_frame, orient='horizontal', length='100', mode='determinate', variable=progress)
     progress_bar.grid(sticky='ew', pady=5, padx=5)
 
@@ -347,10 +347,10 @@ if __name__ == "__main__":
             group_repr_dict.setdefault(group, subj)
             if np.isfinite(color_val):
                 data_list.append(color_val)
-        for group, val_list in working_dict.iteritems():
+        for group, val_list in working_dict.items():
             working_dict[group] = np.mean(val_list)
         group_message_dict = {}
-        for group, group_repr in group_repr_dict.iteritems():
+        for group, group_repr in group_repr_dict.items():
             group_message_dict[group_repr] = "Group %s\nMean %s: %.2f" % (
                 group, color_column, working_dict[group])
         return group_message_dict

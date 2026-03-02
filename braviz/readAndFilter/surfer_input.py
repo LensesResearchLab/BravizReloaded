@@ -19,7 +19,7 @@
 
 # Based on the io.py file from the pySurfer library
 # http://pysurfer.github.io
-from __future__ import division
+
 import os
 import logging
 
@@ -38,7 +38,7 @@ def _fread3(fobj):
 def _fread3_many(fobj, n):
     """Read 3-byte ints from an open binary file object."""
     b1, b2, b3 = np.fromfile(fobj, ">u1", 3 * n).reshape(-1,
-                                                         3).astype(np.int).T
+                                                         3).astype(np.int64).T
     return (b1 << 16) + (b2 << 8) + b3
 
 #==================================================================
@@ -63,7 +63,7 @@ def read_surface(filepath):
             log = logging.getLogger(__name__)
             log.error("Invalid file %s" % filepath)
             fobj.close()
-            raise(Exception('Invalid file'))
+            raise Exception
         create_stamp = fobj.readline()
         basura = fobj.readline()  # reemplazar por _
         vnum = np.fromfile(fobj, ">i4", 1)[0]
@@ -158,8 +158,8 @@ def read_annot(filepath, orig_ids=False):
             orig_tab = orig_tab[:-1]
 
             names = list()
-            ctab = np.zeros((n_entries, 5), np.int)
-            for i in xrange(n_entries):
+            ctab = np.zeros((n_entries, 5), np.int64)
+            for i in range(n_entries):
                 name_length = np.fromfile(fobj, dt, 1)[0]
                 name = np.fromfile(fobj, "|S%d" % name_length, 1)[0]
                 names.append(name)
@@ -172,12 +172,12 @@ def read_annot(filepath, orig_ids=False):
             if ctab_version != 2:
                 raise Exception('Color table version not supported')
             n_entries = np.fromfile(fobj, dt, 1)[0]
-            ctab = np.zeros((n_entries, 5), np.int)
+            ctab = np.zeros((n_entries, 5), np.int64)
             length = np.fromfile(fobj, dt, 1)[0]
             _ = np.fromfile(fobj, "|S%d" % length, 1)[0]  # Orig table path
             entries_to_read = np.fromfile(fobj, dt, 1)[0]
             names = list()
-            for i in xrange(entries_to_read):
+            for i in range(entries_to_read):
                 _ = np.fromfile(fobj, dt, 1)[0]  # Structure
                 name_length = np.fromfile(fobj, dt, 1)[0]
                 name = np.fromfile(fobj, "|S%d" % name_length, 1)[0]
@@ -230,7 +230,7 @@ def apply_offset(coords, offset):
 
     Returns: nx3 coordinates array of translated coordinates
     """
-    f_offset = map(float, offset)
+    f_offset = list(map(float, offset))
 
     def add_offset(a):
         return [f_offset[i] + a[i] for i in [0, 1, 2]]
@@ -307,7 +307,7 @@ def addScalars(surf_polydata, scalars):
     log = logging.getLogger(__name__)
     if not len(scalars) == surf.GetNumberOfPoints():
         log.error("scalars don't match with input polydata")
-        raise(Exception("scalars don't match with input polydata"))
+        raise Exception
     if scalars.dtype.kind == 'f':
         vtk_scalars = vtk.vtkFloatArray()
     else:
@@ -340,12 +340,12 @@ def surfLUT2VTK(ctab, names=None):
     out_lut.IndexedLookupOn()
     out_lut.Build()
     if names:
-        for i in xrange(ctab.shape[0]):
+        for i in range(ctab.shape[0]):
             out_lut.SetAnnotation(i, names[i])
     else:
-        for i in xrange(ctab.shape[0]):
+        for i in range(ctab.shape[0]):
             out_lut.SetAnnotation(i, '-')
-    for i in xrange(ctab.shape[0]):
+    for i in range(ctab.shape[0]):
         out_lut.SetTableValue(i, (ctab[i, 0:4] / 255))
     return out_lut
 
@@ -418,5 +418,5 @@ def get_free_surfer_lut(name):
     except KeyError:
         log = logging.getLogger(__name__)
         log.error('Unkown scalar type')
-        raise (Exception('unknown scalar type'))
+        raise Exception
     return out_lut

@@ -453,4 +453,4 @@ class Ui_RoiBuildApp(object):
         self.actionExport_ROI.setText(_translate("RoiBuildApp", "Export ROI", None))
         self.actionSwitch_sphere.setText(_translate("RoiBuildApp", "Switch sphere", None))
 
-import resources_rc
+from . import resources_rc

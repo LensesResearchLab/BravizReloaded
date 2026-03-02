@@ -20,7 +20,7 @@
 # Originally copied from http://code.activestate.com/recipes/576688-tooltip-for-tkinter/
 # Licensed under the MIT License http://opensource.org/licenses/MIT
 # modification : don't show if message is an empty string
-from Tkinter import *
+from tkinter import *
 from time import time, localtime, strftime
 import logging
 
@@ -143,7 +143,7 @@ def xrange2d(n, m):
     Returns:
       A generator of values in a 2d range
     """
-    return ((i, j) for i in xrange(n) for j in xrange(m))
+    return ((i, j) for i in range(n) for j in range(m))
 
 
 def range2d(n, m):

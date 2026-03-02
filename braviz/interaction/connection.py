@@ -526,8 +526,8 @@ class BlockingMessageClient(object):
 
 
 def create_log_message(action, next_state, application, uid):
-    assert isinstance(action, basestring)
-    assert isinstance(application, basestring)
+    assert isinstance(action, str)
+    assert isinstance(application, str)
     assert isinstance(next_state, dict)
     timestamp = time.time()
     msg = {

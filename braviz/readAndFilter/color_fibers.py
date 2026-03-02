@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 import random
 import math
 
@@ -63,9 +63,9 @@ def color_by_fa(pt, fa_img):
     v_pt = np.subtract(pt, org)
     v_pt = v_pt / delta
 
-    r_pt = map(round, v_pt)
+    r_pt = list(map(round, v_pt))
     r_pt = r_pt + [0]
-    r_pt = map(int, r_pt)
+    r_pt = list(map(int, r_pt))
     fa = fa_img.GetScalarComponentAsDouble(*r_pt)
     fa = np.clip(fa, 0, 1)
     red = int(fa * 255)
@@ -87,7 +87,7 @@ def color_fibers_pts(fibers, color_function, *args, **kw):
     n_pts = fibers.GetNumberOfPoints()
     pts = fibers.GetPoints()
     scalars = fibers.GetPointData().GetScalars()
-    for i in xrange(n_pts):
+    for i in range(n_pts):
         point = pts.GetPoint(i)
         color = color_function(point, *args, **kw)
         scalars.SetTupleValue(i, color)
@@ -110,10 +110,10 @@ def color_fibers_lines(fibers, polyline_color_function, *args, **kw):
     if nlines != ncells:
         raise Exception('fibers must have only polylines')
     scalars = fibers.GetPointData().GetScalars()
-    for i in xrange(nlines):
+    for i in range(nlines):
         l = fibers.GetCell(i)
         color_dict = polyline_color_function(l, *args, **kw)
-        for pt, c in color_dict.iteritems():
+        for pt, c in color_dict.items():
             scalars.SetTupleValue(pt, c)
 
 
@@ -130,7 +130,7 @@ def random_line(line):
     color = [random.randint(0, 255) for i in ('r', 'g', 'b')]
     pts = line.GetPointIds()
     color_dict = {}
-    for i in xrange(pts.GetNumberOfIds()):
+    for i in range(pts.GetNumberOfIds()):
         color_dict[pts.GetId(i)] = color
     return color_dict
 
@@ -153,7 +153,7 @@ def line_curvature(line):
     pts = line.GetPoints()
     color_dict = {}
     # require 3 points
-    for i in xrange(1, line.GetNumberOfPoints() - 1):
+    for i in range(1, line.GetNumberOfPoints() - 1):
         p0, p1, p2 = [np.array(pts.GetPoint(j)) for j in range(i - 1, i + 2)]
         arch = np.linalg.norm(p0 - p1) + np.linalg.norm(p2 - p1)
         chord = np.linalg.norm(p0 - p2)
@@ -163,7 +163,7 @@ def line_curvature(line):
             curv = 0
         color = (135, 255, 255)
         color = np.dot(curv * 2, color)
-        color = map(int, color)
+        color = list(map(int, color))
         color_dict[ids.GetId(i)] = color
     # Extremes
     color_dict[ids.GetId(0)] = color_dict[ids.GetId(1)]
@@ -197,12 +197,12 @@ def scalars_from_image(fibers, nifti_image):
     new_array.SetNumberOfTuples(npoints)
     new_array.SetNumberOfComponents(1)
 
-    coords = np.array([fibers.GetPoint(i) + (1,) for i in xrange(npoints)])
+    coords = np.array([fibers.GetPoint(i) + (1,) for i in range(npoints)])
     coords = np.dot(iaffine, coords.T)
     coords = coords[:3] / coords[3]
     coords = coords.reshape(3, -1)
     image_val = ndimage.map_coordinates(data, coords, mode="nearest")
-    for i in xrange(npoints):
+    for i in range(npoints):
         new_array.SetComponent(i, 0, image_val[i])
 
     pd.SetScalars(new_array)
@@ -233,14 +233,14 @@ def scalars_from_image_int(fibers, nifti_image):
     new_array.SetNumberOfTuples(npoints)
     new_array.SetNumberOfComponents(1)
 
-    coords = np.array([fibers.GetPoint(i) + (1,) for i in xrange(npoints)])
+    coords = np.array([fibers.GetPoint(i) + (1,) for i in range(npoints)])
     coords = np.dot(iaffine, coords.T)
     coords = coords[:3] / coords[3]
     coords = coords.reshape(3, -1)
-    coords = coords.round().astype(np.int)
+    coords = coords.round().astype(np.int64)
 
     image_val = data[coords[0], coords[1], coords[2]]
-    for i in xrange(npoints):
+    for i in range(npoints):
         new_array.SetComponent(i, 0, image_val[i])
 
     pd.SetScalars(new_array)
@@ -272,16 +272,16 @@ def scalars_lines_from_image(fibers, nifti_image):
     new_array.SetNumberOfComponents(1)
 
     npoints = fibers.GetNumberOfPoints()
-    coords = np.array([fibers.GetPoint(i) + (1,) for i in xrange(npoints)])
+    coords = np.array([fibers.GetPoint(i) + (1,) for i in range(npoints)])
     coords = np.dot(iaffine, coords.T)
     coords = coords[:3] / coords[3]
     coords = coords.reshape(3, -1)
     image_val = ndimage.map_coordinates(data, coords, mode="nearest")
 
-    for i in xrange(ncells):
+    for i in range(ncells):
         c = fibers.GetCell(i)
         npts = c.GetNumberOfPoints()
-        point_values = [image_val[c.GetPointId(j)] for j in xrange(npts)]
+        point_values = [image_val[c.GetPointId(j)] for j in range(npts)]
         value = np.mean(point_values)
         new_array.SetComponent(i, 0, value)
 
@@ -302,13 +302,13 @@ def scalars_from_length(fibers):
     new_array = vtk.vtkDoubleArray()
     new_array.SetNumberOfTuples(ncells)
     new_array.SetNumberOfComponents(1)
-    for i in xrange(ncells):
+    for i in range(ncells):
         c = fibers.GetCell(i)
         npts = c.GetNumberOfPoints()
 
         length = 0
         last_point = None
-        for j in xrange(1, npts):
+        for j in range(1, npts):
             p_id = c.GetPointId(j)
             coords = np.array(fibers.GetPoint(p_id))
             if last_point is not None:

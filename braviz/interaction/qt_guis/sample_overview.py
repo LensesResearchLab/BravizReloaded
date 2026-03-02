@@ -188,4 +188,4 @@ class Ui_SampleOverview(object):
         self.actionModify_sample.setText(_translate("SampleOverview", "Modify sample", None))
         self.actionSend_sample.setText(_translate("SampleOverview", "Send sample", None))
 
-import resources_rc
+from . import resources_rc

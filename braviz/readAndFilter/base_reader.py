@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 import base64
 import os
@@ -477,4 +477,4 @@ data is requested. To get a more useful class you should create your own subclas
         else:
             log = logging.getLogger(__name__)
             log.error("Data type not available")
-            raise (Exception("Data type not available"))
+            raise Exception

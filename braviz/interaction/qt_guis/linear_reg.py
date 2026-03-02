@@ -297,4 +297,4 @@ class Ui_LinearModel(object):
         self.actionSend_sample.setText(_translate("LinearModel", "Send sample", None))
         self.actionModify_sample.setText(_translate("LinearModel", "Modify sample", None))
 
-import resources_rc
+from . import resources_rc

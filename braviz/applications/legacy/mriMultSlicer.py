@@ -18,8 +18,8 @@
 
 
 """Illustrate how to load and display Slicer 3d Models"""
-import Tkinter as tk
-import ttk
+import tkinter as tk
+import tkinter.ttk
 
 import vtk
 from vtk.tk.vtkTkRenderWindowInteractor import \
@@ -140,7 +140,7 @@ class MriMultSlicerApp(object):
 
         def addModel(model_name):
             # if already exists make visible
-            if models.has_key(model_name):
+            if model_name in models:
                 model, mapper, actor = models[model_name]
                 if model_name in self.availableModels:
                     model = reader.get(
@@ -171,7 +171,7 @@ class MriMultSlicerApp(object):
 
         def removeModel(model_name):
             # check that it actually exists
-            if not models.has_key(model_name):
+            if model_name not in models:
                 return
             model, mapper, actor = models.pop(model_name)
             ren.RemoveActor(actor)
@@ -204,7 +204,7 @@ class MriMultSlicerApp(object):
             elif action == 'add':
                 addModel(model)
             else:
-                print "unknown action %s" % action
+                print("unknown action %s" % action)
             refresh_context()
             if show_tracts_var.get():
                 enque_calculate_fibers()
@@ -328,7 +328,7 @@ class MriMultSlicerApp(object):
                 select_subj_frame.subjects_list.itemconfigure(
                     self.ctxt_subject_idx, bg='')
                 self.ctxt_subject_idx = None
-            for _, _, ac in context_models.itervalues():
+            for _, _, ac in context_models.values():
                 ren.RemoveActor(ac)
             refresh_display()
 
@@ -365,7 +365,7 @@ class MriMultSlicerApp(object):
             control_frame, text='Coordinates:', pady=5)
         coordinates_label.pack(side='top')
         space_var = tk.StringVar()
-        space_sel = ttk.Combobox(control_frame, textvariable=space_var)
+        space_sel = tkinter.ttk.Combobox(control_frame, textvariable=space_var)
         space_sel['values'] = ('subject', 'Talairach', 'Dartel')
         space_sel['state'] = 'readonly'
         space_sel.set(self.currSpace)
@@ -388,7 +388,7 @@ class MriMultSlicerApp(object):
             planes_frame, text='Show Plane', command=imagePlanesStatus, variable=active_planes, pady=10)
         images_var = tk.StringVar()
         images_var.set('MRI')
-        image_type = ttk.Combobox(
+        image_type = tkinter.ttk.Combobox(
             planes_frame, textvariable=images_var, width=5)
         image_type['values'] = ('MRI', 'APARC')
         image_type['state'] = 'readonly'
@@ -417,7 +417,7 @@ class MriMultSlicerApp(object):
                 img_lut = reader.get(
                     'aparc', self.currSubj, format='vtk', space=self.currSpace, lut='t')
             else:
-                print "unknown image kind %s" % images_var.get()
+                print("unknown image kind %s" % images_var.get())
                 return
             planeWidget.SetInputData(self.img)
             outline.SetInputData(self.img)
@@ -458,7 +458,7 @@ class MriMultSlicerApp(object):
                                                     height=600)
 
         def clean_exit():
-            print "adios"
+            print("adios")
             self.renWin.Finalize()
             del self.renWin
             render_widget.destroy()
@@ -557,7 +557,7 @@ class MriMultSlicerApp(object):
                     message = self.pipe.recv()
                     subj = message.get('subject')
                     if subj is not None:
-                        print "change subject to %s" % subj
+                        print("change subject to %s" % subj)
                         try:
                             idx = self.subjects_list.index(subj)
                         except ValueError:
@@ -567,7 +567,7 @@ class MriMultSlicerApp(object):
                             self.currSubj = subj
                             setSubj()
                             if message.get('lift') is True:
-                                print "lifting"
+                                print("lifting")
                                 top.deiconify()
                                 top.lift()
 

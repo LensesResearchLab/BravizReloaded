@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 
 import os
 import re
@@ -68,7 +68,7 @@ class PlutonReader(KmcAbstractReader):
             log = logging.getLogger(__name__)
             log.error(e.message)
             log.error("File %s not found" % wholeName)
-            raise (Exception('File not found'))
+            raise Exception
 
         if kw.get('format', '').upper() == 'VTK':
             vtkImg = nibNii2vtk(img)

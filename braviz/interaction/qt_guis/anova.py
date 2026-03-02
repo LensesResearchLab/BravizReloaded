@@ -252,4 +252,4 @@ class Ui_Anova_gui(object):
         self.actionSend_sample.setText(_translate("Anova_gui", "Send sample", None))
         self.actionModify_sample.setText(_translate("Anova_gui", "Modify sample", None))
 
-import resources_rc
+from . import resources_rc

@@ -18,7 +18,7 @@
 
 
 # Import and filter
-from __future__ import division, print_function
+
 
 from braviz.readAndFilter.cache import cache_function
 
@@ -26,7 +26,7 @@ from braviz.readAndFilter.config_file import get_apps_config as __get_config
 from braviz.readAndFilter.images import write_vtk_image, write_nib_image, numpy2vtk_img, nifti_rgb2vtk
 from braviz.readAndFilter.transforms import numpy2vtkMatrix, transformGeneralData
 
-from filter_fibers import filter_polylines_with_img, filterPolylinesWithModel, extract_poly_data_subset, \
+from .filter_fibers import filter_polylines_with_img, filterPolylinesWithModel, extract_poly_data_subset, \
     filter_polylines_by_scalar
 
 # Easy access to kmc readers
