@@ -548,7 +548,7 @@ class AddFilterDialog(braviz_dialogs.VariableSelectDialog):
     def filter_plot(self):
         if self.ui.var_type_combo.currentIndex() != 0:
             unchecked_labels = self.nominal_model.get_unchecked()
-            unchecked_indices = np.zeros((len(self.data_vals)), np.bool)
+            unchecked_indices = np.zeros((len(self.data_vals)), bool)
             for i, x in enumerate(self.data_vals):
                 if x in unchecked_labels:
                     unchecked_indices[i] = 1

@@ -36,7 +36,7 @@ def _get_descriptors(aseg, labels, draw=False):
         labels = [labels]
 
     data = aseg.get_data()
-    pre_coords = np.zeros(data.shape, np.bool)
+    pre_coords = np.zeros(data.shape, bool)
     for l in labels:
         pre_coords |= data == l
 
