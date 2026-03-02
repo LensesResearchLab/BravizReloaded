@@ -288,7 +288,7 @@ class BarPlot(object):
                 linewidths[self.highlight] = 2
             patches = a.scatter(bar_positions, self.bar_heights, c=colors,
                                 marker='s', s=sizes, edgecolors=edge_colors, linewidths=linewidths)
-            if self.yerror is not 0:
+            if self.yerror != 0:
                 a.errorbar(
                     bar_positions, self.bar_heights, yerr=self.yerror, fmt=None)
 
