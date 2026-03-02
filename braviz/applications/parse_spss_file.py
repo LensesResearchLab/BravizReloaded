@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import print_function
+
 import savReaderWriter
 from braviz.readAndFilter import tabular_data, user_data
 import pandas as pd
@@ -33,20 +33,20 @@ def parse_spss_meta(file_name, encoding, do_save=False, verbose=False, ):
         descriptions = info[5]
         labels = info[6]
         print("Reading descriptions")
-        for k, v in descriptions.iteritems():
+        for k, v in descriptions.items():
             k = k.decode(encoding ,errors="ignore")
             v = v.decode(encoding,errors="ignore")
             save_description(k, v, do_save, verbose)
         print("Reading labels")
-        for k, v in labels.iteritems():
+        for k, v in labels.items():
             k = k.decode(encoding,errors="ignore")
-            v = {kk : vv.decode(encoding,errors="ignore") for kk,vv in v.iteritems()}
+            v = {kk : vv.decode(encoding,errors="ignore") for kk,vv in v.items()}
             save_labels(k, v, do_save, verbose)
 
 
 def save_description(var_name, desc, do_save=False, verbose=False):
     if verbose or not do_save:
-        print(u"%s : %s" % (var_name, desc))
+        print("%s : %s" % (var_name, desc))
     try:
         if do_save:
             tabular_data.save_var_description_by_name(var_name, desc)
@@ -81,14 +81,14 @@ def post_process(data_frame, verbose=False):
         c = data_frame[n]
         try:
             valid = c.str.strip().str.len() > 0
-            c.loc[valid] = c[valid].astype(np.float)
+            c.loc[valid] = c[valid].astype(np.float64)
             c[np.logical_not(valid)] = np.nan
-            data_frame[n] = c.astype(np.float)
+            data_frame[n] = c.astype(np.float64)
         except ValueError:
             pass
         else:
             if verbose:
-                print(u"%s is numeric" % n)
+                print("%s is numeric" % n)
 
 
 def save_comments(data_frame, encoding, do_save=False, verbose=False):
@@ -113,9 +113,9 @@ def save_comments(data_frame, encoding, do_save=False, verbose=False):
                 com3 = com2
             comments[i] = com3
 
-    for k, v in comments.iteritems():
+    for k, v in comments.items():
         if verbose or not do_save:
-            print(u"%d : %s" % (k, v))
+            print("%d : %s" % (k, v))
         if do_save:
             user_data.update_comment(int(k), v)
 
@@ -144,7 +144,7 @@ def save_labels(var_name, labels, do_save=False, verbose=False):
     # save var as nominal
     var_idx = tabular_data.get_var_idx(var_name)
     # verify labels have values
-    good_labels = [l for l in labels.itervalues() if len(l) > 1]
+    good_labels = [l for l in labels.values() if len(l) > 1]
     if len(good_labels) < 2:
         if verbose:
             print("NOT GOOD LABELS FOUND, Assuming real")
@@ -156,7 +156,7 @@ def save_labels(var_name, labels, do_save=False, verbose=False):
     if do_save:
         tabular_data.save_is_real(var_idx, False)
     tuples = [(int(k), v,)
-              for k, v in labels.iteritems()]
+              for k, v in labels.items()]
     if verbose or not do_save:
         print(tuples)
     if do_save:

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 
 from braviz.utilities import set_pyqt_api_2, get_instance_id
 
@@ -44,7 +44,7 @@ import braviz.readAndFilter.user_data as braviz_user_data
 
 import seaborn as sns
 
-from itertools import izip
+
 
 import sys
 import time
@@ -59,9 +59,9 @@ __author__ = 'Diego'
 
 config = get_config(__file__)
 def_vars = config.get_default_variables()
-INITIAL_OUTCOMES = map(
-    braviz_tab_data.get_var_idx, [def_vars["ratio1"], def_vars["ratio2"]])
-INITIAL_OUTCOMES = filter(lambda x: x is not None, INITIAL_OUTCOMES)
+INITIAL_OUTCOMES = list(map(
+    braviz_tab_data.get_var_idx, [def_vars["ratio1"], def_vars["ratio2"]]))
+INITIAL_OUTCOMES = [x for x in INITIAL_OUTCOMES if x is not None]
 
 SAMPLE_TREE_COLUMNS = (def_vars["nom1"], def_vars["nom2"])
 
@@ -222,7 +222,7 @@ class AnovaApp(QMainWindow):
             ints = self.regressors_model.get_interactions()[-1]
         except (KeyError, IndexError):
             return
-        if type(ints) == str or type(ints) == unicode:
+        if type(ints) == str or type(ints) == str:
             self.update_main_plot(ints)
         elif len(ints) > 0:
             self.update_main_plot(ints[-1])
@@ -236,7 +236,7 @@ class AnovaApp(QMainWindow):
             self.outcome_var_name = None
             # self.ui.outcome_sel.setCurrentIndex(self.ui.outcome_sel.count()-1)
             return
-        new_bar = unicode(new_bar)
+        new_bar = str(new_bar)
         if new_bar == self.outcome_var_name:
             return
         log.debug("succesfully selected %s" % new_bar)
@@ -336,7 +336,7 @@ class AnovaApp(QMainWindow):
     def update_main_plot_from_results(self, index):
         row = index.row()
         var_name_index = self.result_model.index(row, 0)
-        var_name = unicode(
+        var_name = str(
             self.result_model.data(var_name_index, QtCore.Qt.DisplayRole))
         self.log_action("Changed main plot to %s"%var_name)
         self.update_main_plot(var_name)
@@ -344,7 +344,7 @@ class AnovaApp(QMainWindow):
     def update_main_plot_from_regressors(self, index):
         row = index.row()
         var_name_index = self.regressors_model.index(row, 0)
-        var_name = unicode(
+        var_name = str(
             self.regressors_model.data(var_name_index, QtCore.Qt.DisplayRole))
         self.log_action("Changed main plot to %s"%var_name)
         self.update_main_plot(var_name)
@@ -406,7 +406,7 @@ class AnovaApp(QMainWindow):
                 nominal_factors[0])
             colors = sns.color_palette("Dark2", len(top_labels_dict))
             # print top_labels_strings
-            colors_dict = dict(izip(top_labels_dict.iterkeys(), colors))
+            colors_dict = dict(zip(iter(top_labels_dict.keys()), colors))
             self.plot_color = colors_dict
             # Get Data
             data = get_data_frame_by_name(
@@ -420,7 +420,7 @@ class AnovaApp(QMainWindow):
             colors = []
             labels = []
             urls = []
-            for k, v in top_labels_dict.iteritems():
+            for k, v in top_labels_dict.items():
                 if k is None:
                     continue
                 if v is None:
@@ -498,7 +498,7 @@ class AnovaApp(QMainWindow):
             # is nominal
             # create whisker plot
             labels_dict = braviz_tab_data.get_labels_dict_by_name(var_name)
-            for k, v in labels_dict.iteritems():
+            for k, v in labels_dict.items():
                 if v is None or len(v) == 0:
                     labels_dict[k] = "level_%s" % k
                 # print labels_dict
@@ -534,7 +534,7 @@ class AnovaApp(QMainWindow):
         if subject_ids is None:
             selection = self.ui.sample_tree.currentIndex()
             leafs = self.sample_model.get_leafs(selection)
-            subject_ids = map(int, leafs)
+            subject_ids = list(map(int, leafs))
             self.log_action("Highlighted subjects in plot %s"%subject_ids)
 
         if not isinstance(subject_ids, list):
@@ -643,13 +643,13 @@ class AnovaApp(QMainWindow):
         outcome_scenarios = braviz_user_data.get_variable_scenarios(
             outcome_idx)
         if len(outcome_scenarios) > 0:
-            scenarios[self.outcome_var_name] = outcome_scenarios.items()
+            scenarios[self.outcome_var_name] = list(outcome_scenarios.items())
         regressors = self.regressors_model.get_regressors()
         for reg in regressors:
             reg_idx = braviz_tab_data.get_var_idx(reg)
             reg_scenarios = braviz_user_data.get_variable_scenarios(reg_idx)
             if len(reg_scenarios):
-                scenarios[reg] = reg_scenarios.items()
+                scenarios[reg] = list(reg_scenarios.items())
 
         menu = QtGui.QMenu("Subject %s" % subject)
         show_action = self.create_context_action(
@@ -660,7 +660,7 @@ class AnovaApp(QMainWindow):
 
         log = logging.getLogger(__name__)
         log.debug(scenarios)
-        for var, scn_lists in scenarios.iteritems():
+        for var, scn_lists in scenarios.items():
             for scn_id, scn_name in scn_lists:
                 action = self.create_context_action(
                     subject, scn_id, scn_name, var)
@@ -825,12 +825,12 @@ class AnovaApp(QMainWindow):
 
 
     def save_figure(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Plot", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
         self.plot.fig.savefig(filename)
 
     def save_data(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Data", ".", "csv (*.csv)"))
         if len(filename) > 0:
             s_vars = [self.outcome_var_name] + \

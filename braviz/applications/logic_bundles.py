@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 from braviz.utilities import set_pyqt_api_2
 set_pyqt_api_2()
 
@@ -104,7 +104,7 @@ class LoadRoiDialog(QDialog):
 
     def select(self, index):
         name_index = self.model.index(index.row(), 0)
-        self.name = unicode(self.model.data(name_index, QtCore.Qt.DisplayRole))
+        self.name = str(self.model.data(name_index, QtCore.Qt.DisplayRole))
         self.ui.buttonBox.button(self.ui.buttonBox.Open).setEnabled(1)
 
 
@@ -788,7 +788,7 @@ class ExportScalarToDB(QDialog):
         self.cancel_flag = False
         # create variable
         var_name = str(self.ui.var_name_input.text())
-        desc = unicode(self.ui.var_description.toPlainText())
+        desc = str(self.ui.var_description.toPlainText())
         var_id = tabular_data.register_new_variable(var_name)
         self.var_id = var_id
         tabular_data.save_var_description(var_id, desc)

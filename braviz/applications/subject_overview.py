@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division
+
 from braviz.utilities import set_pyqt_api_2, get_instance_id
 
 set_pyqt_api_2()
@@ -85,8 +85,8 @@ class SubjectOverviewApp(QMainWindow):
 
         def_vars = config.get_default_variables()
         def_var_codes = [
-            braviz_tab_data.get_var_idx(x) for x in def_vars.values()]
-        def_var_codes = filter(lambda x: x is not None, def_var_codes)
+            braviz_tab_data.get_var_idx(x) for x in list(def_vars.values())]
+        def_var_codes = [x for x in def_var_codes if x is not None]
         initial_vars = def_var_codes
         self.__context_variables = def_var_codes
         initial_details_vars = def_var_codes
@@ -396,7 +396,7 @@ class SubjectOverviewApp(QMainWindow):
         if current_img_class == "FMRI":
             self.__image_contrast_manager.change_paradigm(new_subject, current_image_name)
 
-        pdgm2 = unicode(self.ui.fmri_paradigm_combo.currentText())
+        pdgm2 = str(self.ui.fmri_paradigm_combo.currentText())
         self.__contours_contrast_manager.change_paradigm(new_subject, pdgm2)
 
         self.reset_image_view_controls()
@@ -463,13 +463,13 @@ class SubjectOverviewApp(QMainWindow):
         self.log_action("Changed contrast to %s"%contrast)
 
     def fmri_change_pdgm(self):
-        pdgm = unicode(self.ui.fmri_paradigm_combo.currentText())
+        pdgm = str(self.ui.fmri_paradigm_combo.currentText())
         self.__contours_contrast_manager.change_paradigm(self.__curent_subject, pdgm)
         self.log_action("Changed paradigm to %s"%pdgm)
         self.fmri_change_contrast()
 
     def fmri_change_contrast(self, contrast = None):
-        pdgm = unicode(self.ui.fmri_paradigm_combo.currentText())
+        pdgm = str(self.ui.fmri_paradigm_combo.currentText())
         if contrast is None:
             contrast = self.__contours_contrast_manager.get_previous_contrast(pdgm)
         self.vtk_viewer.set_fmri_contours_image(pdgm, contrast)
@@ -1093,7 +1093,7 @@ class SubjectOverviewApp(QMainWindow):
                 file_name+=".png"
             save_ren_win_picture(self.vtk_viewer.ren_win, file_name,4)
         else:
-            print "cancelled"
+            print("cancelled")
 
 
     def load_scenario_dialog(self):
@@ -1353,7 +1353,7 @@ class SubjectOverviewApp(QMainWindow):
             self.ui.comments_box.setPlainText(comment)
 
     def save_comments(self):
-        comment = unicode(self.ui.comments_box.toPlainText())
+        comment = str(self.ui.comments_box.toPlainText())
         braviz_user_data.update_comment(self.__curent_subject, comment)
         self.statusBar().showMessage("comments saved", 2000)
 

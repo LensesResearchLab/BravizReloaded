@@ -17,11 +17,11 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
-import Tkinter as tk
-import tkFont
-import ttk
-from itertools import izip
+
+import tkinter as tk
+import tkinter.font
+import tkinter.ttk
+
 
 import vtk
 from vtk.tk.vtkTkRenderWindowInteractor import \
@@ -139,7 +139,7 @@ class CompareStructs(object):
                     ren = ren1
                 subj = curr_subj
 
-            if models_dict.has_key(model_name):
+            if model_name in models_dict:
                 # update
                 model, mapper, actor = models_dict[model_name]
                 if model_name in availableModels:
@@ -194,7 +194,7 @@ class CompareStructs(object):
 
         def update_balloons():
             # to call when ref changes
-            for model_name in other_models.iterkeys():
+            for model_name in other_models.keys():
                 vol_r, area_r = braviz.interaction.compute_volume_and_area(
                     ref_models[model_name][0])
                 vol_o, area_o = braviz.interaction.compute_volume_and_area(
@@ -224,7 +224,7 @@ class CompareStructs(object):
                 else:
                     ren = ren1
                     ball = balloon
-            if not models_dict.has_key(model_name):
+            if model_name not in models_dict:
                 return
             model, mapper, actor = models_dict.pop(model_name)
             ball.RemoveBalloon(actor)
@@ -308,7 +308,7 @@ class CompareStructs(object):
         ref_frame = tk.Frame(control_frame)
         ref_label = tk.Label(
             ref_frame, text=' Reference: ', justify='left', border=1)
-        ref_label_font = tkFont.Font(font=ref_label['font'])
+        ref_label_font = tkinter.font.Font(font=ref_label['font'])
         ref_label_font['weight'] = 'bold'
         ref_label.config(font=ref_label_font)
 
@@ -354,7 +354,7 @@ class CompareStructs(object):
         coordinates_label = tk.Label(space_frame, text='Coordinates:', pady=1)
         coordinates_label.grid(row=0, column=0, sticky='w')
         space_var = tk.StringVar()
-        space_sel = ttk.Combobox(space_frame, textvariable=space_var, width=10)
+        space_sel = tkinter.ttk.Combobox(space_frame, textvariable=space_var, width=10)
         space_sel['values'] = ('subject', 'Talairach', 'Dartel')
         space_sel['state'] = 'readonly'
         space_sel.set('Talairach')
@@ -435,7 +435,7 @@ class CompareStructs(object):
         split_label = tk.Label(split_frame, text='Split:', pady=1)
         split_label.grid(row=0, column=0, sticky='w')
         split_var = tk.StringVar()
-        split_sel = ttk.Combobox(split_frame, textvariable=split_var, width=10)
+        split_sel = tkinter.ttk.Combobox(split_frame, textvariable=split_var, width=10)
         split_sel['values'] = ('Horizontal', 'Vertical', 'Together')
         split_sel['state'] = 'readonly'
         split_sel.set('Horizontal')
@@ -674,8 +674,8 @@ class CompareStructs(object):
         def move_sphere(obj, event):
             new_pos = sphere_widget_repr.GetCenter()
             displacement = [
-                x - y for x, y in izip(new_pos, initial_sphere_pos)]
-            for triplet in other_models.values():
+                x - y for x, y in zip(new_pos, initial_sphere_pos)]
+            for triplet in list(other_models.values()):
                 actor = triplet[2]
                 actor.SetPosition(displacement)
             refresh_display()
@@ -704,10 +704,10 @@ class CompareStructs(object):
         def reset_planes():
             global ref_plane_Widget, ref_plane_Widget2, plane_reset_queued
             print('resetting')
-            keys = other_models.keys()
+            keys = list(other_models.keys())
             for k in keys:
                 removeModel(k, False)
-            keys = ref_models.keys()
+            keys = list(ref_models.keys())
             for k in keys:
                 removeModel(k, True)
 

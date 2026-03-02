@@ -18,10 +18,10 @@
 
 
 """Illustrate how to load and display Slicer 3d Models"""
-import Tkinter as tk
-import ttk
+import tkinter as tk
+import tkinter.ttk
 import threading
-import thread
+import _thread
 
 import vtk
 from vtk.tk.vtkTkRenderWindowInteractor import \
@@ -141,7 +141,7 @@ if __name__ == "__main__":
 
     def setModel(event=None):
         requested = model_list.get()
-        for _, _, actor in models.itervalues():
+        for _, _, actor in models.values():
             actor.SetVisibility(0)
 
         for model_name in requested:
@@ -185,7 +185,7 @@ if __name__ == "__main__":
             fibers_working = True
             fibers_progress_bar['mode'] = 'indeterminate'
             fibers_progress_bar.start(20)
-            thread.start_new_thread(
+            _thread.start_new_thread(
                 async_load_fibers, (model_list.get(), and_or_variable.get()))
             # async_load_fibers(model_name)
             fibers_progress_bar.after(20, refresh_display)
@@ -225,7 +225,7 @@ if __name__ == "__main__":
     context_dict = {}
 
     def update_context():
-        for m in context_dict.iterkeys():
+        for m in context_dict.keys():
             c_model, c_map, c_actor = context_dict[m]
             c_model = c_model = reader.get(
                 'model', currSubj, space=currSpace, name=m)
@@ -239,7 +239,7 @@ if __name__ == "__main__":
 
     def change_context():
         # clean up
-        for c_model, c_mapper, c_actor in context_dict.itervalues():
+        for c_model, c_mapper, c_actor in context_dict.values():
             balloon_widget.RemoveBalloon(c_actor)
             ren.RemoveActor(c_actor)
 
@@ -289,7 +289,7 @@ if __name__ == "__main__":
     coordinates_label = tk.Label(control_frame, text='Coordinates:', pady=5)
     coordinates_label.pack(side='top')
     space_var = tk.StringVar()
-    space_sel = ttk.Combobox(control_frame, textvariable=space_var)
+    space_sel = tkinter.ttk.Combobox(control_frame, textvariable=space_var)
     space_sel['values'] = ('subject', 'Talairach', 'Dartel')
     space_sel['state'] = 'readonly'
     space_sel.set(currSpace)
@@ -324,7 +324,7 @@ if __name__ == "__main__":
     fibers_check = tk.Checkbutton(
         fibers_frame, text='Fibers', command=show_fibers, variable=fibers_active)
 
-    fibers_progress_bar = ttk.Progressbar(fibers_frame, orient='horizontal', length='150', mode='determinate',
+    fibers_progress_bar = tkinter.ttk.Progressbar(fibers_frame, orient='horizontal', length='150', mode='determinate',
                                           variable=progress)
 
     #=========================Show Planes========================
@@ -343,7 +343,7 @@ if __name__ == "__main__":
     fibers_check.grid(column=1, row=0)
     and_or_variable = tk.StringVar()
     and_or_variable.set('or')
-    and_or_combo = ttk.Combobox(fibers_frame, textvariable=and_or_variable, values=[
+    and_or_combo = tkinter.ttk.Combobox(fibers_frame, textvariable=and_or_variable, values=[
                                 'and', 'or'], state='readonly', width=4)
     and_or_combo.grid(row=0, column=2)
     fibers_progress_bar.grid(row=1, columnspan=3)
@@ -371,7 +371,7 @@ if __name__ == "__main__":
         def apply(self):
             global context_models
             context_models = self.select_model.get()
-            print context_models
+            print(context_models)
             change_context()
             renWin.Render()
 
@@ -404,7 +404,7 @@ if __name__ == "__main__":
 
     def clean_exit():
         global renWin
-        print "adios"
+        print("adios")
         renWin.Finalize()
         del renWin
         render_widget.destroy()

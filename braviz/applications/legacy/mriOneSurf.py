@@ -18,9 +18,9 @@
 
 
 """Illustrate how to load and display freeSurfer surfaces"""
-import Tkinter as tk
-import ttk
-import thread
+import tkinter as tk
+import tkinter.ttk
+import _thread
 import threading
 import math
 
@@ -195,7 +195,7 @@ if __name__ == "__main__":
         la_internal = left_active.get()
         ra_internal = right_active.get()
         # async_update()
-        thread.start_new_thread(async_update, ())
+        _thread.start_new_thread(async_update, ())
         progress_bar.after(20, refresh)
 
     def async_update():
@@ -381,7 +381,7 @@ if __name__ == "__main__":
 
     #======================progress bar===================================
 
-    progress_bar = ttk.Progressbar(
+    progress_bar = tkinter.ttk.Progressbar(
         control_frame, orient='horizontal', length='100', mode='determinate', variable=progress)
     progress_bar.bind('<<finished>>', refresh)
     #=====================================================================
@@ -414,7 +414,7 @@ if __name__ == "__main__":
 
     def clean_exit():
         global renWin
-        print "adios"
+        print("adios")
         renWin.Finalize()
         del renWin
         render_widget.destroy()
@@ -474,7 +474,7 @@ if __name__ == "__main__":
         p = picker.GetPickPosition()
         n = picker.GetPickNormal()
         picked_prop = picker.GetProp3D()
-        if picked and props.has_key(id(picked_prop)):
+        if picked and id(picked_prop) in props:
             active_picking = True
             redCone.SetPosition(p)
             PointCone(redCone, *n)
@@ -502,8 +502,8 @@ if __name__ == "__main__":
         vtk.vtkCommand.MouseMoveEvent, picking, 10)
 
     def yayay(source, event):
-        print source.__this__
-        print 'yayay'
+        print(source.__this__)
+        print('yayay')
 
     # l_surf_actor.AddObserver(vtk.vtkCommand.PickEvent,yayay)
     # r_surf_actor.AddObserver(vtk.vtkCommand.PickEvent,yayay)

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2
 
 set_pyqt_api_2()
@@ -532,7 +532,7 @@ class NewRoi(QDialog):
         self.accepted.connect(self.before_accepting)
 
     def check_name(self):
-        self.name = unicode(self.ui.roi_name.text())
+        self.name = str(self.ui.roi_name.text())
 
         if len(self.name) > 2:
             if geom_db.roi_name_exists(self.name):
@@ -545,8 +545,8 @@ class NewRoi(QDialog):
             self.ui.error_msg.setText("")
 
     def before_accepting(self):
-        self.coords = unicode(self.ui.roi_space.currentText())
-        self.desc = unicode(self.ui.roi_desc.toPlainText())
+        self.coords = str(self.ui.roi_space.currentText())
+        self.desc = str(self.ui.roi_desc.toPlainText())
 
 
 class LoadRoiDialog(QDialog):
@@ -568,7 +568,7 @@ class LoadRoiDialog(QDialog):
 
     def select(self, index):
         name_index = self.model.index(index.row(), 0)
-        self.name = unicode(self.model.data(name_index, QtCore.Qt.DisplayRole))
+        self.name = str(self.model.data(name_index, QtCore.Qt.DisplayRole))
         self.ui.buttonBox.button(self.ui.buttonBox.Open).setEnabled(1)
 
     def show_context_menu(self,pos):
@@ -634,7 +634,7 @@ class MultipleRoiDialog(QDialog):
             if check:
                 self.last_checked = datum
             if len(self.model.checked) == 1:
-                only_one_left = iter(self.model.checked).next()
+                only_one_left = next(iter(self.model.checked))
                 self.model.disabled_items = (only_one_left,)
             else:
                 self.model.disabled_items = tuple()
@@ -1113,7 +1113,7 @@ class BuildRoiApp(QMainWindow):
             self.__fibers_filterer.set_bundle(self.__full_pd)
             if len(self.__additional_spheres) > 0:
                 crs = ((s.center, s.radius)
-                       for s in self.__additional_spheres.itervalues() if s.visible)
+                       for s in self.__additional_spheres.values() if s.visible)
                 valid_sets = [self.__fibers_filterer.filter_bundle_with_sphere(
                     cr[0], cr[1], True) for cr in crs]
                 if len(valid_sets) > 0:
@@ -1277,7 +1277,7 @@ class BuildRoiApp(QMainWindow):
     def get_state(self):
         state = dict()
         state["roi_id"] = self.__roi_id
-        state["additional_rois"] = self.__additional_spheres.keys()
+        state["additional_rois"] = list(self.__additional_spheres.keys())
         # context
         context_dict = {"image_class": self.__current_image_class,
                         "image_name": self.__current_image_name,
@@ -1500,7 +1500,7 @@ class BuildRoiApp(QMainWindow):
         self.vtk_viewer.ren_win.Render()
 
     def export_sphere(self):
-        file_name = unicode(QtGui.QFileDialog.getSaveFileName(self, "Save Shere Image", self.reader.get_dyn_data_root(),
+        file_name = str(QtGui.QFileDialog.getSaveFileName(self, "Save Shere Image", self.reader.get_dyn_data_root(),
                                                               "Nifti (*.nii.gz)"))
         if len(file_name) <= 5:
             return
@@ -1565,7 +1565,7 @@ class BuildRoiApp(QMainWindow):
             self.reload_sphere()
         else:
             current_spheres = [
-                geom_db.get_roi_name(i) for i in self.__additional_spheres.iterkeys()]
+                geom_db.get_roi_name(i) for i in self.__additional_spheres.keys()]
             dialog = MultipleRoiDialog(
                 self.__current_space, self.__roi_name, current_spheres)
             res = dialog.exec_()
@@ -1610,7 +1610,7 @@ class BuildRoiApp(QMainWindow):
             return
         else:
             self.ui.actionSwitch_sphere.setEnabled(False)
-        for i, s in self.__additional_spheres.iteritems():
+        for i, s in self.__additional_spheres.items():
             if i == self.__roi_id:
                 s.hide()
             else:

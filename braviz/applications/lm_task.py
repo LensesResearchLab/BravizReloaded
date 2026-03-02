@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2, get_instance_id
 
 set_pyqt_api_2()
@@ -30,7 +30,7 @@ import time
 import os
 import platform
 import logging
-from itertools import izip
+
 from functools import partial
 
 import PyQt4.QtGui as QtGui
@@ -58,9 +58,9 @@ __author__ = 'Diego'
 
 config = get_config(__file__)
 def_vars = config.get_default_variables()
-INITIAL_OUTCOMES = map(
-    braviz_tab_data.get_var_idx, [def_vars["ratio1"], def_vars["ratio2"]])
-INITIAL_OUTCOMES = filter(lambda x: x is not None, INITIAL_OUTCOMES)
+INITIAL_OUTCOMES = list(map(
+    braviz_tab_data.get_var_idx, [def_vars["ratio1"], def_vars["ratio2"]]))
+INITIAL_OUTCOMES = [x for x in INITIAL_OUTCOMES if x is not None]
 
 SAMPLE_TREE_COLUMNS = (def_vars["nom1"], def_vars["nom2"])
 
@@ -202,7 +202,7 @@ class LinearModelApp(QMainWindow):
             self.outcome_var_name = None
             # self.ui.outcome_sel.setCurrentIndex(self.ui.outcome_sel.count()-1)
             return
-        new_var = unicode(new_var)
+        new_var = str(new_var)
         if new_var == self.outcome_var_name:
             return
         log.debug("succesfully selected %s" % new_var)
@@ -332,7 +332,7 @@ class LinearModelApp(QMainWindow):
         if var_name is None:
             row = index.row()
             var_name_index = self.result_model.index(row, 0)
-            var_name = unicode(
+            var_name = str(
                 self.result_model.data(var_name_index, QtCore.Qt.DisplayRole))
         self.plot_name = (1, var_name)
         if var_name == "(Intercept)":
@@ -382,7 +382,7 @@ class LinearModelApp(QMainWindow):
         if var_name is None:
             row = index.row()
             var_name_index = self.regressors_model.index(row, 0)
-            var_name = unicode(
+            var_name = str(
                 self.regressors_model.data(var_name_index, QtCore.Qt.DisplayRole))
         self.plot_name = (2, var_name)
         if "*" in var_name:
@@ -399,7 +399,7 @@ class LinearModelApp(QMainWindow):
         if subject_ids is None:
             selection = self.ui.sample_tree.currentIndex()
             leafs = self.sample_model.get_leafs(selection)
-            subject_ids = map(int, leafs)
+            subject_ids = list(map(int, leafs))
             self.log_action("highlighted sobjects in plot %s"%subject_ids)
         self.plot.add_subject_markers(subject_ids)
         return
@@ -468,7 +468,7 @@ class LinearModelApp(QMainWindow):
                 nom_data = nom_data.astype(np.int)
                 df[regressor2] = nom_data
                 labels = dict(
-                    (i + 1, (dmin + i * delta, dmin + (i + 1) * delta)) for i in xrange(N_PIECES))
+                    (i + 1, (dmin + i * delta, dmin + (i + 1) * delta)) for i in range(N_PIECES))
                 qualitative_map = False
         else:
             if not var_1_real:
@@ -503,7 +503,7 @@ class LinearModelApp(QMainWindow):
         if qualitative_map is False:
             # build string labels
             labels2 = dict((k, "%.3g - %.3g" % (l, h))
-                           for k, (l, h) in labels.iteritems())
+                           for k, (l, h) in labels.items())
         else:
             labels2 = labels
         self.plot.draw_scatter(df, x_var, outcome, hue_var=hue_var, hue_labels=labels2, qualitative_map=qualitative_map,
@@ -566,13 +566,13 @@ class LinearModelApp(QMainWindow):
         outcome_scenarios = braviz_user_data.get_variable_scenarios(
             outcome_idx)
         if len(outcome_scenarios) > 0:
-            scenarios[self.outcome_var_name] = outcome_scenarios.items()
+            scenarios[self.outcome_var_name] = list(outcome_scenarios.items())
         regressors = self.regressors_model.get_regressors()
         for reg in regressors:
             reg_idx = braviz_tab_data.get_var_idx(reg)
             reg_scenarios = braviz_user_data.get_variable_scenarios(reg_idx)
             if len(reg_scenarios):
-                scenarios[reg] = reg_scenarios.items()
+                scenarios[reg] = list(reg_scenarios.items())
 
         menu = QtGui.QMenu("Subject %s" % subject)
         show_action = self.create_context_action(
@@ -583,7 +583,7 @@ class LinearModelApp(QMainWindow):
 
         log = logging.getLogger(__name__)
         log.debug(scenarios)
-        for var, scn_lists in scenarios.iteritems():
+        for var, scn_lists in scenarios.items():
             for scn_id, scn_name in scn_lists:
                 action = self.create_context_action(
                     subject, scn_id, scn_name, var)
@@ -668,12 +668,12 @@ class LinearModelApp(QMainWindow):
         log.info(state)
 
     def save_figure(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Plot", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
         self.plot.fig.savefig(filename)
 
     def save_data(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Data", ".", "csv (*.csv)"))
         if len(filename) > 0:
             a_vars = [self.outcome_var_name] + \
@@ -760,7 +760,7 @@ class LinearModelApp(QMainWindow):
         def calculate_beta_hat(a_isolating, a_components, a_factor_terms, a_beta_j):
             _other_components = set(a_components)
             _other_components.remove(a_isolating)
-            _var_types = map(results_var_types_.get, _other_components)
+            _var_types = list(map(results_var_types_.get, _other_components))
             if "b" in _var_types or "r" in _var_types:
                 return 0
             else:
@@ -784,7 +784,7 @@ class LinearModelApp(QMainWindow):
         if results_var_types_[isolating_factor] == "n":
             ls = np.unique(standarized_data[isolating_factor])
             levels = [df3.index[df3[isolating_factor] == l] for l in ls]
-        for l, l_id in izip(levels, ls):
+        for l, l_id in zip(levels, ls):
             beta_0 = coefs.loc[INTERCEPT, "Slope"]
             beta_1 = 0
             for var in coefs.index:
@@ -874,7 +874,7 @@ class LinearModelApp(QMainWindow):
             hue_mean, hue_sigma = self.regression_results[
                 "mean_sigma"][hue_var]
             labels2 = dict()
-            for k, (l, h) in labels.iteritems():
+            for k, (l, h) in labels.items():
                 l2 = 2 * hue_sigma * l + hue_mean
                 h2 = 2 * hue_sigma * h + hue_mean
                 labels2[k] = "%.3g - %.3g" % (l2, h2)

@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2
 
 set_pyqt_api_2()
@@ -37,7 +37,7 @@ from braviz.readAndFilter.config_file import get_apps_config
 from braviz.visualization.matplotlib_qt_widget import MatplotWidget
 from braviz.readAndFilter import tabular_data as braviz_tab_data
 from braviz.readAndFilter import user_data as braviz_user_data
-from itertools import izip
+
 import numpy as np
 import platform
 
@@ -201,7 +201,7 @@ class SampleOverview(QtGui.QMainWindow):
         log.debug("Unique nominal levels:")
         log.debug(unique_levels)
         # reuse existing rows
-        for nl, ol in izip(unique_levels, old_levels):
+        for nl, ol in zip(unique_levels, old_levels):
             if np.isnan(nl):
                 nl = "nan"
             new_scrolls_dict[nl] = self.row_scroll_widgets[ol]
@@ -259,7 +259,7 @@ class SampleOverview(QtGui.QMainWindow):
             if np.isnan(nl):
                 nl = "nan"
             lay = new_layouts_dict[nl]
-            for i in xrange(0, lay.columnCount()):
+            for i in range(0, lay.columnCount()):
                 lay.setColumnMinimumWidth(i, 0)
         cnt = Counter()
         for subj in self.ordered_sample:
@@ -364,11 +364,11 @@ class SampleOverview(QtGui.QMainWindow):
             self.inside_layouts[level].addWidget(viewer, 0, i)
             self.inside_layouts[level].setColumnMinimumWidth(i, 400)
 
-        for widget in self.widgets_dict.values():
+        for widget in list(self.widgets_dict.values()):
             widget.initialize_widget()
             QtGui.QApplication.instance().processEvents()
 
-        assert frozenset(self.viewers_dict.iterkeys()) == frozenset(self.widgets_dict.iterkeys())
+        assert frozenset(iter(self.viewers_dict.keys())) == frozenset(iter(self.widgets_dict.keys()))
         self.reload_viewers(scenario)
 
         if self.initialized is False and self._message_client is not None:
@@ -389,7 +389,7 @@ class SampleOverview(QtGui.QMainWindow):
         self.ui.statusbar.addPermanentWidget(self.ui.progress_bar)
         self.ui.progress_bar.show()
         log = logging.getLogger(__name__)
-        for i, (subj, viewer) in enumerate(self.viewers_dict.iteritems()):
+        for i, (subj, viewer) in enumerate(self.viewers_dict.items()):
             self.ui.progress_bar.setValue(i / len(self.sample_manager.current_sample) * 100)
             log.info("loading viewer %d " % subj)
             try:
@@ -720,7 +720,7 @@ class SampleOverview(QtGui.QMainWindow):
         parameters = viewer.get_camera_parameters()
         logger = logging.getLogger(__name__)
         logger.info("copying camera")
-        for subj2, viewer in self.viewers_dict.iteritems():
+        for subj2, viewer in self.viewers_dict.items():
             if subj2 != subj:
                 self.__set_camera_parameters(viewer, parameters)
 
@@ -790,7 +790,7 @@ class SampleOverview(QtGui.QMainWindow):
     def reset_cameras_to_scenario(self):
         logger = logging.getLogger(__name__)
         logger.info("resetting camera to scenario")
-        for viewer in self.viewers_dict.itervalues():
+        for viewer in self.viewers_dict.values():
             self.__load_camera_from_scenario(viewer)
 
     def camera_combo_handle(self, index):
@@ -817,7 +817,7 @@ class SampleOverview(QtGui.QMainWindow):
         self.ui.statusbar.addPermanentWidget(self.ui.progress_bar)
         self.ui.progress_bar.show()
         log = logging.getLogger(__name__)
-        for i, v in enumerate(self.viewers_dict.itervalues()):
+        for i, v in enumerate(self.viewers_dict.values()):
             self.ui.progress_bar.setValue(i / len(self.sample_manager.current_sample) * 100)
             try:
                 v.change_current_space(self.current_space)
@@ -1000,7 +1000,7 @@ class SampleOverview(QtGui.QMainWindow):
 
     def change_sample(self, new_sample, visualization_dict=None):
         # remove selection
-        assert frozenset(self.viewers_dict.iterkeys()) == frozenset(self.widgets_dict.iterkeys())
+        assert frozenset(iter(self.viewers_dict.keys())) == frozenset(iter(self.widgets_dict.keys()))
 
         new_sample = list(new_sample)
         old_sample = list(self.viewers_dict.keys())
@@ -1019,7 +1019,7 @@ class SampleOverview(QtGui.QMainWindow):
         new_viewers_dict = {}
         new_widgets_dict = {}
 
-        for os, ns in izip(old_sample, new_sample):
+        for os, ns in zip(old_sample, new_sample):
             new_viewers_dict[ns] = self.viewers_dict[os]
             new_widgets_dict[ns] = self.widgets_dict[os]
             # setup tooltip, and handlers
@@ -1054,7 +1054,7 @@ class SampleOverview(QtGui.QMainWindow):
         self.load_scalar_data(
             self.rational_index, self.nominal_index, force=True)
 
-        assert frozenset(new_viewers_dict.iterkeys()) == frozenset(new_widgets_dict.iterkeys())
+        assert frozenset(iter(new_viewers_dict.keys())) == frozenset(iter(new_widgets_dict.keys()))
         self.viewers_dict = new_viewers_dict
         self.widgets_dict = new_widgets_dict
         log.info("loading visualization dict:")
@@ -1110,12 +1110,12 @@ class SampleOverview(QtGui.QMainWindow):
         self.re_arrange_viewers()
 
     def save_figure(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Plot", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
         self.plot.fig.savefig(filename)
 
     def save_data(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(self,
+        filename = str(QtGui.QFileDialog.getSaveFileName(self,
                                                              "Save Data", ".", "csv (*.csv)"))
         if len(filename) > 0:
             s_vars = [self.outcome_var_name] + \

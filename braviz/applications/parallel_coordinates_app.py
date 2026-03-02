@@ -17,7 +17,7 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2
 set_pyqt_api_2()
 
@@ -51,9 +51,9 @@ class ParallelCoordinatesApp(QtGui.QMainWindow):
 
         config = get_config(__file__)
         def_vars = config.get_default_variables()
-        def_var_codes = map(def_vars.get, ("nom2", "ratio1", "ratio2"))
-        def_var_codes = map(braviz_tab_data.get_var_idx, def_var_codes)
-        def_var_codes = filter(lambda x: x is not None, def_var_codes)
+        def_var_codes = list(map(def_vars.get, ("nom2", "ratio1", "ratio2")))
+        def_var_codes = list(map(braviz_tab_data.get_var_idx, def_var_codes))
+        def_var_codes = [x for x in def_var_codes if x is not None]
         self.cathegorical_var = braviz_tab_data.get_var_idx(def_vars["nom1"])
 
         self.attributes = def_var_codes

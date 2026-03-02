@@ -17,12 +17,12 @@
 ##############################################################################
 
 
-from __future__ import division, print_function
+
 from braviz.utilities import set_pyqt_api_2, get_instance_id
 
 set_pyqt_api_2()
 
-from itertools import izip, repeat
+from itertools import repeat
 import logging
 
 from PyQt4 import QtCore, QtGui
@@ -258,7 +258,7 @@ class FmriExplorer(QtGui.QMainWindow):
         self.ui.slice_slider.setMaximum(n_slices)
 
     def handle_cursor_move(self, coords):
-        cx, cy, cz = map(int, coords)
+        cx, cy, cz = list(map(int, coords))
         stat = self.image_view.image.image_plane_widget.alternative_img.GetScalarComponentAsDouble(
             cx, cy, cz, 0)
         self.statusBar().showMessage("(%d,%d,%d) : %.4g" % (cx, cy, cz, stat))
@@ -357,10 +357,10 @@ class FmriExplorer(QtGui.QMainWindow):
         self.ui.time_color_combo.setEnabled(0)
         self.ui.time_aggregrate_combo.setEnabled(0)
         self.ui.progressBar.setValue(0)
-        if isinstance(contrast, basestring):
-            iterator = izip(subj_coords, repeat(contrast))
+        if isinstance(contrast, str):
+            iterator = zip(subj_coords, repeat(contrast))
         else:
-            iterator = izip(subj_coords, contrast)
+            iterator = zip(subj_coords, contrast)
         for j, each in enumerate(iterator):
             i, cont = each
             i = tuple(map(int, i))
@@ -405,7 +405,7 @@ class FmriExplorer(QtGui.QMainWindow):
         if coords is None:
             return
         subjs = self.sample_manager.current_sample
-        subj_coords = izip(subjs, repeat(x), repeat(y), repeat(z))
+        subj_coords = zip(subjs, repeat(x), repeat(y), repeat(z))
         self.batch_add_points(subj_coords, contrast)
         self.log_action("Added a point for all subjects %s"%((x,y,z),))
 
@@ -516,8 +516,8 @@ class FmriExplorer(QtGui.QMainWindow):
             self.ui.contour_opacity_slider.value()), "camera": self.image_view.get_camera_parameters()}
         state["fmri"] = fmri_state
         # Timelines
-        timeline_state = {"frozen": zip(
-            self.__frozen_points.index, self.__frozen_points["Contrast"])}
+        timeline_state = {"frozen": list(zip(
+            self.__frozen_points.index, self.__frozen_points["Contrast"]))}
         if self.ui.time_color_combo.currentIndex() == 0:
             color = "<uniform>"
         elif self.ui.time_color_combo.currentIndex() == self.ui.time_color_combo.count() - 1:
@@ -639,7 +639,7 @@ class FmriExplorer(QtGui.QMainWindow):
         frozen = timeline_state.get("frozen")
         if frozen is not None and len(frozen)>0:
             self.clear_frozen()
-            ixs, conts = izip(*frozen)
+            ixs, conts = zip(*frozen)
             self.batch_add_points(ixs, conts)
 
     def take_screenshot(self, scenario_index):
@@ -680,18 +680,18 @@ class FmriExplorer(QtGui.QMainWindow):
 
 
     def export_time_plot(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(
+        filename = str(QtGui.QFileDialog.getSaveFileName(
             self, "Save Timeline Plot", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
         self.time_plot.fig.savefig(filename)
 
     def export_signals(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(
+        filename = str(QtGui.QFileDialog.getSaveFileName(
             self, "Save Signals", ".", "matlab (*.mat)"))
         self.time_plot.export_frozen_signals(filename)
         pass
 
     def export_frozen_table(self):
-        filename = unicode(QtGui.QFileDialog.getSaveFileName(
+        filename = str(QtGui.QFileDialog.getSaveFileName(
             self, "Save Signals", ".", "table (*.csv)"))
         self.__frozen_points.to_csv(filename)
 

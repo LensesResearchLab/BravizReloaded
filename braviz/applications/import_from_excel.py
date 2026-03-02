@@ -16,7 +16,7 @@
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.   #
 ##############################################################################
 
-from __future__ import division, print_function
+
 import braviz
 import pandas as pd
 from PyQt4 import QtGui, QtCore
@@ -56,8 +56,7 @@ class ImportFromExcel(QtGui.QDialog):
             return
         cols = self.__df.columns
         if self.ui.omitExistent.isChecked():
-            cols2 = filter(
-                lambda x: not tabular_data.does_variable_name_exists(x), cols)
+            cols2 = [x for x in cols if not tabular_data.does_variable_name_exists(x)]
             df = self.__df[cols2]
         else:
             cols2 = [mingle_name(n) for n in cols]
@@ -71,7 +70,7 @@ class ImportFromExcel(QtGui.QDialog):
     def read_excel(self, file_name):
         df = pd.read_excel(file_name, 0, index_col=0, na_values=["#NULL!"])
         columns = df.columns
-        columns = map(remove_non_ascii, columns)
+        columns = list(map(remove_non_ascii, columns))
         df.columns = columns
         df = df.convert_objects(convert_numeric=True)
 
