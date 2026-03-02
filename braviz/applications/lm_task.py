@@ -465,7 +465,7 @@ class LinearModelApp(QMainWindow):
                 delta = (dmax - dmin) / N_PIECES
                 nom_data = (real_data - dmin) * N_PIECES // (dmax - dmin) + 1
                 nom_data = np.minimum(nom_data, N_PIECES)
-                nom_data = nom_data.astype(np.int)
+                nom_data = nom_data.astype(np.int64)
                 df[regressor2] = nom_data
                 labels = dict(
                     (i + 1, (dmin + i * delta, dmin + (i + 1) * delta)) for i in range(N_PIECES))
@@ -773,8 +773,8 @@ class LinearModelApp(QMainWindow):
                             _li = self.regression_results[
                                 "dummy_levels"][_base_var][_level]
                             _col = standarized_data[
-                                _base_var].get_values().astype(np.int)
-                            _matches = (_col == _li).astype(np.int)
+                                _base_var].get_values().astype(np.int64)
+                            _matches = (_col == _li).astype(np.int64)
                             _indicator_vec *= _matches
                             break
                 _indicator_mean = np.mean(_indicator_vec)
@@ -858,7 +858,7 @@ class LinearModelApp(QMainWindow):
     def plot_nominal_intercepts(self, df, var_name):
         # df = braviz_tab_data.get_data_frame_by_name((self.outcome_var_name,var_name))
         group_labels = braviz_tab_data.get_labels_dict_by_name(var_name)
-        df[var_name] = df[var_name].astype(np.int)
+        df[var_name] = df[var_name].astype(np.int64)
         self.plot.draw_intercept(
             df, self.outcome_var_name, var_name, group_labels=group_labels)
 
@@ -933,7 +933,7 @@ class LinearModelApp(QMainWindow):
                     possible_levels = np.unique(work_df[var])
                     for l in possible_levels:
                         dummy_name = "%s_%s" % (var, l)
-                        indicator = (work_df[var] == l).astype(np.float)
+                        indicator = (work_df[var] == l).astype(np.float64)
                         # inside each level it will be constant, so no need of
                         # averaging
                         dummy_columns[dummy_name] = indicator
@@ -944,7 +944,7 @@ class LinearModelApp(QMainWindow):
                     possible_levels = np.unique(work_df[var])
                     for l in possible_levels:
                         dummy_name = "%s_%s" % (var, l)
-                        indicator = (work_df[var] == l).astype(np.float)
+                        indicator = (work_df[var] == l).astype(np.float64)
                         avg_i = np.mean(indicator)
                         dummy_columns[dummy_name] = avg_i
                     pass

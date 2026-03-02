@@ -376,7 +376,7 @@ class VtkWidget(tkFrame):
                 models_dict[cod] = model_list
         state_vars['number_loaded'] = len(self.__codes)
         self.__models_dict = models_dict
-        if async is False:
+        if async_mode is False:
             self.render()
 
     def render(self):
