@@ -2,75 +2,62 @@
 
 # Form implementation generated from reading ui file 'E:\braviz\braviz\interaction\qt_guis\new_roi.ui'
 #
-# Created by: PyQt4 UI code generator 4.11.4
+# Created by: PyQt5 (migrado desde PyQt4) 4.11.4
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 
-try:
-    _fromUtf8 = QtCore.QString.fromUtf8
-except AttributeError:
-    def _fromUtf8(s):
-        return s
-
-try:
-    _encoding = QtGui.QApplication.UnicodeUTF8
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig, _encoding)
-except AttributeError:
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig)
-
+_translate = QtCore.QCoreApplication.translate
 class Ui_NewRoi(object):
     def setupUi(self, NewRoi):
-        NewRoi.setObjectName(_fromUtf8("NewRoi"))
+        NewRoi.setObjectName("NewRoi")
         NewRoi.setWindowModality(QtCore.Qt.ApplicationModal)
         NewRoi.resize(400, 300)
         NewRoi.setModal(True)
-        self.verticalLayout = QtGui.QVBoxLayout(NewRoi)
-        self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-        self.frame = QtGui.QFrame(NewRoi)
-        self.frame.setFrameShape(QtGui.QFrame.StyledPanel)
-        self.frame.setFrameShadow(QtGui.QFrame.Raised)
-        self.frame.setObjectName(_fromUtf8("frame"))
-        self.formLayout = QtGui.QFormLayout(self.frame)
-        self.formLayout.setObjectName(_fromUtf8("formLayout"))
-        self.label = QtGui.QLabel(self.frame)
-        self.label.setObjectName(_fromUtf8("label"))
-        self.formLayout.setWidget(0, QtGui.QFormLayout.LabelRole, self.label)
-        self.label_2 = QtGui.QLabel(self.frame)
-        self.label_2.setObjectName(_fromUtf8("label_2"))
-        self.formLayout.setWidget(1, QtGui.QFormLayout.LabelRole, self.label_2)
-        self.label_3 = QtGui.QLabel(self.frame)
-        self.label_3.setObjectName(_fromUtf8("label_3"))
-        self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.label_3)
-        self.roi_name = QtGui.QLineEdit(self.frame)
-        self.roi_name.setObjectName(_fromUtf8("roi_name"))
-        self.formLayout.setWidget(0, QtGui.QFormLayout.FieldRole, self.roi_name)
-        self.roi_desc = QtGui.QPlainTextEdit(self.frame)
-        self.roi_desc.setObjectName(_fromUtf8("roi_desc"))
-        self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.roi_desc)
-        self.roi_space = QtGui.QComboBox(self.frame)
-        self.roi_space.setObjectName(_fromUtf8("roi_space"))
-        self.roi_space.addItem(_fromUtf8(""))
-        self.roi_space.addItem(_fromUtf8(""))
-        self.roi_space.addItem(_fromUtf8(""))
-        self.roi_space.addItem(_fromUtf8(""))
-        self.formLayout.setWidget(1, QtGui.QFormLayout.FieldRole, self.roi_space)
-        self.error_msg = QtGui.QLabel(self.frame)
+        self.verticalLayout = QtWidgets.QVBoxLayout(NewRoi)
+        self.verticalLayout.setObjectName("verticalLayout")
+        self.frame = QtWidgets.QFrame(NewRoi)
+        self.frame.setFrameShape(QtWidgets.QFrame.StyledPanel)
+        self.frame.setFrameShadow(QtWidgets.QFrame.Raised)
+        self.frame.setObjectName("frame")
+        self.formLayout = QtWidgets.QFormLayout(self.frame)
+        self.formLayout.setObjectName("formLayout")
+        self.label = QtWidgets.QLabel(self.frame)
+        self.label.setObjectName("label")
+        self.formLayout.setWidget(0, QtWidgets.QFormLayout.LabelRole, self.label)
+        self.label_2 = QtWidgets.QLabel(self.frame)
+        self.label_2.setObjectName("label_2")
+        self.formLayout.setWidget(1, QtWidgets.QFormLayout.LabelRole, self.label_2)
+        self.label_3 = QtWidgets.QLabel(self.frame)
+        self.label_3.setObjectName("label_3")
+        self.formLayout.setWidget(2, QtWidgets.QFormLayout.LabelRole, self.label_3)
+        self.roi_name = QtWidgets.QLineEdit(self.frame)
+        self.roi_name.setObjectName("roi_name")
+        self.formLayout.setWidget(0, QtWidgets.QFormLayout.FieldRole, self.roi_name)
+        self.roi_desc = QtWidgets.QPlainTextEdit(self.frame)
+        self.roi_desc.setObjectName("roi_desc")
+        self.formLayout.setWidget(2, QtWidgets.QFormLayout.FieldRole, self.roi_desc)
+        self.roi_space = QtWidgets.QComboBox(self.frame)
+        self.roi_space.setObjectName("roi_space")
+        self.roi_space.addItem("")
+        self.roi_space.addItem("")
+        self.roi_space.addItem("")
+        self.roi_space.addItem("")
+        self.formLayout.setWidget(1, QtWidgets.QFormLayout.FieldRole, self.roi_space)
+        self.error_msg = QtWidgets.QLabel(self.frame)
         font = QtGui.QFont()
         font.setBold(False)
         font.setWeight(50)
         self.error_msg.setFont(font)
-        self.error_msg.setStyleSheet(_fromUtf8("#error_msg{color: rgb(255, 0, 0);}"))
-        self.error_msg.setObjectName(_fromUtf8("error_msg"))
-        self.formLayout.setWidget(3, QtGui.QFormLayout.SpanningRole, self.error_msg)
+        self.error_msg.setStyleSheet("#error_msg{color: rgb(255, 0, 0);}")
+        self.error_msg.setObjectName("error_msg")
+        self.formLayout.setWidget(3, QtWidgets.QFormLayout.SpanningRole, self.error_msg)
         self.verticalLayout.addWidget(self.frame)
-        self.dialogButtonBox = QtGui.QDialogButtonBox(NewRoi)
+        self.dialogButtonBox = QtWidgets.QDialogButtonBox(NewRoi)
         self.dialogButtonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.dialogButtonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Save)
-        self.dialogButtonBox.setObjectName(_fromUtf8("dialogButtonBox"))
+        self.dialogButtonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Save)
+        self.dialogButtonBox.setObjectName("dialogButtonBox")
         self.verticalLayout.addWidget(self.dialogButtonBox)
         self.label.setBuddy(self.roi_name)
         self.label_2.setBuddy(self.roi_space)
@@ -78,8 +65,8 @@ class Ui_NewRoi(object):
 
         self.retranslateUi(NewRoi)
         self.roi_space.setCurrentIndex(1)
-        QtCore.QObject.connect(self.dialogButtonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), NewRoi.accept)
-        QtCore.QObject.connect(self.dialogButtonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), NewRoi.reject)
+        QtCore.QObject.connect(self.dialogButtonBox, QtCore.SIGNAL("accepted()"), NewRoi.accept)
+        QtCore.QObject.connect(self.dialogButtonBox, QtCore.SIGNAL("rejected()"), NewRoi.reject)
         QtCore.QMetaObject.connectSlotsByName(NewRoi)
         NewRoi.setTabOrder(self.roi_name, self.roi_space)
         NewRoi.setTabOrder(self.roi_space, self.roi_desc)

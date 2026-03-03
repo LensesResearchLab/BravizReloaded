@@ -2,68 +2,55 @@
 
 # Form implementation generated from reading ui file 'E:\braviz\braviz\interaction\qt_guis\load_logic_bundle.ui'
 #
-# Created by: PyQt4 UI code generator 4.11.4
+# Created by: PyQt5 (migrado desde PyQt4) 4.11.4
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 
-try:
-    _fromUtf8 = QtCore.QString.fromUtf8
-except AttributeError:
-    def _fromUtf8(s):
-        return s
-
-try:
-    _encoding = QtGui.QApplication.UnicodeUTF8
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig, _encoding)
-except AttributeError:
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig)
-
+_translate = QtCore.QCoreApplication.translate
 class Ui_LoadLogicDialog(object):
     def setupUi(self, LoadLogicDialog):
-        LoadLogicDialog.setObjectName(_fromUtf8("LoadLogicDialog"))
+        LoadLogicDialog.setObjectName("LoadLogicDialog")
         LoadLogicDialog.setWindowModality(QtCore.Qt.ApplicationModal)
         LoadLogicDialog.resize(611, 443)
         LoadLogicDialog.setSizeGripEnabled(True)
         LoadLogicDialog.setModal(True)
-        self.verticalLayout = QtGui.QVBoxLayout(LoadLogicDialog)
-        self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-        self.frame = QtGui.QFrame(LoadLogicDialog)
-        self.frame.setFrameShape(QtGui.QFrame.NoFrame)
-        self.frame.setFrameShadow(QtGui.QFrame.Raised)
-        self.frame.setObjectName(_fromUtf8("frame"))
-        self.gridLayout = QtGui.QGridLayout(self.frame)
-        self.gridLayout.setObjectName(_fromUtf8("gridLayout"))
-        self.listView = QtGui.QListView(self.frame)
+        self.verticalLayout = QtWidgets.QVBoxLayout(LoadLogicDialog)
+        self.verticalLayout.setObjectName("verticalLayout")
+        self.frame = QtWidgets.QFrame(LoadLogicDialog)
+        self.frame.setFrameShape(QtWidgets.QFrame.NoFrame)
+        self.frame.setFrameShadow(QtWidgets.QFrame.Raised)
+        self.frame.setObjectName("frame")
+        self.gridLayout = QtWidgets.QGridLayout(self.frame)
+        self.gridLayout.setObjectName("gridLayout")
+        self.listView = QtWidgets.QListView(self.frame)
         self.listView.setAlternatingRowColors(True)
         self.listView.setSelectionRectVisible(True)
-        self.listView.setObjectName(_fromUtf8("listView"))
+        self.listView.setObjectName("listView")
         self.gridLayout.addWidget(self.listView, 1, 0, 1, 1)
-        self.treeView = QtGui.QTreeView(self.frame)
+        self.treeView = QtWidgets.QTreeView(self.frame)
         self.treeView.setAlternatingRowColors(True)
-        self.treeView.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
-        self.treeView.setObjectName(_fromUtf8("treeView"))
+        self.treeView.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
+        self.treeView.setObjectName("treeView")
         self.treeView.header().setVisible(False)
         self.gridLayout.addWidget(self.treeView, 1, 1, 1, 1)
-        self.label = QtGui.QLabel(self.frame)
-        self.label.setObjectName(_fromUtf8("label"))
+        self.label = QtWidgets.QLabel(self.frame)
+        self.label.setObjectName("label")
         self.gridLayout.addWidget(self.label, 0, 0, 1, 1)
-        self.label_2 = QtGui.QLabel(self.frame)
-        self.label_2.setObjectName(_fromUtf8("label_2"))
+        self.label_2 = QtWidgets.QLabel(self.frame)
+        self.label_2.setObjectName("label_2")
         self.gridLayout.addWidget(self.label_2, 0, 1, 1, 1)
         self.verticalLayout.addWidget(self.frame)
-        self.buttonBox = QtGui.QDialogButtonBox(LoadLogicDialog)
+        self.buttonBox = QtWidgets.QDialogButtonBox(LoadLogicDialog)
         self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
-        self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Open)
-        self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
+        self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.Cancel|QtWidgets.QDialogButtonBox.Open)
+        self.buttonBox.setObjectName("buttonBox")
         self.verticalLayout.addWidget(self.buttonBox)
 
         self.retranslateUi(LoadLogicDialog)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), LoadLogicDialog.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), LoadLogicDialog.reject)
+        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), LoadLogicDialog.accept)
+        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), LoadLogicDialog.reject)
         QtCore.QMetaObject.connectSlotsByName(LoadLogicDialog)
 
     def retranslateUi(self, LoadLogicDialog):
