@@ -22,9 +22,9 @@ from collections import namedtuple
 import logging
 
 import pandas as pd
-from PyQt4 import QtCore, QtGui
-from PyQt4.QtCore import QAbstractListModel
-from PyQt4.QtCore import QAbstractTableModel, QAbstractItemModel
+from PyQt5 import QtCore, QtGui
+from PyQt5.QtCore import QAbstractListModel
+from PyQt5.QtCore import QAbstractTableModel, QAbstractItemModel
 
 import braviz.readAndFilter.tabular_data as braviz_tab_data
 import braviz.readAndFilter.user_data as braviz_user_data

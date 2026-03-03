@@ -2,35 +2,22 @@
 
 # Form implementation generated from reading ui file 'E:\braviz\braviz\interaction\qt_guis\nominal_details_frame.ui'
 #
-# Created by: PyQt4 UI code generator 4.11.4
+# Created by: PyQt5 (migrado desde PyQt4) 4.11.4
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 
-try:
-    _fromUtf8 = QtCore.QString.fromUtf8
-except AttributeError:
-    def _fromUtf8(s):
-        return s
-
-try:
-    _encoding = QtGui.QApplication.UnicodeUTF8
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig, _encoding)
-except AttributeError:
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig)
-
+_translate = QtCore.QCoreApplication.translate
 class Ui_nominal_details_frame(object):
     def setupUi(self, nominal_details_frame):
-        nominal_details_frame.setObjectName(_fromUtf8("nominal_details_frame"))
-        nominal_details_frame.setFrameShape(QtGui.QFrame.NoFrame)
-        nominal_details_frame.setFrameShadow(QtGui.QFrame.Raised)
-        self.verticalLayout = QtGui.QVBoxLayout(nominal_details_frame)
-        self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-        self.labels_names_table = QtGui.QTableView(nominal_details_frame)
-        self.labels_names_table.setObjectName(_fromUtf8("labels_names_table"))
+        nominal_details_frame.setObjectName("nominal_details_frame")
+        nominal_details_frame.setFrameShape(QtWidgets.QFrame.NoFrame)
+        nominal_details_frame.setFrameShadow(QtWidgets.QFrame.Raised)
+        self.verticalLayout = QtWidgets.QVBoxLayout(nominal_details_frame)
+        self.verticalLayout.setObjectName("verticalLayout")
+        self.labels_names_table = QtWidgets.QTableView(nominal_details_frame)
+        self.labels_names_table.setObjectName("labels_names_table")
         self.labels_names_table.horizontalHeader().setStretchLastSection(True)
         self.labels_names_table.verticalHeader().setStretchLastSection(False)
         self.verticalLayout.addWidget(self.labels_names_table)

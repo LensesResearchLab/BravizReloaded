@@ -21,11 +21,10 @@
 
 __author__ = 'Diego'
 
-from PyQt4 import QtCore
-from PyQt4 import QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 
 import matplotlib
-from matplotlib.backends.backend_qt4agg import FigureCanvasQTAgg
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 import matplotlib.axes
 import matplotlib.gridspec as gridspec
@@ -128,7 +127,7 @@ class MatplotWidget(FigureCanvasQTAgg):
         FigureCanvasQTAgg.__init__(self, fig)
         self.setParent(parent)
         FigureCanvasQTAgg.setSizePolicy(
-            self, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+            self, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.updateGeometry()
         palette = self.palette()
         fig.set_facecolor(palette.background().color().getRgbF()[0:3])
@@ -945,7 +944,7 @@ def _get_ci(array):
 
 if __name__ == "__main__":
     # init widget
-    app = QtGui.QApplication([])
+    app = QtWidgets.QApplication([])
     # show bar plot
     values = np.random.rand(10)
     groups = np.random.randint(1, 3, 10)

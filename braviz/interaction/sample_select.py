@@ -19,9 +19,6 @@
 
 
 import os
-from braviz.utilities import set_pyqt_api_2
-
-set_pyqt_api_2()
 
 __author__ = 'Diego'
 
@@ -34,7 +31,7 @@ from braviz.interaction.qt_guis.load_sub_sample_dialog import Ui_LoadSampleDialo
 from braviz.interaction.qt_models import SimpleSetModel, SamplesFilterModel, SamplesSelectionModel
 from braviz.readAndFilter import tabular_data as braviz_tab_data
 from braviz.readAndFilter import user_data as braviz_user_data
-from PyQt4 import QtGui, QtCore
+from PyQt5 import QtWidgets, QtCore
 import braviz.interaction.qt_dialogs as braviz_dialogs
 import braviz.interaction.qt_models as braviz_models
 from braviz.interaction.connection import MessageClient
@@ -46,7 +43,7 @@ import sys
 import logging
 
 
-class SampleLoadDialog(QtGui.QDialog):
+class SampleLoadDialog(QtWidgets.QDialog):
     """
     This dialog gives the user the option to select a sub_sample
 
@@ -84,9 +81,9 @@ class SampleLoadDialog(QtGui.QDialog):
 
         if new__and_load:
             # "New" button
-            self.new_button = QtGui.QPushButton("New")
+            self.new_button = QtWidgets.QPushButton("New")
             self.ui.buttonBox.addButton(
-                self.new_button, QtGui.QDialogButtonBox.ActionRole)
+                self.new_button, QtWidgets.QDialogButtonBox.ActionRole)
             self.new_button.setToolTip("Define a new sub sample")
 
             def launch_new_sample_sub_process():
@@ -109,9 +106,9 @@ class SampleLoadDialog(QtGui.QDialog):
             self.new_button.clicked.connect(launch_new_sample_sub_process)
 
             # "Open" button
-            self.open_button = QtGui.QPushButton("Open")
+            self.open_button = QtWidgets.QPushButton("Open")
             self.ui.buttonBox.addButton(
-                self.open_button, QtGui.QDialogButtonBox.ActionRole)
+                self.open_button, QtWidgets.QDialogButtonBox.ActionRole)
             self.open_button.setToolTip("Open the subsample in the subsample editor")
 
             def launch_open_sample_sub_process():
@@ -152,8 +149,8 @@ class SampleLoadDialog(QtGui.QDialog):
         selection = self.ui.tableView.currentIndex()
         idx = self.model.get_sample_index(selection)
         name = self.model.get_sample_name(selection)
-        remove_action = QtGui.QAction("Remove %s" % name, None)
-        menu = QtGui.QMenu()
+        remove_action = QtWidgets.QAction("Remove %s" % name, None)
+        menu = QtWidgets.QMenu()
         menu.addAction(remove_action)
 
         def remove_item():
@@ -167,7 +164,7 @@ class SampleLoadDialog(QtGui.QDialog):
         menu.exec_(global_pos)
 
 
-class SampleCreateDialog(QtGui.QMainWindow):
+class SampleCreateDialog(QtWidgets.QMainWindow):
     def __init__(self, parent_pid=None, parent_name = None, server_broadcast = None, server_receive = None):
         super(SampleCreateDialog, self).__init__()
 
@@ -348,8 +345,8 @@ class SampleCreateDialog(QtGui.QMainWindow):
         self.change_output_sample(new_set)
 
     def get_add_one_context_menu(self, pos):
-        menu = QtGui.QMenu()
-        action = QtGui.QAction("Add to sample", menu)
+        menu = QtWidgets.QMenu()
+        action = QtWidgets.QAction("Add to sample", menu)
         menu.addAction(action)
         selection = self.ui.working_set_view.currentIndex()
         if not selection.isValid():
@@ -371,8 +368,8 @@ class SampleCreateDialog(QtGui.QMainWindow):
         self.change_output_sample(new_set)
 
     def get_remove_one_context_menu(self, pos):
-        menu = QtGui.QMenu()
-        action = QtGui.QAction("Remove from sample", menu)
+        menu = QtWidgets.QMenu()
+        action = QtWidgets.QAction("Remove from sample", menu)
         menu.addAction(action)
         selection = self.ui.current_view.currentIndex()
         if not selection.isValid():
@@ -387,8 +384,8 @@ class SampleCreateDialog(QtGui.QMainWindow):
         menu.exec_(global_pos)
 
     def remove_filter_context_menu(self, pos):
-        menu = QtGui.QMenu()
-        action = QtGui.QAction("Remove filter", menu)
+        menu = QtWidgets.QMenu()
+        action = QtWidgets.QAction("Remove filter", menu)
         menu.addAction(action)
         selection = self.ui.filters.currentIndex()
         if not selection.isValid():
@@ -613,7 +610,7 @@ class AddFilterDialog(braviz_dialogs.VariableSelectDialog):
         self.vars_list_model.update_list(mask)
 
 
-class SubSampleSelectDialog(QtGui.QDialog):
+class SubSampleSelectDialog(QtWidgets.QDialog):
     def __init__(self, original_length):
         super(SubSampleSelectDialog, self).__init__()
         self.subsample_size = 0
@@ -631,7 +628,7 @@ class SubSampleSelectDialog(QtGui.QDialog):
             "%.2f %%" % (int(value) / self.full_length * 100))
 
 
-class SaveSubSampleDialog(QtGui.QDialog):
+class SaveSubSampleDialog(QtWidgets.QDialog):
     def __init__(self, contents, description):
         super(SaveSubSampleDialog, self).__init__()
         self.ui = Ui_SaveSample()
@@ -667,7 +664,7 @@ class SampleManager(QtCore.QObject):
     sample_changed = QtCore.pyqtSignal(frozenset)
 
     def __init__(self,parent_application, application_name, message_client=None, initial_sample=None):
-        assert isinstance(parent_application,QtGui.QWidget)
+        assert isinstance(parent_application,QtWidgets.QWidget)
         super(SampleManager, self).__init__(parent_application)
         if initial_sample is None:
             self._sample = set()
@@ -761,10 +758,10 @@ class SampleManager(QtCore.QObject):
         self._message_client.send_message(msg)
 
     def configure_sample_policy_menu(self, parent_menu):
-        assert isinstance(parent_menu, QtGui.QMenu)
-        self._menu_actions["ask"] = QtGui.QAction("Ask", parent_menu)
-        self._menu_actions["never"] = QtGui.QAction("Never", parent_menu)
-        self._menu_actions["always"] = QtGui.QAction("Always", parent_menu)
+        assert isinstance(parent_menu, QtWidgets.QMenu)
+        self._menu_actions["ask"] = QtWidgets.QAction("Ask", parent_menu)
+        self._menu_actions["never"] = QtWidgets.QAction("Never", parent_menu)
+        self._menu_actions["always"] = QtWidgets.QAction("Always", parent_menu)
 
         self._menu_actions["ask"].triggered.connect(lambda: self._update_sample_policy_menu("ask"))
         self._menu_actions["never"].triggered.connect(lambda: self._update_sample_policy_menu("never"))
@@ -803,11 +800,11 @@ class SampleManager(QtCore.QObject):
         message = "Sample Received\nSize = %d\nAccept?"%len(sample)
         if self.__accept_dialog is None:
 
-            self.__accept_dialog = QtGui.QMessageBox(QtGui.QMessageBox.Question,
+            self.__accept_dialog = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Question,
                 "Sample Received", message,
-                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No | QtGui.QMessageBox.YesToAll | QtGui.QMessageBox.NoToAll,
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No | QtWidgets.QMessageBox.YesToAll | QtWidgets.QMessageBox.NoToAll,
                 self.parent())
-            self.__accept_dialog.setDefaultButton(QtGui.QMessageBox.Yes)
+            self.__accept_dialog.setDefaultButton(QtWidgets.QMessageBox.Yes)
             self.__accept_dialog.setWindowModality(QtCore.Qt.ApplicationModal)
             self.__accept_dialog.finished.connect(self._resolve_accept_dialog)
             self.__accept_dialog.show()
@@ -816,14 +813,14 @@ class SampleManager(QtCore.QObject):
 
     def _resolve_accept_dialog(self, answer):
         set_sample = None
-        if answer == QtGui.QMessageBox.Yes:
+        if answer == QtWidgets.QMessageBox.Yes:
             set_sample = True
-        elif answer == QtGui.QMessageBox.YesToAll:
+        elif answer == QtWidgets.QMessageBox.YesToAll:
             self.sample_policy = "always"
             set_sample = True
-        elif answer == QtGui.QMessageBox.No:
+        elif answer == QtWidgets.QMessageBox.No:
             set_sample = False
-        elif answer == QtGui.QMessageBox.NoToAll:
+        elif answer == QtWidgets.QMessageBox.NoToAll:
             self.sample_policy = "never"
             set_sample = False
         self.__accept_dialog = None
@@ -837,7 +834,7 @@ if __name__ == "__main__":
     configure_logger_from_conf("sample_creation")
     log = logging.getLogger(__name__)
     log.info(sys.argv)
-    app = QtGui.QApplication([])
+    app = QtWidgets.QApplication([])
     parent = None
     parent_name = None
     server_bc = None

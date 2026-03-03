@@ -2,103 +2,90 @@
 
 # Form implementation generated from reading ui file 'E:\braviz\braviz\interaction\qt_guis\export_logic_scalar_into_db.ui'
 #
-# Created by: PyQt4 UI code generator 4.11.4
+# Created by: PyQt5 (migrado desde PyQt4) 4.11.4
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 
-try:
-    _fromUtf8 = QtCore.QString.fromUtf8
-except AttributeError:
-    def _fromUtf8(s):
-        return s
-
-try:
-    _encoding = QtGui.QApplication.UnicodeUTF8
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig, _encoding)
-except AttributeError:
-    def _translate(context, text, disambig):
-        return QtGui.QApplication.translate(context, text, disambig)
-
+_translate = QtCore.QCoreApplication.translate
 class Ui_ExportScalar(object):
     def setupUi(self, ExportScalar):
-        ExportScalar.setObjectName(_fromUtf8("ExportScalar"))
+        ExportScalar.setObjectName("ExportScalar")
         ExportScalar.setWindowModality(QtCore.Qt.ApplicationModal)
         ExportScalar.resize(430, 381)
         ExportScalar.setLocale(QtCore.QLocale(QtCore.QLocale.English, QtCore.QLocale.UnitedStates))
         ExportScalar.setSizeGripEnabled(True)
         ExportScalar.setModal(True)
-        self.horizontalLayout = QtGui.QHBoxLayout(ExportScalar)
-        self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
-        self.frame = QtGui.QFrame(ExportScalar)
+        self.horizontalLayout = QtWidgets.QHBoxLayout(ExportScalar)
+        self.horizontalLayout.setObjectName("horizontalLayout")
+        self.frame = QtWidgets.QFrame(ExportScalar)
         self.frame.setMinimumSize(QtCore.QSize(340, 0))
-        self.frame.setFrameShape(QtGui.QFrame.NoFrame)
-        self.frame.setFrameShadow(QtGui.QFrame.Raised)
-        self.frame.setObjectName(_fromUtf8("frame"))
-        self.verticalLayout = QtGui.QVBoxLayout(self.frame)
+        self.frame.setFrameShape(QtWidgets.QFrame.NoFrame)
+        self.frame.setFrameShadow(QtWidgets.QFrame.Raised)
+        self.frame.setObjectName("frame")
+        self.verticalLayout = QtWidgets.QVBoxLayout(self.frame)
         self.verticalLayout.setContentsMargins(0, -1, 0, 0)
-        self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-        self.frame_2 = QtGui.QFrame(self.frame)
-        self.frame_2.setFrameShape(QtGui.QFrame.NoFrame)
-        self.frame_2.setFrameShadow(QtGui.QFrame.Raised)
-        self.frame_2.setObjectName(_fromUtf8("frame_2"))
-        self.formLayout = QtGui.QFormLayout(self.frame_2)
-        self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
-        self.formLayout.setObjectName(_fromUtf8("formLayout"))
-        self.var_name = QtGui.QLabel(self.frame_2)
+        self.verticalLayout.setObjectName("verticalLayout")
+        self.frame_2 = QtWidgets.QFrame(self.frame)
+        self.frame_2.setFrameShape(QtWidgets.QFrame.NoFrame)
+        self.frame_2.setFrameShadow(QtWidgets.QFrame.Raised)
+        self.frame_2.setObjectName("frame_2")
+        self.formLayout = QtWidgets.QFormLayout(self.frame_2)
+        self.formLayout.setFieldGrowthPolicy(QtWidgets.QFormLayout.AllNonFixedFieldsGrow)
+        self.formLayout.setObjectName("formLayout")
+        self.var_name = QtWidgets.QLabel(self.frame_2)
         self.var_name.setMaximumSize(QtCore.QSize(16777215, 23))
         font = QtGui.QFont()
         font.setBold(False)
         font.setWeight(50)
         self.var_name.setFont(font)
         self.var_name.setAlignment(QtCore.Qt.AlignHCenter|QtCore.Qt.AlignTop)
-        self.var_name.setObjectName(_fromUtf8("var_name"))
-        self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.var_name)
-        self.var_name_input = QtGui.QLineEdit(self.frame_2)
-        self.var_name_input.setObjectName(_fromUtf8("var_name_input"))
-        self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.var_name_input)
-        self.label = QtGui.QLabel(self.frame_2)
-        self.label.setObjectName(_fromUtf8("label"))
-        self.formLayout.setWidget(6, QtGui.QFormLayout.LabelRole, self.label)
-        self.var_description = QtGui.QPlainTextEdit(self.frame_2)
-        self.var_description.setObjectName(_fromUtf8("var_description"))
-        self.formLayout.setWidget(6, QtGui.QFormLayout.FieldRole, self.var_description)
-        self.label_2 = QtGui.QLabel(self.frame_2)
-        self.label_2.setObjectName(_fromUtf8("label_2"))
-        self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.label_2)
-        self.metric_label = QtGui.QLineEdit(self.frame_2)
+        self.var_name.setObjectName("var_name")
+        self.formLayout.setWidget(2, QtWidgets.QFormLayout.LabelRole, self.var_name)
+        self.var_name_input = QtWidgets.QLineEdit(self.frame_2)
+        self.var_name_input.setObjectName("var_name_input")
+        self.formLayout.setWidget(2, QtWidgets.QFormLayout.FieldRole, self.var_name_input)
+        self.label = QtWidgets.QLabel(self.frame_2)
+        self.label.setObjectName("label")
+        self.formLayout.setWidget(6, QtWidgets.QFormLayout.LabelRole, self.label)
+        self.var_description = QtWidgets.QPlainTextEdit(self.frame_2)
+        self.var_description.setObjectName("var_description")
+        self.formLayout.setWidget(6, QtWidgets.QFormLayout.FieldRole, self.var_description)
+        self.label_2 = QtWidgets.QLabel(self.frame_2)
+        self.label_2.setObjectName("label_2")
+        self.formLayout.setWidget(4, QtWidgets.QFormLayout.LabelRole, self.label_2)
+        self.metric_label = QtWidgets.QLineEdit(self.frame_2)
         self.metric_label.setEnabled(False)
         self.metric_label.setReadOnly(True)
-        self.metric_label.setObjectName(_fromUtf8("metric_label"))
-        self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.metric_label)
-        self.error_str = QtGui.QLabel(self.frame_2)
-        self.error_str.setStyleSheet(_fromUtf8("\n"
-"color: rgb(255, 0, 0);"))
-        self.error_str.setObjectName(_fromUtf8("error_str"))
-        self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.error_str)
+        self.metric_label.setObjectName("metric_label")
+        self.formLayout.setWidget(4, QtWidgets.QFormLayout.FieldRole, self.metric_label)
+        self.error_str = QtWidgets.QLabel(self.frame_2)
+        self.error_str.setStyleSheet("\n"
+"color: rgb(255, 0, 0);")
+        self.error_str.setObjectName("error_str")
+        self.formLayout.setWidget(3, QtWidgets.QFormLayout.FieldRole, self.error_str)
         self.verticalLayout.addWidget(self.frame_2)
-        self.progressBar = QtGui.QProgressBar(self.frame)
+        self.progressBar = QtWidgets.QProgressBar(self.frame)
         self.progressBar.setProperty("value", 24)
         self.progressBar.setTextVisible(False)
-        self.progressBar.setTextDirection(QtGui.QProgressBar.TopToBottom)
-        self.progressBar.setObjectName(_fromUtf8("progressBar"))
+        self.progressBar.setTextDirection(QtWidgets.QProgressBar.TopToBottom)
+        self.progressBar.setObjectName("progressBar")
         self.verticalLayout.addWidget(self.progressBar)
-        self.frame_4 = QtGui.QFrame(self.frame)
-        self.frame_4.setFrameShape(QtGui.QFrame.NoFrame)
-        self.frame_4.setFrameShadow(QtGui.QFrame.Raised)
-        self.frame_4.setObjectName(_fromUtf8("frame_4"))
-        self.horizontalLayout_2 = QtGui.QHBoxLayout(self.frame_4)
-        self.horizontalLayout_2.setMargin(0)
-        self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
-        self.start_button = QtGui.QPushButton(self.frame_4)
+        self.frame_4 = QtWidgets.QFrame(self.frame)
+        self.frame_4.setFrameShape(QtWidgets.QFrame.NoFrame)
+        self.frame_4.setFrameShadow(QtWidgets.QFrame.Raised)
+        self.frame_4.setObjectName("frame_4")
+        self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.frame_4)
+        self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_2.setObjectName("horizontalLayout_2")
+        self.start_button = QtWidgets.QPushButton(self.frame_4)
         self.start_button.setEnabled(False)
-        self.start_button.setObjectName(_fromUtf8("start_button"))
+        self.start_button.setObjectName("start_button")
         self.horizontalLayout_2.addWidget(self.start_button)
-        self.cancel_button = QtGui.QPushButton(self.frame_4)
+        self.cancel_button = QtWidgets.QPushButton(self.frame_4)
         self.cancel_button.setEnabled(True)
-        self.cancel_button.setObjectName(_fromUtf8("cancel_button"))
+        self.cancel_button.setObjectName("cancel_button")
         self.horizontalLayout_2.addWidget(self.cancel_button)
         self.verticalLayout.addWidget(self.frame_4)
         self.horizontalLayout.addWidget(self.frame)
@@ -107,7 +94,7 @@ class Ui_ExportScalar(object):
         self.label_2.setBuddy(self.metric_label)
 
         self.retranslateUi(ExportScalar)
-        QtCore.QObject.connect(self.cancel_button, QtCore.SIGNAL(_fromUtf8("clicked()")), ExportScalar.reject)
+        QtCore.QObject.connect(self.cancel_button, QtCore.SIGNAL("clicked()"), ExportScalar.reject)
         QtCore.QMetaObject.connectSlotsByName(ExportScalar)
 
     def retranslateUi(self, ExportScalar):

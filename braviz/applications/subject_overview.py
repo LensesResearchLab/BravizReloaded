@@ -18,13 +18,13 @@
 
 
 
-from braviz.utilities import set_pyqt_api_2, get_instance_id
+from braviz.utilities import get_instance_id
 
-set_pyqt_api_2()
 import braviz
-import PyQt4.QtGui as QtGui
-import PyQt4.QtCore as QtCore
-from PyQt4.QtGui import QMainWindow
+import PyQt5.QtWidgets as QtWidgets
+import PyQt5.QtGui as QtGui
+import PyQt5.QtCore as QtCore
+from PyQt5.QtWidgets import QMainWindow
 
 import numpy as np
 import datetime
@@ -167,7 +167,7 @@ class SubjectOverviewApp(QMainWindow):
         self.ui.space_combo.setCurrentIndex(1)
 
         # subject fast controls
-        self.ui.subject_completer = QtGui.QCompleter(
+        self.ui.subject_completer = QtWidgets.QCompleter(
             [str(s) for s in self.sample_manager.current_sample])
         self.ui.subject_id.setCompleter(self.ui.subject_completer)
         self.ui.subj_validator = ListValidator([str(s) for s in self.sample_manager.current_sample])
@@ -294,7 +294,7 @@ class SubjectOverviewApp(QMainWindow):
         self.ui.surf_opacity_slider.valueChanged.connect(
             self.update_surfaces_from_gui)
         # view frame
-        self.ui.vtk_frame_layout = QtGui.QVBoxLayout()
+        self.ui.vtk_frame_layout = QtWidgets.QVBoxLayout()
         self.ui.vtk_frame_layout.addWidget(self.vtk_widget)
         self.ui.vtk_frame.setLayout(self.ui.vtk_frame_layout)
         self.ui.vtk_frame_layout.setContentsMargins(0, 0, 0, 0)
@@ -537,7 +537,7 @@ class SubjectOverviewApp(QMainWindow):
         dialog = GenericVariableSelectDialog(
             params, multiple=True, initial_selection_names=initial_selection)
         res = dialog.exec_()
-        if res == QtGui.QDialog.Accepted:
+        if res == QtWidgets.QDialog.Accepted:
             new_selection = params["checked"]
             self.subjects_model.set_var_columns(new_selection)
             logger = logging.getLogger(__name__)
@@ -566,7 +566,7 @@ class SubjectOverviewApp(QMainWindow):
     def update_sample(self, _):
 
         # update subject selection widget
-        self.ui.subject_completer = QtGui.QCompleter(
+        self.ui.subject_completer = QtWidgets.QCompleter(
             [str(s) for s in self.sample_manager.current_sample])
         self.ui.subject_id.setCompleter(self.ui.subject_completer)
         self.ui.subj_validator = ListValidator([str(s) for s in self.sample_manager.current_sample])
@@ -711,7 +711,7 @@ class SubjectOverviewApp(QMainWindow):
         log = logging.getLogger(__name__)
         if index == 1:
             log.info("launch choose color dialog")
-            color_dialog = QtGui.QColorDialog()
+            color_dialog = QtWidgets.QColorDialog()
             res = color_dialog.getColor()
             new_color = res.getRgb()[:3]
             new_float_color = [x / 255 for x in new_color]
@@ -890,15 +890,15 @@ class SubjectOverviewApp(QMainWindow):
         global_pos = self.ui.bundles_list.mapToGlobal(pos)
         selection = self.ui.bundles_list.currentIndex()
         fiber_name = self.fibers_list_model.data(selection,QtCore.Qt.DisplayRole)
-        remove_action = QtGui.QAction("Delete %s"%fiber_name, None)
-        menu = QtGui.QMenu()
+        remove_action = QtWidgets.QAction("Delete %s"%fiber_name, None)
+        menu = QtWidgets.QMenu()
         menu.addAction(remove_action)
 
         def remove_item(*args):
-            ans = QtGui.QMessageBox.question(self,"Confirm deletion of bundle",
+            ans = QtWidgets.QMessageBox.question(self,"Confirm deletion of bundle",
                                        "Are you sure you want to delete bundle %s?\nThis can't be undone"%fiber_name,
-                                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.Abort)
-            if ans == QtGui.QMessageBox.Yes:
+                                       QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.Abort)
+            if ans == QtWidgets.QMessageBox.Yes:
                 fiber_id = self.fibers_list_model.data(selection,QtCore.Qt.UserRole)
                 remove_bundle(fiber_id)
                 self.refresh_saved_bundles()
@@ -1074,7 +1074,7 @@ class SubjectOverviewApp(QMainWindow):
         params = {}
         dialog = SaveScenarioDialog(meta["application"], state, params)
         res = dialog.exec_()
-        if res == QtGui.QDialog.Accepted:
+        if res == QtWidgets.QDialog.Accepted:
             scn_id = params["scn_id"]
             self.save_screenshot(scn_id)
 
@@ -1087,7 +1087,7 @@ class SubjectOverviewApp(QMainWindow):
         save_ren_win_picture(self.vtk_viewer.ren_win, file_path)
 
     def take_screenshot(self):
-        file_name = QtGui.QFileDialog.getSaveFileName(self, "Save screenshot", "","PNG Image (*.png)")
+        file_name = QtWidgets.QFileDialog.getSaveFileName(self, "Save screenshot", "","PNG Image (*.png)")
         if file_name:
             if not file_name[-4:].lower() == ".png":
                 file_name+=".png"
@@ -1359,7 +1359,7 @@ class SubjectOverviewApp(QMainWindow):
 
     def toggle_demo_mode(self, active):
         if active:
-            interval = (QtGui.QInputDialog.getInt(self, "Set loop interval",
+            interval = (QtWidgets.QInputDialog.getInt(self, "Set loop interval",
                                                   "Interval (s):", 20, 0, 1000))
             if interval[1] is True:
                 self.__demo_timer.start(interval[0] * 1000)
@@ -1379,7 +1379,7 @@ def run(server_broadcast=None, server_receive=None, scenario=None, subject=None)
         scenario (int) : The scenario id to load at startup
         subject : The subject id to load at startup
     """
-    app = QtGui.QApplication([])
+    app = QtWidgets.QApplication([])
     main_window = SubjectOverviewApp(
         server_broadcast, server_receive, scenario, subject)
     main_window.show()
