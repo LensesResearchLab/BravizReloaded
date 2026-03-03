@@ -21,8 +21,8 @@
 
 __author__ = 'Diego'
 
-import PyQt4.QtCore as QtCore
-from PyQt4.QtCore import QAbstractItemModel
+import PyQt5.QtCore as QtCore
+from PyQt5.QtCore import QAbstractItemModel
 from braviz.readAndFilter.link_with_rdf import cached_get_free_surfer_dict
 from braviz.interaction.structural_hierarchy import get_structural_hierarchy_with_names
 from braviz.readAndFilter import config_file, tabular_data

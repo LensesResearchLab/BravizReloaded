@@ -148,10 +148,10 @@ def remove_non_ascii(s):
 
 
 def show_error(error_message):
-    from PyQt4 import QtGui
-    app = QtGui.QApplication([])
-    dialog = QtGui.QMessageBox(
-        QtGui.QMessageBox.Critical, "Braviz", error_message, QtGui.QMessageBox.Abort)
+    from PyQt5 import QtWidgets
+    app = QtWidgets.QApplication([])
+    dialog = QtWidgets.QMessageBox(
+        QtWidgets.QMessageBox.Critical, "Braviz", error_message, QtWidgets.QMessageBox.Abort)
     dialog.show()
     app.exec_()
 
@@ -172,7 +172,7 @@ def launch_sub_process(*args,**kwargs):
     p = subprocess.Popen(*args, **kwargs)
     _child_processes.append(p)
     if _collect_processes_timer is None:
-        from PyQt4.QtCore import QTimer
+        from PyQt5.QtCore import QTimer
 
         def wait_for_sub_processes():
             finished = []

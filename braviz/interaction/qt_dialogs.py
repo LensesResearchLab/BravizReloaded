@@ -23,8 +23,9 @@ import itertools
 import pickle
 import logging
 
-import PyQt4.QtGui as QtGui
-import PyQt4.QtCore as QtCore
+import PyQt5.QtWidgets as QtWidgets
+import PyQt5.QtGui as QtGui
+import PyQt5.QtCore as QtCore
 import numpy as np
 
 import braviz
@@ -63,7 +64,7 @@ import seaborn as sns
 __author__ = 'Diego'
 
 
-class VariableSelectDialog(QtGui.QDialog):
+class VariableSelectDialog(QtWidgets.QDialog):
 
     """
     **Abstract**, Implement common features for Outcome and Regressor Dialogs
@@ -225,7 +226,7 @@ class VariableSelectDialog(QtGui.QDialog):
         current_flags |= (QtCore.Qt.CustomizeWindowHint | QtCore.Qt.WindowMaximizeButtonHint)
         self.setWindowFlags(current_flags)
         target = self.ui.plot_frame
-        layout = QtGui.QVBoxLayout()
+        layout = QtWidgets.QVBoxLayout()
         self.matplot_widget = braviz.interaction.qt_widgets.MatplotWidget(
             initial_message="Double click on variables\nto see plots")
         layout.addWidget(self.matplot_widget)
@@ -293,19 +294,19 @@ class VariableSelectDialog(QtGui.QDialog):
     def show_delete_menu(self, pos):
         log = logging.getLogger(__name__)
         log.info("showing menu")
-        menu = QtGui.QMenu()
+        menu = QtWidgets.QMenu()
         mod = self.ui.tableView.model()
         cur_idx = self.ui.tableView.currentIndex()
         idx2 = mod.index(cur_idx.row(), 0)
         var_name = mod.data(idx2, QtCore.Qt.DisplayRole)
 
         def delete_var():
-            confirm = QtGui.QMessageBox.question(self,
+            confirm = QtWidgets.QMessageBox.question(self,
                                                  "Confirm delete variable",
                                                  "Are you sure you want to delete \n%s ?\nThis is not reversible" % var_name,
-                                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.Cancel,
-                                                 QtGui.QMessageBox.Cancel)
-            if confirm == QtGui.QMessageBox.Yes:
+                                                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.Cancel,
+                                                 QtWidgets.QMessageBox.Cancel)
+            if confirm == QtWidgets.QMessageBox.Yes:
                 log.info("deleting")
                 var_idx = braviz_tab_data.get_var_idx(var_name)
                 if var_idx is not None:
@@ -314,7 +315,7 @@ class VariableSelectDialog(QtGui.QDialog):
             else:
                 log.info("cancelled")
 
-        action = QtGui.QAction("Delete %s" % var_name, menu)
+        action = QtWidgets.QAction("Delete %s" % var_name, menu)
         menu.addAction(action)
         action.triggered.connect(delete_var)
         global_pos = self.ui.tableView.mapToGlobal(pos)
@@ -698,8 +699,8 @@ class RegressorSelectDialog(VariableSelectDialog):
     def show_context_menu(self, pos):
         global_pos = self.ui.current_regressors_table.mapToGlobal(pos)
         selection = self.ui.current_regressors_table.currentIndex()
-        remove_action = QtGui.QAction("Remove", None)
-        menu = QtGui.QMenu()
+        remove_action = QtWidgets.QAction("Remove", None)
+        menu = QtWidgets.QMenu()
         menu.addAction(remove_action)
 
         def remove_item(*args):
@@ -737,7 +738,7 @@ class RegressorSelectDialog(VariableSelectDialog):
         self.vars_model.update_list(mask)
 
 
-class InteractionSelectDialog(QtGui.QDialog):
+class InteractionSelectDialog(QtWidgets.QDialog):
 
     """
     A dialog for specifying interactions between variables
@@ -781,7 +782,7 @@ class InteractionSelectDialog(QtGui.QDialog):
                 self.full_model.add_interactor(i)
 
 
-class NewVariableDialog(QtGui.QDialog):
+class NewVariableDialog(QtWidgets.QDialog):
 
     """
     A dialog for creating new variables
@@ -820,7 +821,7 @@ class NewVariableDialog(QtGui.QDialog):
 
         #Nominal details
         self.ui.labels_names_table.setModel(self.nominal_model)
-        add_label_button = QtGui.QPushButton("Add Label")
+        add_label_button = QtWidgets.QPushButton("Add Label")
         self.ui.verticalLayout.addWidget(add_label_button)
         add_label_button.clicked.connect(self.nominal_model.add_label)
 
@@ -868,7 +869,7 @@ class NewVariableDialog(QtGui.QDialog):
         var_idx = register_new_variable(var_name, is_real)
         if var_idx is None:
             m = """A variable with the same name already exists,\nplease choose a different name"""
-            QtGui.QMessageBox.critical(None, "Couldn't create variable", m,)
+            QtWidgets.QMessageBox.critical(None, "Couldn't create variable", m,)
             return
 
         # add meta data
@@ -949,8 +950,8 @@ class ContextVariablesSelectDialog(VariableSelectDialog):
     def show_context_menu(self, pos):
         global_pos = self.ui.current_variables.mapToGlobal(pos)
         selection = self.ui.current_variables.currentIndex()
-        remove_action = QtGui.QAction("Remove", None)
-        menu = QtGui.QMenu()
+        remove_action = QtWidgets.QAction("Remove", None)
+        menu = QtWidgets.QMenu()
         menu.addAction(remove_action)
 
         def remove_item(*args):
@@ -986,7 +987,7 @@ class ContextVariablesSelectDialog(VariableSelectDialog):
     def launch_new_variable_dialog(self):
         new_variable_dialog = NewVariableDialog()
         r = new_variable_dialog.exec_()
-        if r == QtGui.QDialog.Accepted:
+        if r == QtWidgets.QDialog.Accepted:
             self.vars_model.update_list()
 
     def filter_list(self):
@@ -994,7 +995,7 @@ class ContextVariablesSelectDialog(VariableSelectDialog):
         self.vars_model.update_list(mask)
 
 
-class BundleSelectionDialog(QtGui.QDialog):
+class BundleSelectionDialog(QtWidgets.QDialog):
 
     """
     Selects a set of bundles
@@ -1026,7 +1027,7 @@ class BundleSelectionDialog(QtGui.QDialog):
         self.names_dict.update(self.bundles_list_model.names_dict)
 
 
-class SaveFibersBundleDialog(QtGui.QDialog):
+class SaveFibersBundleDialog(QtWidgets.QDialog):
 
     """
     Save a bundle defined from a list of models
@@ -1043,8 +1044,8 @@ class SaveFibersBundleDialog(QtGui.QDialog):
         super(SaveFibersBundleDialog, self).__init__()
         self.ui = Ui_SaveBundleDialog()
         self.ui.setupUi(self)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Save).setEnabled(False)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Ok).setEnabled(False)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Save).setEnabled(False)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Ok).setEnabled(False)
         self.ui.lineEdit.textChanged.connect(self.check_name)
         self.ui.error_message.setText("")
         self.ui.save_succesful.setText("")
@@ -1053,25 +1054,25 @@ class SaveFibersBundleDialog(QtGui.QDialog):
         self._checkpoints = tuple(checkpoints_list)
         self.ui.structures_list.setPlainText(", ".join(self._checkpoints))
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Save).clicked.connect(self.accept_save)
+            QtWidgets.QDialogButtonBox.Save).clicked.connect(self.accept_save)
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Ok).clicked.connect(self.accept)
+            QtWidgets.QDialogButtonBox.Ok).clicked.connect(self.accept)
         self._and = operation_is_and
 
     def check_name(self):
         name = str(self.ui.lineEdit.text())
         if len(name) < 2:
             self.ui.buttonBox.button(
-                QtGui.QDialogButtonBox.Save).setEnabled(False)
+                QtWidgets.QDialogButtonBox.Save).setEnabled(False)
             return
         if bundles_db.check_if_name_exists(name) is True:
             self.ui.error_message.setText(
                 "A bundle with this name already exists")
             self.ui.buttonBox.button(
-                QtGui.QDialogButtonBox.Save).setEnabled(False)
+                QtWidgets.QDialogButtonBox.Save).setEnabled(False)
         else:
             self.ui.buttonBox.button(
-                QtGui.QDialogButtonBox.Save).setEnabled(True)
+                QtWidgets.QDialogButtonBox.Save).setEnabled(True)
             self.ui.error_message.setText("")
 
     def accept_save(self):
@@ -1089,14 +1090,14 @@ class SaveFibersBundleDialog(QtGui.QDialog):
             log.error("problem saving into database")
             raise
         self.ui.save_succesful.setText("Save succesful")
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Ok).setEnabled(True)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Save).setEnabled(False)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Ok).setEnabled(True)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Save).setEnabled(False)
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Cancel).setEnabled(False)
+            QtWidgets.QDialogButtonBox.Cancel).setEnabled(False)
         self.ui.lineEdit.setEnabled(False)
 
 
-class SaveLogicFibersBundleDialog(QtGui.QDialog):
+class SaveLogicFibersBundleDialog(QtWidgets.QDialog):
 
     """
     Saves a logic bundle
@@ -1114,32 +1115,32 @@ class SaveLogicFibersBundleDialog(QtGui.QDialog):
         self.__tree_model = tree_model
         self.ui = Ui_SaveLogicBundleDialog()
         self.ui.setupUi(self)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Save).setEnabled(False)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Ok).setEnabled(False)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Save).setEnabled(False)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Ok).setEnabled(False)
         self.ui.lineEdit.textChanged.connect(self.check_name)
         self.ui.error_message.setText("")
         self.ui.save_succesful.setText("")
         self.ui.treeView.setModel(tree_model)
         self.ui.treeView.expandAll()
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Save).clicked.connect(self.accept_save)
+            QtWidgets.QDialogButtonBox.Save).clicked.connect(self.accept_save)
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Ok).clicked.connect(self.accept)
+            QtWidgets.QDialogButtonBox.Ok).clicked.connect(self.accept)
 
     def check_name(self):
         name = str(self.ui.lineEdit.text())
         if len(name) < 2:
             self.ui.buttonBox.button(
-                QtGui.QDialogButtonBox.Save).setEnabled(False)
+                QtWidgets.QDialogButtonBox.Save).setEnabled(False)
             return
         if bundles_db.check_if_name_exists(name) is True:
             self.ui.error_message.setText(
                 "A bundle with this name already exists")
             self.ui.buttonBox.button(
-                QtGui.QDialogButtonBox.Save).setEnabled(False)
+                QtWidgets.QDialogButtonBox.Save).setEnabled(False)
         else:
             self.ui.buttonBox.button(
-                QtGui.QDialogButtonBox.Save).setEnabled(True)
+                QtWidgets.QDialogButtonBox.Save).setEnabled(True)
             self.ui.error_message.setText("")
 
     def accept_save(self):
@@ -1155,14 +1156,14 @@ class SaveLogicFibersBundleDialog(QtGui.QDialog):
             log.error("problem saving into database")
             raise
         self.ui.save_succesful.setText("Save succesful")
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Ok).setEnabled(True)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Save).setEnabled(False)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Ok).setEnabled(True)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Save).setEnabled(False)
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Cancel).setEnabled(False)
+            QtWidgets.QDialogButtonBox.Cancel).setEnabled(False)
         self.ui.lineEdit.setEnabled(False)
 
 
-class SaveScenarioDialog(QtGui.QDialog):
+class SaveScenarioDialog(QtWidgets.QDialog):
 
     """
     A dialog for saving scenarios, it doesn't save an screen-shot, this should be done afterwards by the application
@@ -1189,11 +1190,11 @@ class SaveScenarioDialog(QtGui.QDialog):
         self.ui = Ui_SaveScenarioDialog()
         self.ui.setupUi(self)
         self.ui.app_name.setText(self.app_name)
-        self.ui.save_button = QtGui.QPushButton("Save")
+        self.ui.save_button = QtWidgets.QPushButton("Save")
         self.ui.save_button.clicked.connect(self.save_into_db)
         self.ui.buttonBox.addButton(
-            self.ui.save_button, QtGui.QDialogButtonBox.ActionRole)
-        self.ui.buttonBox.addButton(QtGui.QDialogButtonBox.Cancel)
+            self.ui.save_button, QtWidgets.QDialogButtonBox.ActionRole)
+        self.ui.buttonBox.addButton(QtWidgets.QDialogButtonBox.Cancel)
         self.ui.succesful_message.setText("")
 
     def save_into_db(self):
@@ -1207,10 +1208,10 @@ class SaveScenarioDialog(QtGui.QDialog):
         self.params["scn_name"] = scenario_name
         self.ui.succesful_message.setText("Save completed succesfully")
         self.ui.buttonBox.clear()
-        self.ui.buttonBox.addButton(QtGui.QDialogButtonBox.Ok)
+        self.ui.buttonBox.addButton(QtWidgets.QDialogButtonBox.Ok)
 
 
-class LoadScenarioDialog(QtGui.QDialog):
+class LoadScenarioDialog(QtWidgets.QDialog):
 
     """
     Dialog that shows the user a list of available scenarios, with screen-shots, and allows him to select one
@@ -1233,19 +1234,19 @@ class LoadScenarioDialog(QtGui.QDialog):
     def init_ui(self):
         self.ui = Ui_LoadScenarioDialog()
         self.ui.setupUi(self)
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Ok).setEnabled(0)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Ok).setEnabled(0)
         self.ui.scenarios_table.setModel(self.model)
         self.ui.scenarios_table.clicked.connect(self.select_scenario)
         self.ui.scenarios_table.activated.connect(self.select_scenario)
         self.ui.scenarios_table.customContextMenuRequested.connect(
             self.show_context_menu)
         self.ui.buttonBox.button(
-            QtGui.QDialogButtonBox.Ok).clicked.connect(self.load_data)
+            QtWidgets.QDialogButtonBox.Ok).clicked.connect(self.load_data)
 
     def select_scenario(self, index):
         row = index.row()
         self.current_row = row
-        self.ui.buttonBox.button(QtGui.QDialogButtonBox.Ok).setEnabled(1)
+        self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.Ok).setEnabled(1)
         # load picture
         index = self.model.data(index, QtCore.Qt.UserRole)
         self.ui.screen_shot_label.setText("<No screenshot available>" % index)
@@ -1276,8 +1277,8 @@ class LoadScenarioDialog(QtGui.QDialog):
         selection_row = selection.row()
         scn_idx = self.model.get_index(selection_row)
         scn_name = self.model.get_name(selection_row)
-        remove_action = QtGui.QAction("Remove %s" % scn_name, None)
-        menu = QtGui.QMenu()
+        remove_action = QtWidgets.QAction("Remove %s" % scn_name, None)
+        menu = QtWidgets.QMenu()
         menu.addAction(remove_action)
 
         def remove_item():
@@ -1290,7 +1291,7 @@ class LoadScenarioDialog(QtGui.QDialog):
         # print selected_item
 
 
-class LoadLogicBundle(QtGui.QDialog):
+class LoadLogicBundle(QtWidgets.QDialog):
 
     """
     Loading a logic bundle from the database
@@ -1332,7 +1333,7 @@ class LoadLogicBundle(QtGui.QDialog):
 if __name__ == "__main__":
     import sys
 
-    app = QtGui.QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
     out = {}
     #vsd = GenericVariableSelectDialog(out, multiple=False,initial_selection_names=['ABCL_DSM_antisocial_T_padres'])
     # vsd = MultiPlotOutcomeSelectDialog(out))

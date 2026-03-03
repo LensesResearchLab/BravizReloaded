@@ -20,10 +20,10 @@
 
 
 import vtk
-from vtk.qt4.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
-from PyQt4 import QtCore
-from PyQt4.QtGui import QFrame, QHBoxLayout, QApplication
-from PyQt4.QtCore import pyqtSignal
+from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
+from PyQt5 import QtCore
+from PyQt5.QtWidgets import QFrame, QHBoxLayout, QApplication
+from PyQt5.QtCore import pyqtSignal
 
 from braviz.visualization.simple_vtk import OrientationAxes, persistentImagePlane, cursors, estimate_window_level
 from braviz.visualization.fmri_view import fMRI_blender
@@ -3831,11 +3831,11 @@ class QFmriWidget(QFrame):
 
 if __name__ == "__main__":
     import sys
-    import PyQt4.QtGui as QtGui
+    import PyQt5.QtWidgets as QtWidgets
     import braviz
 
     reader = braviz.readAndFilter.BravizAutoReader()
-    app = QtGui.QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
     main_window = QSubjectViewerWidget(reader, None)
     main_window.show()
     main_window.initialize_widget()

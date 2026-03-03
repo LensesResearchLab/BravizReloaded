@@ -18,8 +18,8 @@
 
 
 import zmq
-from PyQt4 import QtGui, QtCore
-from PyQt4.QtCore import pyqtSignal
+from PyQt5 import QtCore
+from PyQt5.QtCore import pyqtSignal
 import threading
 import logging
 import time

@@ -24,13 +24,12 @@ import itertools
 import logging
 
 import matplotlib
-from matplotlib.backends.backend_qt4agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from PyQt4 import QtCore
-from PyQt4 import QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 
 from braviz.readAndFilter import tabular_data as braviz_tab_data, user_data as braviz_user_data, config_file
 from braviz.readAndFilter.tabular_data import get_var_name, is_variable_nominal, get_labels_dict, \
@@ -39,7 +38,7 @@ from braviz.readAndFilter.tabular_data import get_var_name, is_variable_nominal,
 __author__ = 'Diego'
 
 
-class RotatedLabel(QtGui.QLabel):
+class RotatedLabel(QtWidgets.QLabel):
     """
     A vertical label useful for labeling rows of data
 
@@ -146,7 +145,7 @@ class MatplotWidget(FigureCanvas):
         FigureCanvas.__init__(self, fig)
         self.setParent(parent)
         FigureCanvas.setSizePolicy(
-            self, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+            self, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.updateGeometry()
         palette = self.palette()
         self.setContentsMargins(0, 0, 0, 0)
@@ -563,7 +562,7 @@ class MatplotWidget(FigureCanvas):
             self.pick(event)
 
 
-class ContextVariablesPanel(QtGui.QGroupBox):
+class ContextVariablesPanel(QtWidgets.QGroupBox):
     """
     A panel that displays and allows to edit variables for a given subject.
 
@@ -601,7 +600,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         self.setToolTip(
             "Right click to select context variables, and to make them editable")
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
-        self.layout = QtGui.QHBoxLayout(self)
+        self.layout = QtWidgets.QHBoxLayout(self)
         self.setLayout(self.layout)
         self.app = app
         self.sample = sample
@@ -611,8 +610,8 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         self.layout.setContentsMargins(7, 2, 7, 2)
         self.customContextMenuRequested.connect(self.create_context_menu)
 
-        size_policy = QtGui.QSizePolicy(
-            QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Maximum)
+        size_policy = QtWidgets.QSizePolicy(
+            QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Maximum)
         # size_policy.setHorizontalStretch(0)
         size_policy.setVerticalStretch(1)
         self.setSizePolicy(size_policy)
@@ -695,7 +694,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
             else:
                 first = False
                 # add label
-            label = QtGui.QLabel("%s : " % self.__context_variable_names[idx])
+            label = QtWidgets.QLabel("%s : " % self.__context_variable_names[idx])
             label.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
             self.__context_labels.append(label)
             self.layout.addWidget(label)
@@ -716,9 +715,9 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         return
 
     def _get_read_only_widget(self, idx):
-        value_widget = QtGui.QLabel("XXXXXXX")
-        value_widget.setFrameShape(QtGui.QFrame.Box)
-        value_widget.setFrameShadow(QtGui.QFrame.Raised)
+        value_widget = QtWidgets.QLabel("XXXXXXX")
+        value_widget.setFrameShape(QtWidgets.QFrame.Box)
+        value_widget.setFrameShadow(QtWidgets.QFrame.Raised)
         # value_widget.setContentsMargins(7,7,7,7)
         value_widget.setMargin(7)
         value_widget.setAlignment(QtCore.Qt.AlignCenter)
@@ -751,7 +750,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
 
     def _get_editable_widget(self, idx):
         if self.__is_nominal.get(idx) is True:
-            value_widget = QtGui.QComboBox()
+            value_widget = QtWidgets.QComboBox()
             for i, lbl in self.__labels_dict[idx].items():
                 if not np.isnan(float(i)):
                     value_widget.addItem(lbl, i)
@@ -759,7 +758,7 @@ class ContextVariablesPanel(QtGui.QGroupBox):
             value_widget.addItem("<Unknown>", float("nan"))
             value_widget.currentIndexChanged.connect(self._enable_save_changes)
         else:
-            value_widget = QtGui.QDoubleSpinBox()
+            value_widget = QtWidgets.QDoubleSpinBox()
             minim, maxim = get_min_max_values(idx)
             value_widget.setMaximum(10 * maxim)
             value_widget.setMinimum(-10 * maxim)
@@ -787,19 +786,19 @@ class ContextVariablesPanel(QtGui.QGroupBox):
             value_widget = self.__values_widgets[i]
             if self.__is_nominal[idx]:
 
-                if isinstance(value_widget, QtGui.QLabel):
+                if isinstance(value_widget, QtWidgets.QLabel):
                     label = self.__labels_dict[idx].get(value, "?")
                     if label is None:
                         label = "?"
                     value_widget.setText(label)
-                elif isinstance(value_widget, QtGui.QComboBox):
+                elif isinstance(value_widget, QtWidgets.QComboBox):
                     label = self.__labels_dict[idx].get(value, "<Unknown>")
                     index = value_widget.findText(label)
                     value_widget.setCurrentIndex(index)
             else:
-                if isinstance(value_widget, QtGui.QLabel):
+                if isinstance(value_widget, QtWidgets.QLabel):
                     value_widget.setText("%s" % value)
-                elif isinstance(value_widget, QtGui.QDoubleSpinBox):
+                elif isinstance(value_widget, QtWidgets.QDoubleSpinBox):
                     value_widget.setValue(value)
         self.__curent_subject = subject_id
         if self.__save_changes_button is not None:
@@ -815,8 +814,8 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         from braviz.interaction.qt_dialogs import ContextVariablesSelectDialog
 
         global_pos = self.mapToGlobal(pos)
-        change_action = QtGui.QAction("Change Variables", None)
-        menu = QtGui.QMenu()
+        change_action = QtWidgets.QAction("Change Variables", None)
+        menu = QtWidgets.QMenu()
         menu.addAction(change_action)
 
         def change_variables(*args):
@@ -844,9 +843,9 @@ class ContextVariablesPanel(QtGui.QGroupBox):
         for i, idx in enumerate(self.__context_variable_codes):
             if self.__editables_dict[idx] is True:
                 value_widget = self.__values_widgets[i]
-                if isinstance(value_widget, QtGui.QDoubleSpinBox):
+                if isinstance(value_widget, QtWidgets.QDoubleSpinBox):
                     value = float(value_widget.value())
-                elif isinstance(value_widget, QtGui.QComboBox):
+                elif isinstance(value_widget, QtWidgets.QComboBox):
                     value = value_widget.itemData(value_widget.currentIndex())
                     value = value
                     if np.isnan(float(value)):
@@ -1040,7 +1039,7 @@ class ContrastComboManager(QtCore.QObject):
 
 
 if __name__ == "__main__":
-    app = QtGui.QApplication([])
+    app = QtWidgets.QApplication([])
     context = ContextVariablesPanel(None)
     context.show()
     app.exec_()

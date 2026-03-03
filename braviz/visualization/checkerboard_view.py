@@ -20,9 +20,9 @@
 import logging
 
 import vtk
-from vtk.qt4.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
-from PyQt4.QtGui import QFrame, QHBoxLayout
-from PyQt4.QtCore import pyqtSignal
+from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
+from PyQt5.QtWidgets import QFrame, QHBoxLayout
+from PyQt5.QtCore import pyqtSignal
 
 from braviz.visualization.simple_vtk import OrientationAxes, persistentImagePlane, get_window_level
 from braviz.visualization.subject_viewer import do_and_render
