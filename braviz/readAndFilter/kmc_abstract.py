@@ -972,8 +972,8 @@ A read and filter class designed to work with kmc projects. Implements common fu
     def _get_full_tracula_map(self, subj):
         tracks_full_file = self._get_tracula_map_name(subj)
         tracks_img = nib.load(tracks_full_file)
-        affine = tracks_img.get_affine()
-        img_data = tracks_img.get_data()
+        affine = tracks_img.affine
+        img_data = tracks_img.get_fdata()
         return affine, img_data
 
     def _readTensors(self, subj,space, **kw):
@@ -1017,7 +1017,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
             # This is very hacky.... but works well, not explanation available
             # :S
             aparc_img = self.get('image', subj, name="aparc")
-            m = aparc_img.get_affine()
+            m = aparc_img.affine
             m2 = np.copy(m)
             m2[0, 3] = 0
             m2[1, 3] = 0
@@ -1046,10 +1046,10 @@ A read and filter class designed to work with kmc projects. Implements common fu
             conf = config_file.get_apps_config()
             ref = conf.get_default_subject()
             aparc_img = self.get('label', ref, name="aparc")
-            aparc_data = aparc_img.get_data()
+            aparc_data = aparc_img.get_fdata()
             aparc_values = set(np.unique(aparc_data.flat))
             wmparc_img = self.get("label", ref, name="wmparc")
-            wmparc_data = wmparc_img.get_data()
+            wmparc_data = wmparc_img.get_fdata()
             wmparc_values = np.unique(wmparc_data.flat)
             aparc_values.update(wmparc_values)
             color_file_name = self._get_freesurfer_lut_name()
@@ -1113,8 +1113,8 @@ A read and filter class designed to work with kmc projects. Implements common fu
                 subject, paradigm_name, "forw", True)
             T1_func_img = nib.load(T1_func)
             T1_world_img = nib.load(T1_world)
-            Tf = T1_func_img.get_affine()
-            Tw = T1_world_img.get_affine()
+            Tf = T1_func_img.affine
+            Tw = T1_world_img.affine
             T_dif = np.dot(Tf, inv(Tw))
             aff_vtk = numpy2vtkMatrix(T_dif)
 
@@ -1131,8 +1131,8 @@ A read and filter class designed to work with kmc projects. Implements common fu
                 subject, paradigm_name, "back", True)
             T1_func_img = nib.load(T1_func)
             T1_world_img = nib.load(T1_world)
-            Tf = T1_func_img.get_affine()
-            Tw = T1_world_img.get_affine()
+            Tf = T1_func_img.affine
+            Tw = T1_world_img.affine
             T_dif = np.dot(Tf, inv(Tw))
             aff_vtk = numpy2vtkMatrix(inv(T_dif))
 
@@ -1176,7 +1176,7 @@ A read and filter class designed to work with kmc projects. Implements common fu
         vtk_z_map = nibNii2vtk(nii_z_map)
         if space == 'native':
             return vtk_z_map
-        vtk_z_map = applyTransform(vtk_z_map, inv(nii_z_map.get_affine()))
+        vtk_z_map = applyTransform(vtk_z_map, inv(nii_z_map.affine))
         if space[:4] == 'func':
             return vtk_z_map
 

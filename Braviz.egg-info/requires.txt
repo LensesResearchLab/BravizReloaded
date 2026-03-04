@@ -1,0 +1,16 @@
+vtk>=9.3
+PyQt5>=5.15
+PyQtWebEngine>=5.15
+nibabel>=5.0
+numpy>=2.0
+scipy>=1.13
+pandas>=2.0
+matplotlib>=3.9
+seaborn>=0.13
+pyzmq>=27.0
+psutil>=7.0
+tornado>=6.0
+openpyxl>=3.1
+
+[spss]
+pyreadstat

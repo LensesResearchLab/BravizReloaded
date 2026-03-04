@@ -36,8 +36,8 @@ class NpJSONEncoder(json.JSONEncoder):
     def default(self, o):
         if isinstance(o, np.ndarray):
             return o.tolist()
-        elif isinstance(o, pd.Int64Index):
-            return o.to_native_types()
+        elif isinstance(o, pd.Index) and o.dtype == np.int64:
+            return o.astype(str).tolist()
         elif isinstance(o, np.number):
             if isinstance(o, np.integer):
                 o2 = int(o)

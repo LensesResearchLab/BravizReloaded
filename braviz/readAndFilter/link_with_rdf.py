@@ -52,7 +52,7 @@ def get_free_surfer_pretty_names_dict_from_rdf():
 def get_free_surfer_long_names():
     path = os.path.join(
         os.path.dirname(__file__), "data", "free_surfer_long_names.csv")
-    with open(path, "rb") as f:
+    with open(path, "r", encoding="utf-8", newline="") as f:
         r = csv.reader(f)
         pretty_names = dict(t for t in r)
     return pretty_names

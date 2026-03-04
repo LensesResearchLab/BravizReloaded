@@ -137,7 +137,7 @@ def nifti_rgb2vtk(nifti_rgb):
     Returns:
         vtkImageData with rgb scalars
     """
-    data = nifti_rgb.get_data()
+    data = nifti_rgb.get_fdata(dtype=nifti_rgb.header.get_data_dtype())
     data2 = np.rollaxis(data, 3, 0)
     importer = vtk.vtkImageImport()
 
@@ -170,7 +170,7 @@ def nibNii2vtk(nii):
         vtkImageData, transformations are ignored, you should apply them afterwards
         see :func:`~braviz.readAndFilter.transforms.applyTransform`
     """
-    d = nii.get_data()
+    d = np.asanyarray(nii.dataobj)
     return numpy2vtk_img(d)
 
 

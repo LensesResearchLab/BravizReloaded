@@ -1,0 +1,2 @@
+[console_scripts]
+braviz-subject-overview = braviz.applications.subject_overview.app:run

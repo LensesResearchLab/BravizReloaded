@@ -648,8 +648,8 @@ class Ui_subject_overview(object):
         self.image_mod_combo.setCurrentIndex(1)
         self.image_orientation.setCurrentIndex(2)
         self.fmri_paradigm_combo.setCurrentIndex(-1)
-        QtCore.QObject.connect(self.slice_spin, QtCore.SIGNAL("valueChanged(int)"), self.slice_slider.setValue)
-        QtCore.QObject.connect(self.slice_slider, QtCore.SIGNAL("valueChanged(int)"), self.slice_spin.setValue)
+        self.slice_spin.valueChanged.connect(self.slice_slider.setValue)
+        self.slice_slider.valueChanged.connect(self.slice_spin.setValue)
         QtCore.QMetaObject.connectSlotsByName(subject_overview)
 
     def retranslateUi(self, subject_overview):
