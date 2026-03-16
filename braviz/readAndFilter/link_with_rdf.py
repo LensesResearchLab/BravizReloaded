@@ -80,7 +80,7 @@ def get_braint_hierarchy():
         manager = RDFDBManager('pythonBD',
                                'http://www.semanticweb.org/jc.forero47/ontologies/2013/7/untitled-ontology-53',
                                'http://guitaca.uniandes.edu.co:8080')
-        list_results = manager.loadQuery('File\\rdfqueries\IdAndNames')
+        list_results = manager.loadQuery(r'File\rdfqueries\IdAndNames')
         hierarchy_dict = recursive_default_dict()
         for my_item in list_results:
             evaluation_name = my_item['Evaluation']['value']
