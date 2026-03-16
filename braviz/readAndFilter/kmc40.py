@@ -115,13 +115,13 @@ The constructor requires the root to this structure
             img = nib.load(wholeName)
         except IOError as e:
             log = logging.getLogger(__name__)
-            log.error(e.message)
+            log.error(str(e))
             log.error("File %s not found" % wholeName)
             raise Exception
 
         if kw.get('format', '').upper() == 'VTK':
             if image_name == "MD":
-                img_data = img.get_data()
+                img_data = img.get_fdata()
                 img_data *= 1e12
                 vtkImg = numpy2vtk_img(img_data)
             elif image_name == "DTI":
@@ -137,7 +137,7 @@ The constructor requires the root to this structure
                 # print "turning off interpolate"
 
             img2 = applyTransform(
-                vtkImg, transform=inv(img.get_affine()), interpolate=interpolate)
+                vtkImg, transform=inv(img.affine), interpolate=interpolate)
 
             if space == "diff" and (image_name in {"FA", "MD", "DTI"}):
                 return img2
@@ -154,9 +154,9 @@ The constructor requires the root to this structure
             matrix = readFlirtMatrix(
                 'diff2surf.mat', 'FA.nii.gz', 'orig.nii.gz', path)
             matrix = inv(matrix)
-            affine = img.get_affine()
+            affine = img.affine
             aff2 = matrix.dot(affine)
-            img2 = nib.Nifti1Image(img.get_data(), aff2)
+            img2 = nib.Nifti1Image(img.get_fdata(), aff2)
             return img2
         log = logging.getLogger(__file__)
         log.error("Returned nifti image is in native space")

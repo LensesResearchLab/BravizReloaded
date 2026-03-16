@@ -19,8 +19,8 @@
 
 __author__ = 'Diego'
 
-import PyQt4.QtCore as QtCore
-from PyQt4.QtCore import QAbstractItemModel
+import PyQt5.QtCore as QtCore
+from PyQt5.QtCore import QAbstractItemModel
 import logging
 from braviz.readAndFilter import geom_db, tabular_data
 import vtk

@@ -214,9 +214,9 @@ def filter_polylines_with_img_slow(polydata, img, label):
     """
     Slow version of :func:`filter_polylines_with_img`
     """
-    affine = img.get_affine()
+    affine = img.affine
     i_affine = np.linalg.inv(affine)
-    data = img.get_data()
+    data = img.get_fdata()
     label = data.dtype.type(label)
 
     def test_point_in_img(p):
@@ -250,9 +250,9 @@ def filter_polylines_with_img(polydata, img, label):
         Set of CellIds where at least one point gets the requested label
     """
 
-    affine = img.get_affine()
+    affine = img.affine
     i_affine = np.linalg.inv(affine)
-    data = img.get_data()
+    data = img.get_fdata()
     label = data.dtype.type(label)
 
     def test_poly_line(cell):

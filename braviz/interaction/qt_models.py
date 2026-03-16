@@ -478,7 +478,7 @@ class AnovaRegressorsModel(QAbstractTableModel):
         """
         regs_col = self.data_frame["variable"][
             self.data_frame["Interaction"] == 0]
-        return regs_col.get_values()
+        return regs_col.to_numpy()
 
     def get_interactions(self):
         """
@@ -486,7 +486,7 @@ class AnovaRegressorsModel(QAbstractTableModel):
         """
         regs_col = self.data_frame["variable"][
             self.data_frame["Interaction"] == 1]
-        return regs_col.get_values()
+        return regs_col.to_numpy()
 
     def add_interactor(self, factor_rw_indexes):
         """
@@ -1316,7 +1316,7 @@ class SubjectsTable(QAbstractTableModel):
         self.__col_indexes = columns
         vars_df = braviz_tab_data.get_data_frame_by_index(columns)
         codes_df = pd.DataFrame(
-            vars_df.index.get_values(), index=vars_df.index, columns=("Code",))
+            vars_df.index.to_numpy(), index=vars_df.index, columns=("Code",))
         self.__df = codes_df.join(vars_df)
         self.__df = self.__df.loc[self.sample]
         is_var_code_real = braviz_tab_data.are_variables_real(columns)

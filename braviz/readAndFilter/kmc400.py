@@ -219,7 +219,7 @@ This is done to protect raw data and to allow to share it between different user
 
         if kw.get('format', '').upper() == 'VTK':
             if image_name == "MD":
-                img_data = img.get_data()
+                img_data = img.get_fdata()
                 img_data *= 1e5
                 # remove lower than 0
                 img_data[img_data < 0] = 0
@@ -239,7 +239,7 @@ This is done to protect raw data and to allow to share it between different user
                 # print "turning off interpolate"
 
             img2 = applyTransform(
-                vtkImg, transform=inv(img.get_affine()), interpolate=interpolate)
+                vtkImg, transform=inv(img.affine), interpolate=interpolate)
 
             if space == "diff" and (image_name in {"FA", "MD", "DTI"}):
                 return img2
@@ -256,17 +256,17 @@ This is done to protect raw data and to allow to share it between different user
             matrix = readFlirtMatrix(
                 'diff2surf.mat', 'fa.nii.gz', 'orig.nii.gz', path)
             matrix = np.linalg.inv(matrix)
-            affine = img.get_affine()
+            affine = img.affine
             aff2 = matrix.dot(affine)
-            img2 = nib.Nifti1Image(img.get_data(), aff2)
+            img2 = nib.Nifti1Image(img.get_fdata(), aff2)
             return img2
         elif space[:2] == "ta":
             talairach_file = self._get_talairach_transform_name(subj)
             # TODO needs more testing
             transform = readFreeSurferTransform(talairach_file)
-            affine = img.get_affine()
+            affine = img.affine
             aff2 = transform.dot(affine)
-            img2 = nib.Nifti1Image(img.get_data(), aff2)
+            img2 = nib.Nifti1Image(img.get_fdata(), aff2)
             return img2
         raise NotImplementedError("Returned nifti image is in subject space")
 

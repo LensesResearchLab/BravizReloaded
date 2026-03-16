@@ -27,14 +27,7 @@ import logging
 import subprocess
 
 def set_pyqt_api_2():
-    import sip
-    sip.setapi('QDate',2)
-    sip.setapi('QDateTime',2)
-    sip.setapi('QString',2)
-    sip.setapi('QTextStream',2)
-    sip.setapi('QTime',2)
-    sip.setapi('QUrl',2)
-    sip.setapi('QVariant',2)
+    pass  # no-op en PyQt5: sip.setapi() no existe ni es necesario
 
 def configure_logger_from_conf(app_name="Braviz"):
     from braviz.readAndFilter.config_file import get_apps_config
@@ -136,7 +129,7 @@ def get_leafs(rec_dict, name):
     if len(rec_dict) == 0:
         return [name]
     leafs = []
-    for k, sub_d in rec_dict.iteritems():
+    for k, sub_d in rec_dict.items():
         sub_leafs = get_leafs(sub_d, k)
         sub_leafs = map(lambda x: ':'.join((name, x)), sub_leafs)
         leafs.extend(sub_leafs)
@@ -196,5 +189,5 @@ def launch_sub_process(*args,**kwargs):
 
 def get_instance_id():
     ui = uuid.uuid1()
-    return ui.get_hex()
+    return ui.hex
 
