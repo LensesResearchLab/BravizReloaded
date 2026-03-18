@@ -31,14 +31,14 @@ from braviz.visualization.create_lut import get_colorbrewer_lut
 
 def _fread3(fobj):
     """Read a 3-byte int from an open binary file object."""
-    b1, b2, b3 = np.fromfile(fobj, ">u1", 3)
+    b1, b2, b3 = np.fromfile(fobj, ">u1", 3).astype(int)
     return (b1 << 16) + (b2 << 8) + b3
 
 
 def _fread3_many(fobj, n):
     """Read 3-byte ints from an open binary file object."""
     b1, b2, b3 = np.fromfile(fobj, ">u1", 3 * n).reshape(-1,
-                                                         3).astype(np.int64).T
+                                                          3).astype(np.int64).T
     return (b1 << 16) + (b2 << 8) + b3
 
 #==================================================================
@@ -79,7 +79,7 @@ def read_surface(filepath):
         info_filename = fobj.readline()
         geom = {}
         for i in range(0, 6):
-            line = fobj.readline().split()
+            line = fobj.readline().decode('ascii', errors='replace').split()
             geom[line[0]] = tuple(line[2:])
         info_log = fobj.readline()
         return coords, faces, geom

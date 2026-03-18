@@ -62,7 +62,7 @@ class CorrelationMatrixFigure(FigureCanvas):
         plt.tight_layout()
         super(CorrelationMatrixFigure, self).__init__(self.f)
         palette = self.palette()
-        self.f.set_facecolor(palette.background().color().getRgbF()[0:3])
+        self.f.set_facecolor(palette.window().color().getRgbF()[0:3])
         self.df = None
         self.full_df = None
         self.corr = None
@@ -157,7 +157,7 @@ class RegFigure(FigureCanvas):
         self.f, self.ax = plt.subplots(figsize=(9, 9))
         super(RegFigure, self).__init__(self.f)
         palette = self.palette()
-        self.f.set_facecolor(palette.background().color().getRgbF()[0:3])
+        self.f.set_facecolor(palette.window().color().getRgbF()[0:3])
         self.draw_initial_message()
         self.mpl_connect("motion_notify_event", self.motion_to_pick)
         self.mpl_connect("pick_event", self.handle_pick_event)

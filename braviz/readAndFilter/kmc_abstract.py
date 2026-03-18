@@ -397,10 +397,13 @@ A read and filter class designed to work with kmc projects. Implements common fu
                 if self._free_surfer_lut is None:
                     self._parse_fs_color_file()
                 colors = self._free_surfer_lut
-                if name.endswith('-SPHARM'):
-                    return colors[name[:-7]]
-                else:
-                    return colors[name]
+                lookup_name = name[:-7] if name.endswith('-SPHARM') else name
+                color = colors.get(lookup_name)
+                if color is None:
+                    log = logging.getLogger(__name__)
+                    log.warning("No color found for '%s', using default gray", lookup_name)
+                    color = (0.6, 0.6, 0.6, 0.0)
+                return color
             elif kw.get('volume'):
                 if name.endswith('-SPHARM'):
                     log.warning(

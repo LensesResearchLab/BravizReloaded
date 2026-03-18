@@ -1999,7 +1999,6 @@ class SurfaceManager(object):
             self.ren.AddActor(actor)
             self.__picking_dict[id(actor)] = h
             locator = vtk.vtkCellTreeLocator()
-            locator.LazyEvaluationOn()
             self.__locators[h] = locator
             if self.picker is not None:
                 self.picker.AddLocator(locator)

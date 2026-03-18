@@ -130,7 +130,7 @@ class MatplotWidget(FigureCanvasQTAgg):
             self, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.updateGeometry()
         palette = self.palette()
-        fig.set_facecolor(palette.background().color().getRgbF()[0:3])
+        fig.set_facecolor(palette.window().color().getRgbF()[0:3])
         self.axes.margins(0, 0, tight=True)
         # observers
         self.setMouseTracking(True)

@@ -16,6 +16,7 @@ Uso programático:
 import logging
 import sys
 
+import vtk
 import PyQt5.QtWidgets as QtWidgets
 import PyQt5.QtCore as QtCore
 
@@ -105,6 +106,8 @@ def run(server_broadcast=None, server_receive=None,
         subject: ID del sujeto a cargar al inicio.
     """
     log = logging.getLogger(__name__)
+
+    vtk.vtkObject.GlobalWarningDisplayOff()
 
     app = QtWidgets.QApplication.instance()
     if app is None:

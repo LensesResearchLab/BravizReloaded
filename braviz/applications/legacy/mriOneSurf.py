@@ -101,7 +101,6 @@ if __name__ == "__main__":
     r_surf_actor.SetMapper(r_surf_mapper)
     ren.AddActor(r_surf_actor)
     r_locator = vtk.vtkCellTreeLocator()
-    r_locator.LazyEvaluationOn()
 
     l_surf_mapper = vtk.vtkPolyDataMapper()
     l_surf_mapper.UseLookupTableScalarRangeOn()
@@ -111,7 +110,6 @@ if __name__ == "__main__":
     l_surf_actor.SetMapper(l_surf_mapper)
     ren.AddActor(l_surf_actor)
     l_locator = vtk.vtkCellTreeLocator()
-    l_locator.LazyEvaluationOn()
 
     props = {id(l_surf_actor): "Left Hemisphere", id(
         r_surf_actor): "Right Hemisphere"}
