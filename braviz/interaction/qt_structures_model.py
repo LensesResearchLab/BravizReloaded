@@ -382,10 +382,6 @@ class StructureTreeModel(QAbstractItemModel):
                 node.check_and_update_tree(check)
                 self.__notify_parents(node)
             self.dataChanged.emit(QModelIndex, QModelIndex)
-            # self.dataChanged.emit(QtCore.QModelIndex(), QtCore.QModelIndex())
-            # print "signaling"
-            self.emit(
-                QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), QModelIndex, QModelIndex)
             # parents
             self.__notify_parents(node)
             self.__notify_children(node)
@@ -400,8 +396,6 @@ class StructureTreeModel(QAbstractItemModel):
         index = self.__get_node_index(parent)
         # print "notifying", parent.name
         self.dataChanged.emit(index, index)
-        self.emit(
-            QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), index, index)
         self.__notify_parents(parent)
 
     def __notify_children(self, node):
@@ -411,8 +405,7 @@ class StructureTreeModel(QAbstractItemModel):
         last_children = node.children[-1]
         first_index = self.__get_node_index(first_children)
         last_index = self.__get_node_index(last_children)
-        self.emit(
-            QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), first_index, last_index)
+        self.dataChanged.emit(first_index, last_index)
 
     def flags(self, QModelIndex):
         if QModelIndex.isValid():

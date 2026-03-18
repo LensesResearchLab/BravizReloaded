@@ -24,6 +24,7 @@ import itertools
 import logging
 
 import matplotlib
+import matplotlib.backend_bases
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 import numpy as np
@@ -552,14 +553,17 @@ class MatplotWidget(FigureCanvas):
             return
 
     def mouse_move_event_handler(self, event):
-        # to avoid interference with draggable legend
-        # self.pick(event)
         legend = self.axes.get_legend()
         if (legend is not None) and (legend.legendPatch.contains(event)[0] == 1):
-            pass
-            # print "in legend"
-        else:
-            self.pick(event)
+            return
+        if event.inaxes is not None:
+            for artist in event.inaxes.get_children():
+                if artist.get_picker():
+                    cont, _ = artist.contains(event)
+                    if cont:
+                        self.figure.canvas.callbacks.process('pick_event',
+                            matplotlib.backend_bases.PickEvent('pick_event', self, event, artist))
+                        return
 
 
 class ContextVariablesPanel(QtWidgets.QGroupBox):
