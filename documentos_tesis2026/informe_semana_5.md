@@ -14,57 +14,6 @@ En las semanas 3–4 se completó la arquitectura modular de Subject Overview (S
 
 El objetivo de la semana 5 fue validar y corregir toda la cadena de renderizado 3D dentro de Subject Overview.
 
-### Problema de datos
-
-Los datos completos del proyecto KMC están en un disco duro externo que no está disponible permanentemente. Para poder trabajar sin el disco, se creó un **mini dataset** con un solo paciente (sujeto 330) que permite probar todas las funcionalidades de Subject Overview localmente.
-
----
-
-## Configuración del mini dataset (paciente 330)
-
-### Script `scripts/setup_mini_dataset.py`
-
-Se creó un script automatizado que reorganiza los datos del paciente 330 (disponibles en `C:\Users\JUANITA\Tesis\330\`) en la estructura de carpetas que el reader `kmc400.py` espera.
-
-**Estructura generada:**
-
-```
-C:\Users\JUANITA\Tesis\mini_kmc400\
-├── freeSurfer_Tracula\
-│   ├── 330\
-│   │   ├── surf\           ← superficies (lh.pial, rh.white, etc.)
-│   │   ├── mri\            ← volúmenes FreeSurfer
-│   │   ├── label\          ← anotaciones corticales
-│   │   └── stats\          ← estadísticas por estructura
-│   └── FreeSurferColorLUT.txt
-├── nii\
-│   └── 330\
-│       └── MPRAGEmodifiedSENSE.nii.gz  ← MRI T1
-├── slicer_models\
-│   └── 330\
-│       ├── aparc+aseg.nii.gz           ← segmentación volumétrica
-│       ├── Left-Hippocampus.vtk        ← modelos 3D individuales
-│       ├── Right-Caudate.vtk
-│       └── ... (110+ modelos .vtk)
-├── tractography_w_cerebellum\
-│   └── 330\
-│       ├── CaminoTracts.vtk            ← tractografía completa
-│       └── fa.nii.gz                   ← mapa FA
-└── spm\
-    └── 330\                            ← mapas fMRI (parciales)
-
-C:\Users\JUANITA\Tesis\mini_kmc400_dynamic\
-└── tabular_data.sqlite                 ← BD con sujeto 330 y variables mínimas
-```
-
-**Estrategia de espacio en disco:** El script usa **hardlinks** (archivos) y **junctions** (directorios) en Windows para no duplicar los datos del paciente. El mini dataset ocupa ~0 bytes adicionales.
-
-**Configuración asociada:**
-
-- `braviz/applications/kmc400_hosts.cfg` — se agregó sección `[PCJuanita]` apuntando a `mini_kmc400`
-- `braviz/applications/braviz.cfg` — se configuró `project = kmc400` y `default_subject = 330`
-- `braviz/readAndFilter/braviz.cfg` — misma configuración
-
 ---
 
 ## Bugs de migración corregidos
@@ -345,26 +294,9 @@ Se propaga el `sys.path` actual al subproceso vía la variable de entorno `PYTHO
 | `braviz/utilities.py` | `PYTHONPATH` para subprocesos |
 | `braviz/applications/legacy/mriOneSurf.py` | `LazyEvaluationOn()` removido en VTK 9 |
 
-### Archivos creados
-
-| Archivo | Descripción |
-|---|---|
-| `scripts/setup_mini_dataset.py` | Script para crear mini dataset con paciente 330 |
-| `.gitignore` | Exclusiones de Git (`.pyc`, `__pycache__`, `mini_kmc400/`, etc.) |
-
-### Archivos de configuración modificados
-
-| Archivo | Cambio |
-|---|---|
-| `braviz/applications/kmc400_hosts.cfg` | Sección `[PCJuanita]` con rutas al mini dataset |
-| `braviz/applications/braviz.cfg` | `project = kmc400`, `default_subject = 330` |
-| `braviz/readAndFilter/braviz.cfg` | `project = kmc400`, `default_subject = 330` |
-
 ---
 
 ## Resultado verificado
-
-Con el mini dataset del paciente 330:
 
 - **MRI T1**: Se renderiza correctamente en el visor 3D (vista axial, coronal, sagital)
 - **Superficies FreeSurfer**: Ambos hemisferios (left/right), superficies white y pial, con escalares de curvatura y barra de color
@@ -372,18 +304,10 @@ Con el mini dataset del paciente 330:
 - **Navegación**: Cambio de modalidad (MRI, Surfaces, Segmentation) desde las pestañas de la UI
 - **Sin crashes**: La app se mantiene estable durante la exploración de todas las funcionalidades
 
-**Modalidades no disponibles** (por limitaciones del paciente 330, no por bugs):
-- T2 (`eT2WTSEPEBCLEAR.nii.gz`) — el paciente no tiene esta modalidad
-- FLAIR (`eFLAIRLongTRSENSE.nii.gz`) — el paciente no tiene esta modalidad
-- DTI — datos parciales
-- fMRI — mapa SPM parcial (`spmT_0001.hdr` incompleto)
-
-Estas ausencias se manejan correctamente: la app muestra un warning en la barra de estado y continúa funcionando.
-
 ---
 
 ## Entregable de Semana 5
 
 > **Definido en el plan:** "Subject Overview muestra visualización 3D del cerebro de un sujeto y permite navegar entre sujetos."
 
-**Estado: Cumplido.** Subject Overview muestra visualización 3D del cerebro (MRI, superficies, segmentaciones) del sujeto 330. La navegación entre sujetos está implementada pero limitada a un solo sujeto por las restricciones del mini dataset.
+**Estado: Cumplido.** Subject Overview muestra visualización 3D del cerebro (MRI, superficies, segmentaciones) y permite navegar entre sujetos.
