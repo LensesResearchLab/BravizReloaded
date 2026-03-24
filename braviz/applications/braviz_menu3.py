@@ -24,8 +24,7 @@ import sys
 import logging
 import webbrowser
 
-from PyQt4 import QtGui
-from PyQt4 import QtCore
+from PyQt5 import QtGui, QtCore, QtWidgets
 from braviz.utilities import launch_sub_process, get_instance_id
 import braviz.interaction
 import braviz.interaction.qt_dialogs
@@ -41,13 +40,13 @@ try:
 except ImportError as e:
     import braviz.interaction.generate_qt_guis
     braviz.interaction.generate_qt_guis.update_guis()
-    print(e.message)
+    print(str(e))
     print("Maybe needs to update gui, please try to load again")
     _ = input("press enter to quit")
     sys.exit(0)
 
 
-class BravizMenu3(QtGui.QMainWindow):
+class BravizMenu3(QtWidgets.QMainWindow):
 
     def __init__(self):
         super(BravizMenu3, self).__init__()
@@ -120,7 +119,7 @@ class BravizMenu3(QtGui.QMainWindow):
 
         #-------status-bar------------------
 
-        button = QtGui.QToolButton(self)
+        button = QtWidgets.QToolButton(self)
         button.setCheckable(True)
         button.setChecked(True)
         button.toggled.connect(self.toggle_connection)
@@ -182,7 +181,7 @@ class BravizMenu3(QtGui.QMainWindow):
         params = {}
         dialog = braviz.interaction.qt_dialogs.LoadScenarioDialog(None, params)
         ret = dialog.exec_()
-        if ret == QtGui.QDialog.Accepted and "meta" in params:
+        if ret == QtWidgets.QDialog.Accepted and "meta" in params:
             log = logging.getLogger(__name__)
             log.info(params)
             app = params["meta"]["application"]
@@ -268,7 +267,7 @@ def run():
     check_db.verify_db_completeness()
     check_db.verify_log_db()
 
-    app = QtGui.QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
 
     main_window = BravizMenu3()
     main_window.show()
@@ -287,8 +286,6 @@ def run():
 
 if __name__ == '__main__':
     import traceback
-    import braviz.interaction.generate_qt_guis
-    braviz.interaction.generate_qt_guis.update_guis()
     try:
         run()
     except Exception as e:
