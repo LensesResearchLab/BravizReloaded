@@ -161,7 +161,12 @@ def launch_sub_process(*args,**kwargs):
     All arguments are passed through to the Popen Constructor.
 
     """
+    import sys
     global _collect_processes_timer
+    if 'env' not in kwargs:
+        env = os.environ.copy()
+        env['PYTHONPATH'] = os.pathsep.join(sys.path)
+        kwargs['env'] = env
     p = subprocess.Popen(*args, **kwargs)
     _child_processes.append(p)
     if _collect_processes_timer is None:

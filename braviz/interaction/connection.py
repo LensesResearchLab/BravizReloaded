@@ -131,7 +131,7 @@ class MessageServer(QtCore.QObject):
             msg (dict) : Message to broadcast, will be encoded as JSON
         """
         assert isinstance(msg, dict)
-        net_msg = json.dumps(msg, cls=NpJSONEncoder)
+        net_msg = json.dumps(msg, cls=NpJSONEncoder).encode("utf-8")
         self._forward_socket.send(net_msg, zmq.DONTWAIT)
 
     def stop_server(self):
@@ -191,7 +191,7 @@ class MessageClient(QtCore.QObject):
         if self._server_pub is not None:
             self._receive_socket = context.socket(zmq.SUB)
             self._receive_socket.connect(self._server_pub)
-            self._receive_socket.setsockopt(zmq.SUBSCRIBE, "")
+            self._receive_socket.setsockopt(zmq.SUBSCRIBE, b"")
 
             def receive_loop():
                 while not self._stop:
@@ -224,7 +224,7 @@ class MessageClient(QtCore.QObject):
 
         try:
             # self._send_socket.send(msg,zmq.DONTWAIT)
-            net_msg = json.dumps(msg, cls=NpJSONEncoder)
+            net_msg = json.dumps(msg, cls=NpJSONEncoder).encode("utf-8")
             self._last_message = net_msg
             self._last_send_time = time.time()
             self._send_socket.send(net_msg, zmq.DONTWAIT)
@@ -290,7 +290,7 @@ class PassiveMessageClient(object):
         if self._server_pub is not None:
             self._receive_socket = context.socket(zmq.SUB)
             self._receive_socket.connect(self._server_pub)
-            self._receive_socket.setsockopt(zmq.SUBSCRIBE, "")
+            self._receive_socket.setsockopt(zmq.SUBSCRIBE, b"")
 
             def receive_loop():
                 while not self._stop:
@@ -319,7 +319,7 @@ class PassiveMessageClient(object):
             return
 
         try:
-            net_msg = json.dumps(msg, cls=NpJSONEncoder)
+            net_msg = json.dumps(msg, cls=NpJSONEncoder).encode("utf-8")
             self._last_seen_message = net_msg
             self._message_counter += 1
             self._last_send_time = time.time()
@@ -398,7 +398,7 @@ class GenericMessageClient(object):
         if self._server_pub is not None:
             self._receive_socket = context.socket(zmq.SUB)
             self._receive_socket.connect(self._server_pub)
-            self._receive_socket.setsockopt(zmq.SUBSCRIBE, "")
+            self._receive_socket.setsockopt(zmq.SUBSCRIBE, b"")
 
             def receive_loop():
                 handles_json = hasattr(self.handler, "handle_json_message")
@@ -432,7 +432,7 @@ class GenericMessageClient(object):
 
         try:
             # self._send_socket.send(msg,zmq.DONTWAIT)
-            net_msg = json.dumps(msg, cls=NpJSONEncoder)
+            net_msg = json.dumps(msg, cls=NpJSONEncoder).encode("utf-8")
             self._last_message = net_msg
             self._last_send_time = time.time()
             self._send_socket.send(net_msg, zmq.DONTWAIT)
@@ -455,7 +455,8 @@ class GenericMessageClient(object):
             return
 
         try:
-            # self._send_socket.send(msg,zmq.DONTWAIT)
+            if isinstance(net_msg, str):
+                net_msg = net_msg.encode("utf-8")
             self._last_message = net_msg
             self._last_send_time = time.time()
             self._send_socket.send(net_msg)
@@ -510,7 +511,7 @@ class BlockingMessageClient(object):
 
         self._receive_socket = context.socket(zmq.SUB)
         self._receive_socket.connect(self._server_pub)
-        self._receive_socket.setsockopt(zmq.SUBSCRIBE, "")
+        self._receive_socket.setsockopt(zmq.SUBSCRIBE, b"")
 
     def get_message(self):
         net_msg = self._receive_socket.recv()
