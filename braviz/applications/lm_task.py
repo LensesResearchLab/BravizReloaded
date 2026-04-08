@@ -18,9 +18,7 @@
 
 
 
-from braviz.utilities import set_pyqt_api_2, get_instance_id
-
-set_pyqt_api_2()
+from braviz.utilities import get_instance_id
 
 import random
 
@@ -33,9 +31,9 @@ import logging
 
 from functools import partial
 
-import PyQt4.QtGui as QtGui
-import PyQt4.QtCore as QtCore
-from PyQt4.QtGui import QMainWindow
+from PyQt5 import QtWidgets as QtGui
+from PyQt5 import QtCore
+from PyQt5.QtWidgets import QMainWindow
 import numpy as np
 import pandas as pd
 
@@ -291,7 +289,7 @@ class LinearModelApp(QMainWindow):
                                                                                         self.sample_manager.current_sample)
         except Exception as e:
             msg = QtGui.QMessageBox()
-            msg.setText(str(e.message))
+            msg.setText(str(e))
             msg.setIcon(msg.Warning)
             msg.setWindowTitle("lm Error")
             log.warning("lm Error")
@@ -773,7 +771,7 @@ class LinearModelApp(QMainWindow):
                             _li = self.regression_results[
                                 "dummy_levels"][_base_var][_level]
                             _col = standarized_data[
-                                _base_var].get_values().astype(np.int64)
+                                _base_var].to_numpy().astype(np.int64)
                             _matches = (_col == _li).astype(np.int64)
                             _indicator_vec *= _matches
                             break
@@ -926,7 +924,7 @@ class LinearModelApp(QMainWindow):
                     for val in group_vals:
                         g_i = (groups == val)
                         g_m = np.mean(work_df[z_var][g_i])
-                        averaged_group_col[g_i.get_values()] = g_m
+                        averaged_group_col[g_i.to_numpy()] = g_m
                     work_df[z_var] = averaged_group_col
                 elif var_types[z_var] == "n":
                     # we need to generate dummy columns

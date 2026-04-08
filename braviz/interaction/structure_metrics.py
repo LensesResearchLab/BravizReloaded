@@ -415,7 +415,7 @@ def mean_inside(reader, subject, structures, img2, paradigm=None, contrast=1):
     img_coords = np.vstack(indexes)
     ones = np.ones(len(indexes[0]))
     img_coords = np.vstack((img_coords, ones))
-    t = aparc_img.get_affine()
+    t = aparc_img.affine
     mm_coords = img_coords.T.dot(t.T)
     # print mm_coords
 
@@ -425,7 +425,7 @@ def mean_inside(reader, subject, structures, img2, paradigm=None, contrast=1):
     else:
         target_img = reader.get(
             "FMRI", subject, space="subject", format="nii", name=paradigm, contrast=contrast)
-    t2 = target_img.get_affine()
+    t2 = target_img.affine
     t2i = np.linalg.inv(t2)
     fa_coords = mm_coords.dot(t2i.T)
     fa_coords = np.round(fa_coords)
@@ -433,7 +433,7 @@ def mean_inside(reader, subject, structures, img2, paradigm=None, contrast=1):
 
     splitted = np.hsplit(fa_coords, 4)
     fa_coords2 = splitted[0:3]
-    fa_data = target_img.get_data()
+    fa_data = np.asanyarray(target_img.dataobj)
     #sample and sum
     res = np.sum(fa_data[fa_coords2])
     res /= n_voxels
@@ -480,7 +480,7 @@ class AggregateInRoi(object):
             target_img = reader.get(
                 img_class, subject, space=space, format="nii", name=img_name, contrast=contrast)
 
-        all_values = target_img.get_data()
+        all_values = np.asanyarray(target_img.dataobj)
 
         self.img_values = all_values
         self.img = target_img
@@ -499,8 +499,8 @@ class AggregateInRoi(object):
             The mean or mode of the image inside the sphere, according to the data set using :meth:`load_image`
         """
         target_img = self.img
-        shape = target_img.get_shape()
-        affine = target_img.get_affine()
+        shape = target_img.shape
+        affine = target_img.affine
 
         # Calculate bounding box for sphere
         i_affine = np.linalg.inv(affine)
@@ -567,8 +567,8 @@ def aggregate_in_roi(reader, subject, roi_ctr, roi_radius, roi_space, img2, para
         target_img = reader.get(
             "fmri", subject, space=roi_space, format="nii", name=paradigm, contrast=contrast)
     r_sq = roi_radius ** 2
-    shape = target_img.get_shape()
-    affine = target_img.get_affine()
+    shape = target_img.shape
+    affine = target_img.affine
     # create numpy grid
     grid = np.mgrid[0:shape[0], 0:shape[1], 0:shape[2]]
     grid = np.rollaxis(grid, 0, 4)
@@ -584,7 +584,7 @@ def aggregate_in_roi(reader, subject, roi_ctr, roi_radius, roi_space, img2, para
     inside = (dist_sq <= r_sq)
 
     points_inside = points[inside, :]
-    all_values = target_img.get_data()
+    all_values = np.asanyarray(target_img.dataobj)
     values_inside = all_values[
         points_inside[:, 0], points_inside[:, 1], points_inside[:, 2]]
     if mean is True:
@@ -601,7 +601,7 @@ def _get_locations(reader, subject, struct_name):
         aparc_img = reader.get("LABEL", subject, name="WMPARC", space="subject", format="nii")
     else:
         aparc_img = reader.get("LABEL", subject, name="APARC", space="subject", format="nii")
-    aparc_data = aparc_img.get_data()
+    aparc_data = np.asanyarray(aparc_img.dataobj)
     return aparc_data == label
 
 

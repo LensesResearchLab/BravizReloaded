@@ -95,8 +95,6 @@ def extract_poly_data_subset(polydata, id_list):
     Returns:
         A vtkPolyData containing only the requested cells.
     """
-    extract_lines = vtk.vtkExtractSelectedPolyDataIds()
-    cleaner = vtk.vtkCleanPolyData()
     if isinstance(id_list, vtk.vtkIdTypeArray):
         id_array = id_list
     else:
@@ -112,10 +110,13 @@ def extract_poly_data_subset(polydata, id_list):
         vtk.vtkSelectionNode.FIELD_TYPE(), vtk.vtkSelectionNode.CELL)
     selection.AddNode(selection_node)
     selection_node.SetSelectionList(id_array)
+    extract_lines = vtk.vtkExtractSelection()
     extract_lines.SetInputData(1, selection)
     extract_lines.SetInputData(0, polydata)
-    # extract_lines.Update()
-    cleaner.SetInputConnection(extract_lines.GetOutputPort())
+    geom_filter = vtk.vtkGeometryFilter()
+    geom_filter.SetInputConnection(extract_lines.GetOutputPort())
+    cleaner = vtk.vtkCleanPolyData()
+    cleaner.SetInputConnection(geom_filter.GetOutputPort())
     cleaner.PointMergingOff()
     cleaner.Update()
     fib2 = cleaner.GetOutput()
@@ -311,9 +312,13 @@ def filter_polylines_by_scalar(fibs, scalar):
     extract_lines.SetInputData(1, selection)
     extract_lines.SetInputData(0, fibs)
     extract_lines.PreserveTopologyOff()
-    extract_lines.Update()
-    out = extract_lines.GetOutput()
-    out_ids = out.GetPointData().GetScalars("vtkOriginalPointIds")
+    geom_filter = vtk.vtkGeometryFilter()
+    geom_filter.SetInputConnection(extract_lines.GetOutputPort())
+    geom_filter.Update()
+    out = geom_filter.GetOutput()
+    out_ids = out.GetPointData().GetArray("vtkOriginalPointIds")
+    if out_ids is None:
+        out_ids = out.GetPointData().GetScalars()
 
     valid_cell_ids = set()
     for i in range(out_ids.GetNumberOfTuples()):

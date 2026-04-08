@@ -1318,7 +1318,7 @@ class TractographyManager(object):
             self.__ad_hoc_pd_mp_ac = (poly_data, mapper, actor)
             log = logging.getLogger(__name__)
             log.warning("Fibers not found")
-            log.error(e.message)
+            log.error(str(e))
             raise
         else:
             actor.GetProperty().SetOpacity(self.__opacity)
@@ -1384,7 +1384,7 @@ class TractographyManager(object):
             mapper.SetInputData(poly_data)
         except Exception as e:
             log = logging.getLogger(__name__)
-            log.error(e.message)
+            log.error(str(e))
             log.warning("Couldn't load fibers from db")
             actor.SetVisibility(0)
             raise
@@ -1578,7 +1578,7 @@ class TractographyManager(object):
                 self.add_from_database(i)
             except Exception as e:
                 log = logging.getLogger(__name__)
-                log.error(e)
+                log.error(str(e))
                 errors += 1
 
         if errors > 0:

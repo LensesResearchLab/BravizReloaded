@@ -58,7 +58,7 @@ class Ui_parallel_coordinates(object):
         self.url_label.setOpenExternalLinks(True)
         self.url_label.setObjectName("url_label")
         self.verticalLayout_2.addWidget(self.url_label)
-        self.webView = QtWebKit.QWebView(self.frame_2)
+        self.webView = QtWebEngineWidgets.QWebEngineView(self.frame_2)
         self.webView.setUrl(QtCore.QUrl("about:blank"))
         self.webView.setObjectName("webView")
         self.verticalLayout_2.addWidget(self.webView)
@@ -92,6 +92,5 @@ class Ui_parallel_coordinates(object):
         self.menuFile.setTitle(_translate("parallel_coordinates", "File", None))
         self.actionSelect_Sample.setText(_translate("parallel_coordinates", "Select Sample", None))
 
-# TODO: QtWebKit fue removido en PyQt5; migrar a PyQtWebEngine si se necesita
-# from PyQt5 import QtWebEngineWidgets
+from PyQt5 import QtWebEngineWidgets
 from . import resources_rc
