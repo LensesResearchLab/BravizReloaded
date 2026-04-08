@@ -85,13 +85,13 @@ def readTensorImage(tensor_file, fa_file=None, min_fa=0.3):
 
     if fa_file:
         fa_img = nib.load(fa_file)
-        fa_data = fa_img.get_data()
+        fa_data = np.asanyarray(fa_img.dataobj)
     img = nib.load(tensor_file)
-    shape = img.get_shape()
+    shape = img.shape
     points = [(i, j, k) for i, j, k in itertools.product(
         list(range(shape[0])), list(range(shape[1])), list(range(shape[2])))]
     # print "points = %d"%len(points)
-    img_data = img.get_data()
+    img_data = np.asanyarray(img.dataobj)
     get_tensor = tensorFromImgData(img_data)
     tensors = [get_tensor(i, j, k) for (i, j, k) in points]
     # print "tensors = %d"%len(tensors)
@@ -133,7 +133,7 @@ def readTensorImage(tensor_file, fa_file=None, min_fa=0.3):
     pointData.SetScalars(colors)
     pointData.SetTensors(farray)
 
-    matrix = fa_img.get_affine()
+    matrix = fa_img.affine
     vtk_matrix = numpy2vtkMatrix(matrix)
     vtkTrans = vtk.vtkMatrixToLinearTransform()
     vtkTrans.SetInput(vtk_matrix)

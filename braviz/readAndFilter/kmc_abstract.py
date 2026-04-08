@@ -757,11 +757,15 @@ A read and filter class designed to work with kmc projects. Implements common fu
             assert "waypoint" not in kw
             assert "operation" not in kw
             operation = "and" if bundle_type == 1 else "or"
+            if isinstance(data, str):
+                data = data.encode("latin-1")
             checkpoints = pickle.loads(data)
             poly = self.get(
                 "Fibers", subj, waypoint=checkpoints, operation=operation, space=space, **kw)
             return poly
         elif bundle_type == 10:
+            if isinstance(data, str):
+                data = data.encode("latin-1")
             tree_dict = pickle.loads(data)
             poly = read_logical_fibers(subj, space, tree_dict, self, **kw)
             return poly
