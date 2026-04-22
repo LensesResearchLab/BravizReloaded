@@ -141,10 +141,11 @@ class BravizMenu3(QtWidgets.QMainWindow):
             button.setEnabled(True)
 
         def launch_app():
-            self.log_action("Launched %s"%app)
             proc = launch_sub_process(args)
             pid = proc.pid
-            self.child_pid_to_proc[pid] = proc
+            if pid is not None:
+                self.child_pid_to_proc[pid] = proc
+            self.log_action("Launched %s" % app)
             button.setEnabled(False)
             QtCore.QTimer.singleShot(3000, restore_icon)
 
@@ -237,7 +238,18 @@ class BravizMenu3(QtWidgets.QMainWindow):
     def handle_ready_message(self,msg):
         app_pid = msg["source_pid"]
         app_uid = msg["source_id"]
-        proc = self.child_pid_to_proc[app_pid]
+        log = logging.getLogger(__name__)
+        proc = self.child_pid_to_proc.get(app_pid)
+        if proc is None:
+            log.warning(
+                "Mensaje 'ready' con source_pid=%s sin proceso asociado en este menú "
+                "(pids registrados: %s). Suele ocurrir si una app se abrió a mano con las "
+                "mismas direcciones ZMQ del menú, o si el PID del hijo no coincide con el "
+                "registrado al lanzar el proceso hijo en Windows.",
+                app_pid,
+                tuple(self.child_pid_to_proc.keys()),
+            )
+            return
         self.child_running_applications[app_uid] = proc
         maybe_scn = self.waiting_for_scenario.get(app_pid)
         if maybe_scn is not None:
