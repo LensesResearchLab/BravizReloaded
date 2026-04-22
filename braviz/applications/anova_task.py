@@ -19,13 +19,11 @@
 
 
 
-from braviz.utilities import set_pyqt_api_2, get_instance_id
+from braviz.utilities import get_instance_id
 
-set_pyqt_api_2()
-
-import PyQt4.QtGui as QtGui
-import PyQt4.QtCore as QtCore
-from PyQt4.QtGui import QMainWindow
+from PyQt5 import QtWidgets as QtGui
+from PyQt5 import QtCore
+from PyQt5.QtWidgets import QMainWindow
 import numpy as np
 
 from braviz.interaction.qt_guis.anova import Ui_Anova_gui
@@ -316,7 +314,7 @@ class AnovaApp(QMainWindow):
                                                                         self.sample_manager.current_sample)
         except Exception as e:
             msg = QtGui.QMessageBox()
-            msg.setText(str(e.message))
+            msg.setText(str(e))
             msg.setIcon(msg.Warning)
             msg.setWindowTitle("Anova Error")
             log.warning("Anova Error")
@@ -429,11 +427,11 @@ class AnovaApp(QMainWindow):
                 colors.append(colors_dict[k])
                 #raise NotImplementedError("Error here")
                 datay.append(
-                    data[self.outcome_var_name][data[nominal_factors[0]] == k].get_values())
+                    data[self.outcome_var_name][data[nominal_factors[0]] == k].to_numpy())
                 datax.append(
-                    data[real_factors[0]][data[nominal_factors[0]] == k].get_values())
+                    data[real_factors[0]][data[nominal_factors[0]] == k].to_numpy())
                 urls.append(
-                    data[self.outcome_var_name][data[nominal_factors[0]] == k].index.get_values())
+                    data[self.outcome_var_name][data[nominal_factors[0]] == k].index.to_numpy())
                 # print datax
             self.plot_x_var = real_factors[0]
             self.plot_z_var = nominal_factors[0]
@@ -461,14 +459,14 @@ class AnovaApp(QMainWindow):
 
             self.plot_data_frame = data
 
-            levels_second_factor = set(data[nominal_factors[1]].get_values())
-            levels_first_factor = set(data[nominal_factors[0]].get_values())
+            levels_second_factor = set(data[nominal_factors[1]].to_numpy())
+            levels_first_factor = set(data[nominal_factors[0]].to_numpy())
             data_lists_top = []
             for i in levels_second_factor:
                 data_list = []
                 for j in levels_first_factor:
                     data_col = data[self.outcome_var_name][(data[nominal_factors[1]] == i) &
-                                                           (data[nominal_factors[0]] == j)].get_values()
+                                                           (data[nominal_factors[0]] == j)].to_numpy()
                     data_list.append(data_col)
                 data_lists_top.append(data_list)
 
@@ -523,10 +521,10 @@ class AnovaApp(QMainWindow):
 
             self.plot_data_frame = data
             data.dropna(inplace=True)
-            self.plot.compute_scatter(data[var_name].get_values(),
-                                      data[self.outcome_var_name].get_values(),
+            self.plot.compute_scatter(data[var_name].to_numpy(),
+                                      data[self.outcome_var_name].to_numpy(),
                                       var_name,
-                                      self.outcome_var_name, urls=data.index.get_values())
+                                      self.outcome_var_name, urls=data.index.to_numpy())
 
     def add_subjects_to_plot(self, tree_indexes=None, subject_ids=None):
         # tree_indexes used when called from tree
@@ -549,16 +547,16 @@ class AnovaApp(QMainWindow):
         except KeyError:
             df = self.plot_data_frame.loc[[]]
         df = df.dropna()
-        y_data = df[self.outcome_var_name].get_values()
-        subject_ids = df.index.get_values()
+        y_data = df[self.outcome_var_name].to_numpy()
+        subject_ids = df.index.to_numpy()
         if self.plot_x_var is None:
             x_data = np.zeros(y_data.shape)
         else:
-            x_data = df[self.plot_x_var].get_values()
+            x_data = df[self.plot_x_var].to_numpy()
         z_data = None
         colors = None
         if self.plot_z_var is not None:
-            z_data = df[self.plot_z_var].get_values()
+            z_data = df[self.plot_z_var].to_numpy()
             if self.plot_color is not None:
                 colors = [self.plot_color[i] for i in z_data]
 

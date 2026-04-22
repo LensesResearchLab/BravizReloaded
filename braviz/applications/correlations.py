@@ -22,12 +22,10 @@ Explore correlations between two variables
 """
 
 
-from braviz.utilities import set_pyqt_api_2, get_instance_id
+from braviz.utilities import get_instance_id
 
-set_pyqt_api_2()
-
-import PyQt4.QtGui as QtGui
-import PyQt4.QtCore as QtCore
+from PyQt5 import QtWidgets as QtGui
+from PyQt5 import QtCore
 import matplotlib
 import time
 import platform
@@ -38,8 +36,8 @@ import braviz.readAndFilter.user_data as braviz_user_data
 from braviz.interaction.qt_models import VarListModel
 __author__ = 'Diego'
 
-matplotlib.use("Qt4Agg")
-from matplotlib.backends.backend_qt4agg import FigureCanvasQTAgg as FigureCanvas
+matplotlib.use("Qt5Agg")
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 import matplotlib.pyplot as plt
 
 from braviz.interaction.qt_guis.correlations import Ui_correlation_app
@@ -58,8 +56,9 @@ class CorrelationMatrixFigure(FigureCanvas):
     SquareSelected = QtCore.pyqtSignal(pd.DataFrame)
 
     def __init__(self, sample_manager):
-        self.f, self.ax = plt.subplots(figsize=(9, 9))
-        plt.tight_layout()
+        from matplotlib.figure import Figure
+        self.f = Figure(figsize=(9, 9))
+        self.ax = self.f.add_subplot(111)
         super(CorrelationMatrixFigure, self).__init__(self.f)
         palette = self.palette()
         self.f.set_facecolor(palette.window().color().getRgbF()[0:3])
@@ -78,26 +77,27 @@ class CorrelationMatrixFigure(FigureCanvas):
 
 
     def on_draw(self):
-        plt.sca(self.ax)
-        plt.clf()
-        self.ax = plt.axes()
+        self.f.clear()
+        self.ax = self.f.add_subplot(111)
         if self.df is None:
             self.ax.tick_params(
-                'y', left='off', right='off', labelleft='off', labelright='off')
+                'y', left=False, right=False, labelleft=False, labelright=False)
             self.ax.tick_params(
-                'x', top='off', bottom='off', labelbottom='off', labeltop='off')
+                'x', top=False, bottom=False, labelbottom=False, labeltop=False)
             message = "Select two or more variables from list"
             self.ax.text(0.5, 0.5, message, horizontalalignment='center',
                          verticalalignment='center', fontsize=16)
         else:
             self.ax.tick_params(
-                'y', left='off', right='off', labelleft='on', labelright='off')
+                'y', left=False, right=False, labelleft=True, labelright=False)
             self.ax.tick_params(
-                'x', top='off', bottom='off', labelbottom='on', labeltop='off')
-            plt.sca(self.ax)
-            sns.corrplot(self.df, annot=False, sig_stars=True, cmap_range="full",
-                         diag_names=False, sig_corr=False, cmap=self.cmap, ax=self.ax, cbar=True)
-        plt.tight_layout()
+                'x', top=False, bottom=False, labelbottom=True, labeltop=False)
+            import numpy as np
+            corr = self.df.corr()
+            mask = np.tril(np.ones_like(corr, dtype=bool))
+            sns.heatmap(corr, mask=mask, annot=False, cmap=self.cmap, ax=self.ax,
+                        cbar=True, vmin=-1, vmax=1, square=True, linewidths=0.5)
+        self.f.tight_layout()
         self.draw()
 
     def set_variables(self, vars_list):
@@ -119,6 +119,9 @@ class CorrelationMatrixFigure(FigureCanvas):
         #QtGui.QToolTip.hideText()
         if event.inaxes == self.ax and self.df is not None:
             x_int, y_int = int(round(event.xdata)), int(round(event.ydata))
+            n = len(self.df.columns)
+            if x_int < 0 or y_int < 0 or x_int >= n or y_int >= n:
+                return
             if y_int <= x_int:
                 return
             x_name, y_name = self.df.columns[x_int], self.df.columns[y_int]
@@ -133,6 +136,9 @@ class CorrelationMatrixFigure(FigureCanvas):
     def square_clicked(self, event):
         if event.inaxes == self.ax and self.df is not None:
             x_int, y_int = int(round(event.xdata)), int(round(event.ydata))
+            n = len(self.df.columns)
+            if x_int < 0 or y_int < 0 or x_int >= n or y_int >= n:
+                return
             if y_int <= x_int:
                 return
             x_name, y_name = self.df.columns[x_int], self.df.columns[y_int]
@@ -154,7 +160,9 @@ class RegFigure(FigureCanvas):
     hidden_points_change = QtCore.pyqtSignal(int)
 
     def __init__(self, message_client, sample_manager):
-        self.f, self.ax = plt.subplots(figsize=(9, 9))
+        from matplotlib.figure import Figure
+        self.f = Figure(figsize=(9, 9))
+        self.ax = self.f.add_subplot(111)
         super(RegFigure, self).__init__(self.f)
         palette = self.palette()
         self.f.set_facecolor(palette.window().color().getRgbF()[0:3])
@@ -184,16 +192,15 @@ class RegFigure(FigureCanvas):
     def draw_initial_message(self):
         self.ax.clear()
         self.ax.tick_params(
-            'y', left='off', right='off', labelleft='off', labelright='off')
+            'y', left=False, right=False, labelleft=False, labelright=False)
         self.ax.tick_params(
-            'x', top='off', bottom='off', labelbottom='off', labeltop='off')
+            'x', top=False, bottom=False, labelbottom=False, labeltop=False)
         message = "Click in the correlation matrix"
         self.ax.text(0.5, 0.5, message, horizontalalignment='center',
                      verticalalignment='center', fontsize=16)
         self.ax.set_xlim(0, 1)
         self.ax.set_ylim(0, 1)
-        plt.sca(self.ax)
-        plt.tight_layout()
+        self.f.tight_layout()
         self.draw()
 
     def draw_reg(self, df):
@@ -201,13 +208,12 @@ class RegFigure(FigureCanvas):
         # print df
         self.ax.clear()
         self.ax.tick_params(
-            'y', left='on', right='off', labelleft='off', labelright='on')
+            'y', left=True, right=False, labelleft=False, labelright=True)
         self.ax.tick_params(
-            'x', top='off', bottom='on', labelbottom='on', labeltop='off')
-        plt.sca(self.ax)
+            'x', top=False, bottom=True, labelbottom=True, labeltop=False)
         df = df.dropna()
         self.df = df.copy()
-        plt.tight_layout()
+        self.f.tight_layout()
         self.limits = None
         self.ax.set_xlim(auto=True)
         self.ax.set_ylim(auto=True)
@@ -219,13 +225,13 @@ class RegFigure(FigureCanvas):
         df2 = self.df.loc[i2]
         self.df2 = df2
         y_name, x_name = df2.columns
-        x_vals = df2[x_name].get_values()
-        y_vals = df2[y_name].get_values()
+        x_vals = df2[x_name].to_numpy()
+        y_vals = df2[y_name].to_numpy()
         sns.regplot(
-            x_name, y_name, df2, ax=self.ax, scatter_kws={"picker": 5, })
+            x=x_name, y=y_name, data=df2, ax=self.ax, scatter_kws={"picker": 5, })
         mat = np.column_stack((x_vals, y_vals))
         mat = mat[np.all(np.isfinite(mat), 1), ]
-        m, b, r, p, e = scipy.stats.linregress(mat)
+        m, b, r, p, e = scipy.stats.linregress(mat[:, 0], mat[:, 1])
         plot_title = "r=%.2f       p=%.5g" % (r, p)
         self.ax.set_title(plot_title)
         # print e
@@ -240,10 +246,10 @@ class RegFigure(FigureCanvas):
         ih = [i for i in self.df.index if i in self.hidden_subjs]
         dfh = self.df.loc[ih]
         self.dfh = dfh
-        current_color = matplotlib.rcParams["axes.color_cycle"][0]
-        self.scatter_h_artist = self.ax.scatter(dfh[x_name].get_values(), dfh[y_name].get_values(),
+        current_color = matplotlib.rcParams["axes.prop_cycle"].by_key()["color"][0]
+        self.scatter_h_artist = self.ax.scatter(dfh[x_name].to_numpy(), dfh[y_name].to_numpy(),
                                                 edgecolors=current_color, facecolors="None", urls=ih, picker=2)
-        plt.tight_layout()
+        self.f.tight_layout()
         self.draw()
 
     def motion_to_pick(self, event):
@@ -316,7 +322,7 @@ class RegFigure(FigureCanvas):
         except KeyError:
             return
         y,x = subj_data[0], subj_data[1]
-        plt.scatter([x],[y],marker="o",s=300, linewidths=4, edgecolors="black", c="none")
+        self.ax.scatter([x],[y],marker="o",s=300, linewidths=4, edgecolors="black", c="none")
         self.draw()
         print("highlighting %s"%subj)
 

@@ -18,12 +18,8 @@
 
 
 
-from braviz.utilities import set_pyqt_api_2
-set_pyqt_api_2()
-
-
-import PyQt4.QtGui as QtGui
-import PyQt4.QtCore as QtCore
+from PyQt5 import QtWidgets as QtGui
+from PyQt5 import QtCore
 
 from braviz.interaction.qt_guis.parallel_coordinates import Ui_parallel_coordinates
 from braviz.interaction.qt_models import VarListModel
@@ -39,7 +35,7 @@ import logging
 __author__ = 'da.angulo39'
 
 
-class ParallelCoordinatesApp(QtGui.QMainWindow):
+class ParallelCoordinatesApp(QtGui.QMainWindow):  # QtGui aquí es QtWidgets
 
     def __init__(self, scenario, broadcast, receive):
 

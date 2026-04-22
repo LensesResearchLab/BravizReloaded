@@ -43,8 +43,8 @@ def dartel2GridTransform(y_file, assume_general_matrix=False):
     log = logging.getLogger(__name__)
     log.info("importing dartel warp field... this will take a while")
     img = nib.load(y_file)
-    data = img.get_data()
-    matrix = img.get_affine()
+    data = np.asanyarray(img.dataobj)
+    matrix = img.affine
     good_matrix = False
     if not assume_general_matrix and check_matrix(matrix):
         good_matrix = True
@@ -54,7 +54,7 @@ def dartel2GridTransform(y_file, assume_general_matrix=False):
         origin = (0, 0, 0)
         spacing = (1, 1, 1)
         matrix = np.identity(4)
-    dimensions = img.get_shape()[0:3]
+    dimensions = img.shape[0:3]
     field = vtk.vtkImageData()
     field.SetOrigin(origin)
     field.SetSpacing(spacing)
@@ -85,7 +85,7 @@ def dartel2GridTransform(y_file, assume_general_matrix=False):
     if good_matrix:
         return transform
 
-    affine = img.get_affine()
+    affine = img.affine
     aff_vtk = numpy2vtkMatrix(affine)
     aff_vtk.Invert()
 

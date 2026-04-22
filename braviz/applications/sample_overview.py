@@ -18,17 +18,13 @@
 
 
 
-from braviz.utilities import set_pyqt_api_2
-
-set_pyqt_api_2()
-
 __author__ = 'diego'
 
 from braviz.utilities import get_instance_id
 import logging
 import vtk
-from PyQt4 import QtGui
-from PyQt4 import QtCore
+from PyQt5 import QtWidgets as QtGui
+from PyQt5 import QtCore
 import braviz
 from braviz.visualization.subject_viewer import QSubjectViewerWidget
 from braviz.interaction.qt_guis.sample_overview import Ui_SampleOverview
@@ -264,7 +260,7 @@ class SampleOverview(QtGui.QMainWindow):
         cnt = Counter()
         for subj in self.ordered_sample:
             viewer = self.widgets_dict[subj]
-            level = self.scalar_data.ix[subj, self.nominal_name]
+            level = self.scalar_data.loc[subj, self.nominal_name]
             if np.isnan(level):
                 level = "nan"
             i = cnt[level]
@@ -345,7 +341,7 @@ class SampleOverview(QtGui.QMainWindow):
             scroll.setWidget(contents)
 
         for subj in self.sample_manager.current_sample:
-            level = self.scalar_data.ix[subj, self.nominal_name]
+            level = self.scalar_data.loc[subj, self.nominal_name]
             if np.isnan(level):
                 level = "nan"
             contents = self.row_widget_contents[level]
@@ -357,7 +353,7 @@ class SampleOverview(QtGui.QMainWindow):
         # add viewers to rows
         for subj in self.ordered_sample:
             viewer = self.widgets_dict[subj]
-            level = self.scalar_data.ix[subj, self.nominal_name]
+            level = self.scalar_data.loc[subj, self.nominal_name]
             if np.isnan(level):
                 level = "nan"
             i = self.inside_layouts[level].columnCount()
@@ -399,7 +395,7 @@ class SampleOverview(QtGui.QMainWindow):
                     self.load_scenario_in_viewer(viewer, scenario, subj)
             except Exception as e:
                 log.exception(e)
-                self.statusBar().showMessage(e.message, 1000)
+                self.statusBar().showMessage(str(e), 1000)
             QtGui.QApplication.instance().processEvents()
         self.ui.progress_bar.setValue(100)
         self.ui.statusbar.removeWidget(self.ui.progress_bar)
@@ -411,7 +407,7 @@ class SampleOverview(QtGui.QMainWindow):
         try:
             viewer.change_subject(img_code)
         except Exception as e:
-            log.warning(e.message)
+            log.warning(str(e))
 
     def locate_subj(self, subj):
         # restore previous
@@ -424,7 +420,7 @@ class SampleOverview(QtGui.QMainWindow):
 
         # new selection
         i_widget = self.widgets_dict[subj]
-        level = self.scalar_data.ix[subj, self.nominal_name]
+        level = self.scalar_data.loc[subj, self.nominal_name]
         if np.isnan(level):
             level = "nan"
         self.row_scroll_widgets[level].ensureWidgetVisible(i_widget)
@@ -569,7 +565,7 @@ class SampleOverview(QtGui.QMainWindow):
                     if level is not None:
                         viewer.image.set_image_level(level, skip_render=True)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
                 #viewer.image.change_image_modality(None, paradigm=None, skip_render=True)
                 viewer.image.hide_image()
 
@@ -612,7 +608,7 @@ class SampleOverview(QtGui.QMainWindow):
                     viewer.models.set_models(
                         selected_structs, skip_render=True)
                 except Exception as e:
-                    log.warning(e.message)
+                    log.warning(str(e))
         QtGui.QApplication.instance().processEvents()
         # tractography panel
         tractography_state = wanted_state.get("tractography_state")
@@ -623,7 +619,7 @@ class SampleOverview(QtGui.QMainWindow):
                     viewer.tractography.set_active_db_tracts(
                         bundles, skip_render=True)
                 except Exception as e:
-                    log.warning(e.message)
+                    log.warning(str(e))
 
             from_segment = tractography_state.get("from_segment")
             if from_segment is not None:
@@ -638,7 +634,7 @@ class SampleOverview(QtGui.QMainWindow):
                         viewer.tractography.set_bundle_from_checkpoints(
                             selected_structs, True, skip_render=True)
                 except Exception as e:
-                    log.warning(e.message)
+                    log.warning(str(e))
             color = tractography_state.get("color")
             if color is not None:
                 color_codes = {"Orientation": "orient", "FA (Point)": "fa_p", "FA (Line)": "fa_l",
@@ -649,7 +645,7 @@ class SampleOverview(QtGui.QMainWindow):
                     viewer.tractography.change_color(
                         color_codes[color], skip_render=True)
                 except Exception as e:
-                    log.warning(e.message)
+                    log.warning(str(e))
 
             opac = tractography_state.get("opacity")
             if opac is not None:
@@ -657,7 +653,7 @@ class SampleOverview(QtGui.QMainWindow):
                     viewer.tractography.set_opacity(
                         opac / 100, skip_render=True)
                 except Exception as e:
-                    log.warning(e.message)
+                    log.warning(str(e))
 
         # tracula panel
         tracula_state = wanted_state.get("tracula_state")
@@ -668,7 +664,7 @@ class SampleOverview(QtGui.QMainWindow):
                 viewer.tracula.set_bundles(bundles)
                 viewer.tracula.set_opacity(opac)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
         # surfaces panel
         surf_state = wanted_state.get("surf_state")
         if surf_state is not None:
@@ -678,24 +674,24 @@ class SampleOverview(QtGui.QMainWindow):
                 viewer.surface.set_hemispheres(
                     left_active, right_active, skip_render=True)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
             try:
                 surface = surf_state["surf"]
                 viewer.surface.set_surface(surface, skip_render=True)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
             try:
                 scalar_index = surf_state["scalar_idx"]
                 from braviz.applications.subject_overview import surfaces_scalars_dict
                 scalars = surfaces_scalars_dict[scalar_index]
                 viewer.surface.set_scalars(scalars, skip_render=True)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
             try:
                 opacity = surf_state["opacity"]
                 viewer.surface.set_opacity(opacity, skip_render=True)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
 
         QtGui.QApplication.instance().processEvents()
         # camera panel
@@ -822,7 +818,7 @@ class SampleOverview(QtGui.QMainWindow):
             try:
                 v.change_current_space(self.current_space)
             except Exception as e:
-                log.warning(e.message)
+                log.warning(str(e))
             QtGui.QApplication.instance().processEvents()
         self.ui.progress_bar.setValue(100)
         self.ui.statusbar.removeWidget(self.ui.progress_bar)
@@ -1028,7 +1024,7 @@ class SampleOverview(QtGui.QMainWindow):
         # delete left_over_widgets
         for os in old_sample[len(new_sample):]:
             widget = self.widgets_dict.pop(os)
-            level = self.scalar_data.ix[os, self.nominal_name]
+            level = self.scalar_data.loc[os, self.nominal_name]
             if np.isnan(level):
                 level = "nan"
             lay = self.inside_layouts[level]

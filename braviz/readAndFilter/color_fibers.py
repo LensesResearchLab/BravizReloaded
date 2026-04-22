@@ -183,9 +183,9 @@ def scalars_from_image(fibers, nifti_image):
 
     """
 
-    affine = nifti_image.get_affine()
+    affine = nifti_image.affine
     iaffine = np.linalg.inv(affine)
-    data = nifti_image.get_data()
+    data = np.asanyarray(nifti_image.dataobj)
 
     # update scalars
     # remove colors array
@@ -219,9 +219,9 @@ def scalars_from_image_int(fibers, nifti_image):
 
     """
 
-    affine = nifti_image.get_affine()
+    affine = nifti_image.affine
     iaffine = np.linalg.inv(affine)
-    data = nifti_image.get_data()
+    data = np.asanyarray(nifti_image.dataobj)
 
     # update scalars
     # remove colors array
@@ -256,9 +256,9 @@ def scalars_lines_from_image(fibers, nifti_image):
             coordinates system as the tractography
 
     """
-    affine = nifti_image.get_affine()
+    affine = nifti_image.affine
     iaffine = np.linalg.inv(affine)
-    data = nifti_image.get_data()
+    data = np.asanyarray(nifti_image.dataobj)
 
     # update scalars
     # remove colors array
