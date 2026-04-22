@@ -273,13 +273,18 @@ class SubjectOverviewView(QMainWindow):
     # API pública: actualizaciones enviadas desde el Controller
     # ─────────────────────────────────────────────────────────────────────────
 
-    def update_subject_display(self, subject_id, comment=""):
+    def get_image_slice_spin_value(self):
+        """Valor actual del spin de slice (antes de que VTK lo sobrescriba por señales)."""
+        return int(self.ui.slice_spin.value())
+
+    def update_subject_display(self, subject_id, comment="", preserved_slice=None):
         """
         Actualiza todos los widgets que muestran el sujeto activo.
 
         Args:
             subject_id: ID del nuevo sujeto.
             comment (str): Comentario actual del sujeto.
+            preserved_slice: índice de slice a conservar tras cargar VTK (p. ej. antes de change_subject).
         """
         self.ui.subject_id.setText(str(subject_id))
         self.ui.subject_id2.setText(str(subject_id))
@@ -289,7 +294,9 @@ class SubjectOverviewView(QMainWindow):
             self.ui.comments_box.clear()
         else:
             self.ui.comments_box.setPlainText(comment)
-        self._reset_image_view_controls()
+        self._refresh_image_controls_after_vtk_image_change(
+            slice_from_vtk=False, preserve_slice_override=preserved_slice
+        )
 
     def update_sample_display(self, sample):
         """
@@ -647,35 +654,70 @@ class SubjectOverviewView(QMainWindow):
 
     def _on_space_changed(self):
         new_space = str(self.ui.space_combo.currentText())
+        saved_slice = self.get_image_slice_spin_value()
         self.vtk_viewer.change_current_space(new_space)
-        self.ui.slice_slider.setMaximum(
-            self.vtk_viewer.image.get_number_of_image_slices())
-        self.ui.slice_spin.setMaximum(
-            self.vtk_viewer.image.get_number_of_image_slices())
+        self._refresh_image_controls_after_vtk_image_change(
+            slice_from_vtk=False, preserve_slice_override=saved_slice
+        )
         if self._controller:
             self._controller.log_action("Changed coordinates to %s" % new_space)
 
-    def _reset_image_view_controls(self):
-        self.ui.slice_slider.setMaximum(
-            self.vtk_viewer.image.get_number_of_image_slices())
-        self.ui.slice_spin.setMaximum(
-            self.vtk_viewer.image.get_number_of_image_slices())
-        self.ui.slice_slider.setValue(
-            self.vtk_viewer.image.get_current_image_slice())
-        self.ui.image_level.setValue(
-            self.vtk_viewer.image.get_current_image_level())
-        self.ui.image_window.setValue(
-            self.vtk_viewer.image.get_current_image_window())
+    def _refresh_image_controls_after_vtk_image_change(
+            self, slice_from_vtk=False, preserve_slice_override=None):
+        """
+        Actualiza ventana/nivel desde VTK y el rango del slice.
+
+        Si slice_from_vtk es False (caso habitual), el índice de slice se
+        mantiene: use preserve_slice_override si VTK ya movió el spin vía
+        slice_changed; si es None, se lee el spin.
+
+        Solo start() usa slice_from_vtk=True para alinear la primera carga con VTK.
+        """
+        img = self.vtk_viewer.image
+        n = img.get_number_of_image_slices()
+        self.ui.slice_slider.setMaximum(n)
+        self.ui.slice_spin.setMaximum(n)
+        if slice_from_vtk:
+            target = int(img.get_current_image_slice())
+        elif preserve_slice_override is not None:
+            target = int(preserve_slice_override)
+            if n > 0:
+                mn = self.ui.slice_spin.minimum()
+                mx = self.ui.slice_spin.maximum()
+                target = max(mn, min(target, mx))
+            else:
+                target = 0
+        else:
+            target = int(self.ui.slice_spin.value())
+            if n > 0:
+                mn = self.ui.slice_spin.minimum()
+                mx = self.ui.slice_spin.maximum()
+                target = max(mn, min(target, mx))
+            else:
+                target = 0
+        self.ui.slice_slider.blockSignals(True)
+        self.ui.slice_spin.blockSignals(True)
+        self.ui.slice_spin.setValue(target)
+        self.ui.slice_slider.setValue(target)
+        self.ui.slice_spin.blockSignals(False)
+        self.ui.slice_slider.blockSignals(False)
+        if n > 0:
+            img.set_image_slice(target)
+        self.ui.image_level.setValue(img.get_current_image_level())
+        self.ui.image_window.setValue(img.get_current_image_window())
 
     def _on_image_modality_changed(self, class_and_name):
         image_class, image_name = class_and_name
+        saved_slice = self.get_image_slice_spin_value()
         if image_class is None:
             self.vtk_viewer.image.hide_image()
             for w in [self.ui.image_orientation, self.ui.image_window,
                       self.ui.image_level, self.ui.reset_window_level,
                       self.ui.slice_spin, self.ui.slice_slider]:
                 w.setEnabled(False)
-            self._reset_image_view_controls()
+            self._refresh_image_controls_after_vtk_image_change(
+                slice_from_vtk=False, preserve_slice_override=saved_slice
+            )
             return
         try:
             if image_class == "FMRI":
@@ -693,22 +735,29 @@ class SubjectOverviewView(QMainWindow):
 
         for w in [self.ui.image_orientation, self.ui.slice_spin, self.ui.slice_slider]:
             w.setEnabled(True)
-        self.ui.slice_slider.setMaximum(self.vtk_viewer.image.get_number_of_image_slices())
-        self.ui.slice_spin.setMaximum(self.vtk_viewer.image.get_number_of_image_slices())
-        self._reset_image_view_controls()
+        self._refresh_image_controls_after_vtk_image_change(
+            slice_from_vtk=False, preserve_slice_override=saved_slice
+        )
         window_level_control = image_class == "IMAGE"
         for w in [self.ui.image_window, self.ui.image_level, self.ui.reset_window_level]:
             w.setEnabled(window_level_control)
 
     def _on_image_contrast_changed(self, contrast):
         image_class, image_name = self.__image_combo_manager.current_class_and_name
+        saved_slice = self.get_image_slice_spin_value()
         self.vtk_viewer.image.change_image_modality(image_class, image_name, contrast=contrast)
+        self._refresh_image_controls_after_vtk_image_change(
+            slice_from_vtk=False, preserve_slice_override=saved_slice
+        )
 
     def _on_image_orientation_changed(self):
         orientation_dict = {"Axial": 2, "Coronal": 1, "Sagital": 0}
         selection = str(self.ui.image_orientation.currentText())
+        saved_slice = self.get_image_slice_spin_value()
         self.vtk_viewer.image.change_image_orientation(orientation_dict[selection])
-        self._reset_image_view_controls()
+        self._refresh_image_controls_after_vtk_image_change(
+            slice_from_vtk=False, preserve_slice_override=saved_slice
+        )
 
     def _on_fmri_paradigm_changed(self):
         pdgm = str(self.ui.fmri_paradigm_combo.currentText())
@@ -1012,4 +1061,4 @@ class SubjectOverviewView(QMainWindow):
             self.__image_combo_manager.set_image("IMAGE", "MRI")
         except Exception as e:
             self.show_error(str(e))
-        self._reset_image_view_controls()
+        self._refresh_image_controls_after_vtk_image_change(slice_from_vtk=True)
