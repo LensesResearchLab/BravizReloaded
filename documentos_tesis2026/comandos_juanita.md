@@ -57,3 +57,25 @@ rg "\.setMargin\(" braviz/interaction/qt_guis/ --glob "*.py"
 ```
 
 Busca si quedó algún rastro de PyQt4 después de ejecutar el script de migración. Si no devuelve resultados, la migración fue exitosa. No necesita dependencias instaladas. Se debe ejecutar desde la carpeta `BravizReloaded/`.
+
+### 7. Configurar mini dataset con paciente 330 (una sola vez)
+
+```
+python scripts/setup_mini_dataset.py
+```
+
+Crea la estructura de carpetas que kmc400 espera usando **hardlinks** a los datos del paciente 330 en `C:\Users\JUANITA\Tesis\330\330`. No duplica archivos (0 bytes extra). Crea:
+- `C:\Users\JUANITA\Tesis\mini_kmc400\` — datos estáticos (freeSurfer, nii, modelos, tractografía, spm)
+- `C:\Users\JUANITA\Tesis\mini_kmc400_dynamic\` — BD SQLite con sujeto 330 y variables mínimas
+- Agrega sección `[PCJuanita]` en `kmc400_hosts.cfg`
+- Cambia `default_subject` a 330 en `braviz.cfg`
+
+Se debe ejecutar desde la carpeta `BravizReloaded/`.
+
+### 8. Ejecutar Subject Overview con el mini dataset
+
+```
+python -m braviz.applications.subject_overview.app
+```
+
+Abre Subject Overview con los datos del paciente 330. Requiere tener las dependencias instaladas (`pip install -e .` o las de `requirements.txt`). Se debe ejecutar desde la carpeta `BravizReloaded/`.
