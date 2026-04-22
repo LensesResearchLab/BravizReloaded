@@ -572,13 +572,13 @@ class AddFilterDialog(braviz_dialogs.VariableSelectDialog):
         jitter = np.random.rand(len(data2))
 
         self.data = data2
-        self.data_vals = np.squeeze(data2.get_values())
+        self.data_vals = np.squeeze(np.asarray(data2))
         # print self.data_vals.shape
         self.jitter = jitter
 
-        self.matplot_widget.compute_scatter(data2.get_values(), jitter,
+        self.matplot_widget.compute_scatter(np.asarray(data2).ravel(), jitter,
                                             x_lab=self.var_name, y_lab="jitter",
-                                            urls=data2.index.get_values())
+                                            urls=data2.index.to_numpy())
 
     def save_and_accept(self):
         if self.var_name is not None:

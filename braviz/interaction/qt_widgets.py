@@ -327,7 +327,8 @@ class MatplotWidget(FigureCanvas):
         else:
             plot_data=data[[x_var,y_var]]
             # Sort data and labels according to median
-            x_permutation = plot_data.groupby(x_var).median().sort(y_var).index
+            x_permutation = plot_data.groupby(x_var).median().sort_values(
+                y_var).index
 
             plot_data[x_var] = plot_data[x_var].astype("category")
             plot_data[x_var]=plot_data[x_var].cat.reorder_categories(x_permutation, ordered=True)

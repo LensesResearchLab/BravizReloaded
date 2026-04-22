@@ -74,7 +74,7 @@ def read_spss_data(file_name, encoding, index_col=None, verbose=False):
 
 
 def post_process(data_frame, verbose=False):
-    ttts = data_frame.dtypes.get_values()
+    ttts = data_frame.dtypes.to_numpy()
     indeces = np.where(ttts == np.dtype('O'))
     names = data_frame.columns[indeces]
     for n in names:
@@ -92,7 +92,7 @@ def post_process(data_frame, verbose=False):
 
 
 def save_comments(data_frame, encoding, do_save=False, verbose=False):
-    ttts = data_frame.dtypes.get_values()
+    ttts = data_frame.dtypes.to_numpy()
     indeces = np.where(ttts == np.dtype('O'))
     names = data_frame.columns[indeces]
     comments = {}
@@ -122,7 +122,7 @@ def save_comments(data_frame, encoding, do_save=False, verbose=False):
 
 def save_data_frame(data_frame, do_save=False, verbose=False):
     print("Processing numerical data")
-    ttts = data_frame.dtypes.get_values()
+    ttts = data_frame.dtypes.to_numpy()
     data_frame2 = data_frame[data_frame.columns[ttts != np.dtype('O')]]
     if verbose and do_save:
         print("The following variables will be updated")

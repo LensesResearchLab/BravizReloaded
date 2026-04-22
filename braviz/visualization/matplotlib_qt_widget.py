@@ -395,10 +395,10 @@ class MatplotBarPlot(AbstractPlot):
         # sort data
         data2 = data.dropna()
         if self.orientation == "vertical":
-            data2.sort(col0, ascending=False, inplace=True)
+            data2.sort_values(col0, ascending=False, inplace=True)
         else:
-            data2.sort(col0, ascending=True, inplace=True)
-        heights = data2[col0].get_values()
+            data2.sort_values(col0, ascending=True, inplace=True)
+        heights = data2[col0].to_numpy()
         pos = np.arange(len(heights))
         data2.loc[:, "_pos"] = pos
 
@@ -872,7 +872,7 @@ class InterceptPlot(AbstractPlot):
             self.internal_df["x_data"] = self.x_data[0]
         else:
             g_i = np.unique(data[groups])
-            arrays = [data[y_var][data[groups] == g].get_values() for g in g_i]
+            arrays = [data[y_var][data[groups] == g].to_numpy() for g in g_i]
             if group_labels is not None:
                 self.x_ticks = [group_labels.get(g, "?") for g in g_i]
             urls = [data.index[data[groups] == g] for g in g_i]
