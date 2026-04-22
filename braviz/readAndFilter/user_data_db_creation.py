@@ -90,6 +90,27 @@ def create_tables(conn=None):
     conn.commit()
 
 
+def _applications_column_names(conn):
+    cur = conn.execute("PRAGMA table_info(applications)")
+    return {row[1] for row in cur.fetchall()}
+
+
+def ensure_applications_table_schema(conn):
+    """
+    SQLite leaves an existing ``applications`` table unchanged on
+    ``CREATE TABLE IF NOT EXISTS``. Older Braviz DBs may lack ``exec_name``.
+    """
+    cur = conn.execute(
+        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='applications'"
+    )
+    if cur.fetchone()[0] == 0:
+        return
+    cols = _applications_column_names(conn)
+    if "exec_name" not in cols:
+        conn.execute("ALTER TABLE applications ADD COLUMN exec_name TEXT")
+        conn.commit()
+
+
 _applications_dir = {
     1: "subject_overview",
     2: "anova_task",
@@ -109,16 +130,18 @@ def update_current_applications(conn=None):
     applications = _applications_dir
     if conn is None:
         conn = get_connection()
+    ensure_applications_table_schema(conn)
     q = "SELECT app_idx, exec_name FROM applications ORDER BY app_idx"
     cur = conn.execute(q)
     db_tuples = cur.fetchall()
     db_dict = dict(db_tuples)
-    add_q = "INSERT INTO applications VALUES (?,?)"
+    add_q = "INSERT INTO applications (app_idx, exec_name) VALUES (?,?)"
     update_q = "UPDATE OR ABORT applications SET exec_name = ? WHERE app_idx = ?"
     with conn:
         for k, v in applications.items():
-            v2 = db_dict.get(k)
-            if v2 is None:
+            if k not in db_dict:
                 conn.execute(add_q, (k, v))
-            elif str(v) != str(v2):
-                conn.execute(update_q, (v, k))
+            else:
+                v2 = db_dict[k]
+                if v2 is None or str(v) != str(v2):
+                    conn.execute(update_q, (v, k))
