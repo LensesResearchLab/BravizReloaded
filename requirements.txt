@@ -11,3 +11,4 @@ pyzmq>=27.0
 psutil>=7.0
 tornado>=6.0
 pyreadstat
+rpy2>=3.5.11
