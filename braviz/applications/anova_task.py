@@ -751,7 +751,7 @@ class AnovaApp(QMainWindow):
         if res == dialog.Accepted:
             #sc save main plot as screenshot
             scn_id = params["scn_id"]
-            pixmap = QtGui.QPixmap.grabWidget(self.plot)
+            pixmap = self.plot.grab()
             file_name = "scenario_%d.png" % scn_id
             data_root = braviz.readAndFilter.braviz_auto_dynamic_data_root()
             file_path = os.path.join(

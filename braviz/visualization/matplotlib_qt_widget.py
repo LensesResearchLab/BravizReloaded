@@ -307,10 +307,10 @@ class MatplotWidget(FigureCanvasQTAgg):
         message = self.painted_plot.get_tooltip(event)
         if len(message) > 0:
             position = event.mouseevent.x, self.height() - event.mouseevent.y
-            QtGui.QToolTip.showText(
+            QtWidgets.QToolTip.showText(
                 self.mapToGlobal(QtCore.QPoint(*position)), message, self)
         else:
-            QtGui.QToolTip.hideText()
+            QtWidgets.QToolTip.hideText()
 
     def mouse_move_handler(self, event):
         self.pick(event)
