@@ -50,8 +50,8 @@ class Ui_SaveSample(object):
         self.verticalLayout.addWidget(self.buttonBox)
 
         self.retranslateUi(SaveSample)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), SaveSample.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), SaveSample.reject)
+        self.buttonBox.accepted.connect(SaveSample.accept)
+        self.buttonBox.rejected.connect(SaveSample.reject)
         QtCore.QMetaObject.connectSlotsByName(SaveSample)
 
     def retranslateUi(self, SaveSample):

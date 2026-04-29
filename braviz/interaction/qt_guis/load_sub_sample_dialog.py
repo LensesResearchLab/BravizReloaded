@@ -40,8 +40,6 @@ class Ui_LoadSampleDialog(object):
         self.verticalLayout.addWidget(self.buttonBox)
 
         self.retranslateUi(LoadSampleDialog)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), LoadSampleDialog.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), LoadSampleDialog.reject)
         QtCore.QMetaObject.connectSlotsByName(LoadSampleDialog)
 
     def retranslateUi(self, LoadSampleDialog):

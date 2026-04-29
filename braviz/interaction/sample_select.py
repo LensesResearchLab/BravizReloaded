@@ -74,7 +74,8 @@ class SampleLoadDialog(QtWidgets.QDialog):
 
         # check for new subsamples each 5 seconds
         self.refresh_list_timer.start(5000)
-        self.ui.buttonBox.accepted.connect(self.load_action)
+        self.ui.buttonBox.accepted.connect(self._on_load_sample_ok)
+        self.ui.buttonBox.rejected.connect(self.reject)
 
         self.ui.tableView.customContextMenuRequested.connect(
             self.show_context_menu)
@@ -132,6 +133,11 @@ class SampleLoadDialog(QtWidgets.QDialog):
                 QtCore.QTimer.singleShot(5000, lambda: self.open_button.setEnabled(True))
 
             self.open_button.clicked.connect(launch_open_sample_sub_process)
+
+    def _on_load_sample_ok(self):
+        """PyQt5: el .ui antiguo enlazaba OK a QDialog.accept; además hay que actualizar la selección."""
+        self.load_action()
+        self.accept()
 
     def load_action(self, index=None):
         if index is None:
@@ -484,9 +490,7 @@ class AddFilterDialog(braviz_dialogs.VariableSelectDialog):
         self.ui.th_spin.valueChanged.connect(
             self.update_limits_in_plot)
 
-        # nominal details
-        self.connect(self.nominal_model, QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"),
-                     self.update_limits_in_plot)
+        # nominal details (PyQt5: la señal moderna basta; antes se duplicaba con SIGNAL("DataChanged"))
         self.nominal_model.dataChanged.connect(self.update_limits_in_plot)
 
     def setup_ui(self):

@@ -158,7 +158,7 @@ class Ui_NewVariableDialog(object):
 
         self.retranslateUi(NewVariableDialog)
         self.details_frame.setCurrentIndex(0)
-        QtCore.QObject.connect(self.select_button, QtCore.SIGNAL("clicked()"), NewVariableDialog.reject)
+        self.select_button.clicked.connect(NewVariableDialog.reject)
         QtCore.QMetaObject.connectSlotsByName(NewVariableDialog)
 
     def retranslateUi(self, NewVariableDialog):

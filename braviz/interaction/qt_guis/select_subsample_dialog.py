@@ -39,8 +39,8 @@ class Ui_SelectSubsample(object):
         self.verticalLayout.addWidget(self.buttonBox)
 
         self.retranslateUi(SelectSubsample)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), SelectSubsample.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), SelectSubsample.reject)
+        self.buttonBox.accepted.connect(SelectSubsample.accept)
+        self.buttonBox.rejected.connect(SelectSubsample.reject)
         QtCore.QMetaObject.connectSlotsByName(SelectSubsample)
 
     def retranslateUi(self, SelectSubsample):

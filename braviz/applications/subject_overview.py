@@ -238,8 +238,8 @@ class SubjectOverviewApp(QMainWindow):
 
         # segmentation controls
         self.ui.structures_tree.setModel(self.structures_tree_model)
-        self.connect(self.structures_tree_model, QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"),
-                     self.ui.structures_tree.dataChanged)
+        self.structures_tree_model.dataChanged.connect(
+            self.ui.structures_tree.dataChanged)
         self.structures_tree_model.selection_changed.connect(
             self.update_segmented_structures)
         self.ui.struct_opacity_slider.valueChanged.connect(
