@@ -79,3 +79,24 @@ python -m braviz.applications.subject_overview.app
 ```
 
 Abre Subject Overview con los datos del paciente 330. Requiere tener las dependencias instaladas (`pip install -e .` o las de `requirements.txt`). Se debe ejecutar desde la carpeta `BravizReloaded/`.
+
+### 9. Ejecutar Braviz Menu3 y configurar R (solo para este PC)
+
+Antes de arrancar el menú de Braviz, configura las variables de entorno de R **en la misma terminal**, ya que la ruta de R puede ser distinta en cada computador. Para este PC, haz:
+
+```powershell
+$env:R_HOME = "C:\Program Files\R\R-4.5.3"
+$env:PATH = "C:\Program Files\R\R-4.5.3\bin\x64;$env:PATH"
+```
+
+Luego, sin cerrar ni abrir otra ventana, activa el entorno virtual y ejecuta el menú3 de Braviz:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m braviz.applications.braviz_menu3
+```
+
+> **Notas:**
+> - Estas variables son necesarias para que `rpy2` funcione y encuentre R correctamente.
+> - Si tienes otra versión, cambia la ruta en consecuencia.
+> - Siempre ejecuta estos comandos en la misma terminal antes de lanzar Braviz Menu3 para evitar errores de R no encontrado.
