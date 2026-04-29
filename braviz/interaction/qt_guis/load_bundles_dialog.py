@@ -25,8 +25,8 @@ class Ui_LoadBundles(object):
         self.verticalLayout.addWidget(self.buttonBox)
 
         self.retranslateUi(LoadBundles)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), LoadBundles.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), LoadBundles.reject)
+        self.buttonBox.accepted.connect(LoadBundles.accept)
+        self.buttonBox.rejected.connect(LoadBundles.reject)
         QtCore.QMetaObject.connectSlotsByName(LoadBundles)
 
     def retranslateUi(self, LoadBundles):

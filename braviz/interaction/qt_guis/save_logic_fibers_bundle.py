@@ -55,7 +55,7 @@ class Ui_SaveLogicBundleDialog(object):
         self.label.setBuddy(self.lineEdit)
 
         self.retranslateUi(SaveLogicBundleDialog)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), SaveLogicBundleDialog.reject)
+        self.buttonBox.rejected.connect(SaveLogicBundleDialog.reject)
         QtCore.QMetaObject.connectSlotsByName(SaveLogicBundleDialog)
 
     def retranslateUi(self, SaveLogicBundleDialog):

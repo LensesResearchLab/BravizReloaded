@@ -25,11 +25,12 @@ import logging
 
 
 import pandas as pd
-from rpy2.robjects import pandas2ri
-pandas2ri.activate()
 import rpy2.rinterface
 from rpy2 import robjects
-from rpy2.robjects.packages import importr
+from rpy2.robjects import default_converter, pandas2ri
+from rpy2.robjects.conversion import localconverter
+from rpy2.robjects.packages import importr, PackageNotInstalledError
+from rpy2.rinterface_lib.embedded import RRuntimeError
 import numpy as np
 
 import braviz.readAndFilter.tabular_data as braviz_tab_data
@@ -38,6 +39,17 @@ import braviz.readAndFilter.tabular_data as braviz_tab_data
 # arm
 # car
 # randomForest
+
+
+def _assign_pandas_df_to_r(r_environment, name, pandas_df):
+    """
+    Asigna un pandas.DataFrame al entorno R como data.frame.
+
+    rpy2 >= 3.5: evita pandas2ri.activate() (deprecado) usando conversor local.
+    """
+    with localconverter(default_converter + pandas2ri.converter):
+        r_environment[name] = robjects.conversion.py2rpy(pandas_df)
+
 
 def import_or_error(lib_name):
     """
@@ -48,12 +60,17 @@ def import_or_error(lib_name):
         lib_name (str) : Name of an R package
     """
     try:
-        lib = importr(lib_name,robject_translations={"format_perc": "format_perc_2"})
-    except rpy2.rinterface.RRuntimeError:
-        print("please install %s from R" % lib_name)
+        lib = importr(lib_name, robject_translations={"format_perc": "format_perc_2"})
+    except (RRuntimeError, PackageNotInstalledError) as exc:
         log = logging.getLogger(__name__)
-        log.error("Couldn't load R package %s", lib_name)
-        raise
+        log.error(
+            "Couldn't load R package %s. Install it from R with: install.packages('%s')",
+            lib_name, lib_name,
+        )
+        raise RuntimeError(
+            "El paquete R '%s' no está instalado. Ábrelo en R y ejecuta: "
+            "install.packages('%s')" % (lib_name, lib_name)
+        ) from exc
     return lib
 
 
@@ -92,10 +109,10 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
     # shuffle
     permutation = np.random.permutation(list(range(len(values_data_frame))))
     values_data_frame = values_data_frame.iloc[permutation]
-    values_data_frame.fillna(method="pad", inplace=True)
+    values_data_frame.ffill(inplace=True)
     rev_perm = list(reversed(permutation))
     values_data_frame = values_data_frame.iloc[rev_perm]
-    values_data_frame.fillna(method="pad", inplace=True)
+    values_data_frame.ffill(inplace=True)
     # just in case there are still nas
     values_data_frame.dropna(0, inplace=True)
     values_data_frame.dropna(1, inplace=True)
@@ -110,7 +127,7 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
     # if oucome is nominal transform into factor
     outcome_variable_index = original_column_names.get_loc(outcome_idx)
     r_environment = robjects.globalenv
-    r_environment["r_df"] = r_df
+    _assign_pandas_df_to_r(r_environment, "r_df", r_df)
     if is_nominal:
         robjects.r('r_df["c%d"] <- factor( r_df[["c%d"]])' %
                    (outcome_variable_index, outcome_variable_index))
@@ -220,7 +237,7 @@ def calculate_anova(outcome, regressors_data_frame, interactions_dict, sample):
 
     # reformat r_df
     r_environment = robjects.globalenv
-    r_environment["r_df"] = r_df
+    _assign_pandas_df_to_r(r_environment, "r_df", r_df)
     for i, var in enumerate(var_names):
         if factors_nominal.get(var, False):
             robjects.r('r_df["r%d"] <- factor( r_df[["r%d"]])' % (i, i))
@@ -394,7 +411,7 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     r_data_frame = data_frame_std
     # create factor variables
     r_environment = robjects.globalenv
-    r_environment["r_df"] = r_data_frame
+    _assign_pandas_df_to_r(r_environment, "r_df", r_data_frame)
     for var, s_name in zip(all_variables, standard_var_names):
         t = var_type.get(var, "r")
         if t != "r":
@@ -536,7 +553,8 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
             pass
             assert False
 
-    std_model = pandas2ri.ri2py(std_model)
+    with localconverter(default_converter + pandas2ri.converter):
+        std_model = robjects.conversion.rpy2py(std_model)
     std_model.columns = [std_names2orig_names[c] for c in std_model.columns]
     std_model.index = data_frame.index
 

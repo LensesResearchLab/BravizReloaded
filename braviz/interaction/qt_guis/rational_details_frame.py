@@ -61,8 +61,8 @@ class Ui_rational_details(object):
         self.label_2.setBuddy(self.maximum_val)
 
         self.retranslateUi(rational_details)
-        QtCore.QObject.connect(self.optimum_val, QtCore.SIGNAL("valueChanged(int)"), self.horizontalSlider.setValue)
-        QtCore.QObject.connect(self.horizontalSlider, QtCore.SIGNAL("valueChanged(int)"), self.optimum_val.setValue)
+        self.optimum_val.valueChanged.connect(self.horizontalSlider.setValue)
+        self.horizontalSlider.valueChanged.connect(self.optimum_val.setValue)
         QtCore.QMetaObject.connectSlotsByName(rational_details)
 
     def retranslateUi(self, rational_details):

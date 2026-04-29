@@ -123,8 +123,7 @@ class SubjectOverviewController:
         self._current_subject = new_subject
 
         comment = self._service.get_comment(new_subject)
-        self._view.update_subject_display(new_subject, comment)
-
+        preserved_slice = self._view.get_image_slice_spin_value()
         try:
             vtk_viewer = self._view.get_vtk_viewer()
             if vtk_viewer is not None:
@@ -134,6 +133,11 @@ class SubjectOverviewController:
             self._view.show_error("%s: %s" % (new_subject, str(e)))
         else:
             self._view.show_status("%s: ok" % new_subject, 5000)
+
+        # Tras cargar datos en VTK: actualizar UI y conservar el slice del usuario.
+        self._view.update_subject_display(
+            new_subject, comment, preserved_slice=preserved_slice
+        )
 
         if not self._loading_scenario:
             self._log_action("Changed subject to %s" % new_subject)

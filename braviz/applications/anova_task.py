@@ -31,7 +31,6 @@ import braviz.interaction.qt_dialogs
 import braviz.interaction.sample_select
 from braviz.interaction.qt_dialogs import MultiPlotOutcomeSelectDialog, RegressorSelectDialog, InteractionSelectDialog
 
-import braviz.interaction.r_functions
 from braviz.interaction.connection import MessageClient, create_log_message, create_ready_message
 from braviz.readAndFilter.config_file import get_config
 
@@ -307,11 +306,26 @@ class AnovaApp(QMainWindow):
         log = logging.getLogger(__name__)
         log.info("calculating anova")
         try:
-            self.anova = braviz.interaction.r_functions.calculate_anova(self.outcome_var_name,
-                                                                        self.regressors_model.get_data_frame(),
-                                                                        self.regressors_model.get_interactors_dict(
-                                                                        ),
-                                                                        self.sample_manager.current_sample)
+            from braviz.interaction import r_functions
+        except ImportError as e:
+            msg = QtGui.QMessageBox()
+            msg.setText(
+                "Este módulo necesita el paquete Python 'rpy2' y una instalación de R "
+                "con los paquetes usados por Braviz (p. ej. car, arm).\n\n"
+                "Instalación típica: pip install rpy2\n\n"
+                "Detalle: %s" % (e,)
+            )
+            msg.setIcon(msg.Warning)
+            msg.setWindowTitle("ANOVA — falta rpy2")
+            msg.exec_()
+            log.warning("ANOVA omitido: %s", e)
+            return
+        try:
+            self.anova = r_functions.calculate_anova(self.outcome_var_name,
+                                                      self.regressors_model.get_data_frame(),
+                                                      self.regressors_model.get_interactors_dict(
+                                                      ),
+                                                      self.sample_manager.current_sample)
         except Exception as e:
             msg = QtGui.QMessageBox()
             msg.setText(str(e))
@@ -737,7 +751,7 @@ class AnovaApp(QMainWindow):
         if res == dialog.Accepted:
             #sc save main plot as screenshot
             scn_id = params["scn_id"]
-            pixmap = QtGui.QPixmap.grabWidget(self.plot)
+            pixmap = self.plot.grab()
             file_name = "scenario_%d.png" % scn_id
             data_root = braviz.readAndFilter.braviz_auto_dynamic_data_root()
             file_path = os.path.join(

@@ -101,7 +101,7 @@ class ParallelCoordinatesHandler(tornado.web.RequestHandler):
         if sample_idx is not None:
             sample = sorted(user_data.get_sample_data(sample_idx))
         else:
-            sample = data.index.get_values()
+            sample = data.index.to_numpy()
             sample_idx = "null"
 
         sample_json = json.dumps(sample, cls=NpJSONEncoder)
