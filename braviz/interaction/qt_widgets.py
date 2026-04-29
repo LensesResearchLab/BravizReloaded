@@ -327,11 +327,13 @@ class MatplotWidget(FigureCanvas):
         else:
             plot_data=data[[x_var,y_var]]
             # Sort data and labels according to median
-            x_permutation = plot_data.groupby(x_var).median().sort(y_var).index
+            x_permutation = plot_data.groupby(x_var).median().sort_values(
+                y_var).index
 
             plot_data[x_var] = plot_data[x_var].astype("category")
             plot_data[x_var]=plot_data[x_var].cat.reorder_categories(x_permutation, ordered=True)
-            plot_data[x_var].cat.categories = [xticks_labels[x] for x in plot_data[x_var].cat.categories]
+            plot_data[x_var] = plot_data[x_var].cat.rename_categories(
+                [xticks_labels[x] for x in plot_data[x_var].cat.categories])
             self.x_order = {x:i for i,x in enumerate(x_permutation)}
 
         sns.set_style("darkgrid")
@@ -407,9 +409,11 @@ class MatplotWidget(FigureCanvas):
         plot_data[x_name]=plot_data[x_name].cat.reorder_categories(x_permutation,ordered=True)
         plot_data[z_name]=plot_data[z_name].cat.reorder_categories(z_permutation,ordered=True)
 
-        # rename categories
-        plot_data[x_name].cat.categories = [x_labels[x] for x in plot_data[x_name].cat.categories]
-        plot_data[z_name].cat.categories = [z_labels[z] for z in plot_data[z_name].cat.categories]
+        # rename categories (pandas 2+: use rename_categories; .cat.categories is read-only)
+        plot_data[x_name] = plot_data[x_name].cat.rename_categories(
+            [x_labels[x] for x in plot_data[x_name].cat.categories])
+        plot_data[z_name] = plot_data[z_name].cat.rename_categories(
+            [z_labels[z] for z in plot_data[z_name].cat.categories])
 
         fliers_dict = {}
 
@@ -532,7 +536,9 @@ class MatplotWidget(FigureCanvas):
         if type(e.artist) == matplotlib.lines.Line2D:
             urls = e.artist.get_url()
             # print e.ind
-            ind = e.ind
+            ind = getattr(e, "ind", None)
+            if ind is None:
+                return
             if hasattr(ind, "__iter__"):
                 ind = ind[0]
             u = urls[ind]
@@ -541,7 +547,9 @@ class MatplotWidget(FigureCanvas):
         elif type(e.artist) == matplotlib.collections.PathCollection:
             if e.artist.get_urls()[0] is None:
                 return
-            ind = e.ind
+            ind = getattr(e, "ind", None)
+            if ind is None:
+                return
             if hasattr(ind, "__iter__"):
                 ind = ind[0]
 
@@ -559,11 +567,25 @@ class MatplotWidget(FigureCanvas):
         if event.inaxes is not None:
             for artist in event.inaxes.get_children():
                 if artist.get_picker():
-                    cont, _ = artist.contains(event)
-                    if cont:
-                        self.figure.canvas.callbacks.process('pick_event',
-                            matplotlib.backend_bases.PickEvent('pick_event', self, event, artist))
-                        return
+                    cont, props = artist.contains(event)
+                    if not cont:
+                        continue
+                    ind = props.get("ind", None)
+                    if ind is None:
+                        continue
+                    ind = np.asarray(ind)
+                    if ind.size == 0:
+                        continue
+                    pick_ev = matplotlib.backend_bases.PickEvent(
+                        "pick_event",
+                        self,
+                        event,
+                        artist,
+                        guiEvent=getattr(event, "guiEvent", None),
+                        ind=ind,
+                    )
+                    self.figure.canvas.callbacks.process("pick_event", pick_ev)
+                    return
 
 
 class ContextVariablesPanel(QtWidgets.QGroupBox):

@@ -43,7 +43,6 @@ from braviz.interaction.qt_dialogs import (RegressorSelectDialog,
                                            InteractionSelectDialog,
                                            SelectOneVariableWithFilter)
 from braviz.visualization.matplotlib_qt_widget import MatplotWidget
-import braviz.interaction.r_functions
 import braviz.interaction.qt_models as braviz_models
 from braviz.interaction.sample_select import SampleManager
 import braviz.readAndFilter.tabular_data as braviz_tab_data
@@ -281,12 +280,26 @@ class LinearModelApp(QMainWindow):
         log = logging.getLogger(__name__)
         log.info("calculating lm")
         try:
+            from braviz.interaction import r_functions
+        except ImportError as e:
+            msg = QtGui.QMessageBox()
+            msg.setText(
+                "Este módulo necesita el paquete Python 'rpy2' y una instalación de R.\n\n"
+                "Instalación típica: pip install rpy2\n\n"
+                "Detalle: %s" % (e,)
+            )
+            msg.setIcon(msg.Warning)
+            msg.setWindowTitle("Modelo lineal — falta rpy2")
+            msg.exec_()
+            log.warning("LM omitido: %s", e)
+            return
+        try:
             regressors = self.regressors_model.get_data_frame()
             interactions = self.regressors_model.get_interactors_dict()
             self.ui.calculate_button.setEnabled(0)
-            res = braviz.interaction.r_functions.calculate_normalized_linear_regression(self.outcome_var_name,
-                                                                                        regressors, interactions,
-                                                                                        self.sample_manager.current_sample)
+            res = r_functions.calculate_normalized_linear_regression(self.outcome_var_name,
+                                                                     regressors, interactions,
+                                                                     self.sample_manager.current_sample)
         except Exception as e:
             msg = QtGui.QMessageBox()
             msg.setText(str(e))

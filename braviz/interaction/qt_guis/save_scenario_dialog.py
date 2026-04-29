@@ -58,8 +58,8 @@ class Ui_SaveScenarioDialog(object):
         self.label_3.setBuddy(self.app_name)
 
         self.retranslateUi(SaveScenarioDialog)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("accepted()"), SaveScenarioDialog.accept)
-        QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL("rejected()"), SaveScenarioDialog.reject)
+        self.buttonBox.accepted.connect(SaveScenarioDialog.accept)
+        self.buttonBox.rejected.connect(SaveScenarioDialog.reject)
         QtCore.QMetaObject.connectSlotsByName(SaveScenarioDialog)
 
     def retranslateUi(self, SaveScenarioDialog):

@@ -1085,7 +1085,7 @@ def add_data_frame(df, callback=None):
     columns = list(map(remove_non_ascii, columns))
     df.columns = columns
     tot_cols = len(columns)
-    subjs = df.index.get_values().astype(int)
+    subjs = df.index.to_numpy().astype(int)
     # check if there are new subjects
     with conn:
         q = "INSERT OR IGNORE INTO subjects VALUES(?)"
@@ -1102,9 +1102,9 @@ def add_data_frame(df, callback=None):
                 var_idx = cur.lastrowid
             col = df[c]
             try:
-                vals = col.get_values().astype(float)
+                vals = col.to_numpy().astype(float)
             except ValueError:
-                vals = [_float_or_nan(s) for s in col.get_values()]
+                vals = [_float_or_nan(s) for s in col.to_numpy()]
             q2 = """INSERT OR REPLACE INTO var_values (var_idx,subject,value)
             VALUES ( ?, ?,?)"""
             conn.executemany(q2, zip(repeat(var_idx), subjs, vals))

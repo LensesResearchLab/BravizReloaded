@@ -245,16 +245,18 @@ class VarAndGiniModel(QAbstractTableModel):
         if Qt_SortOrder_order == QtCore.Qt.DescendingOrder:
             reverse = False
         if p_int == 0:
-            self.data_frame.sort("var_name", ascending=reverse, inplace=True)
+            self.data_frame.sort_values(
+                "var_name", ascending=reverse, inplace=True)
         elif p_int == 1:
             if self.ginni_calculated is False:
                 self.calculate_gini_indexes()
                 self.ginni_calculated = True
-            self.data_frame.sort("Ginni", ascending=reverse, inplace=True)
+            self.data_frame.sort_values(
+                "Ginni", ascending=reverse, inplace=True)
             index2 = [
                 i for i in self.data_frame.index if i in self.filtered_index]
             df2 = self.data_frame.loc[index2]
-            df2.sort("Ginni", ascending=reverse, inplace=True)
+            df2.sort_values("Ginni", ascending=reverse, inplace=True)
             self.filtered_index = df2.index
         self.modelReset.emit()
 
@@ -413,9 +415,10 @@ class AnovaRegressorsModel(QAbstractTableModel):
         if Qt_SortOrder_order == QtCore.Qt.DescendingOrder:
             reverse = False
         if p_int == 0:
-            self.data_frame.sort("variable", ascending=reverse, inplace=True)
+            self.data_frame.sort_values(
+                "variable", ascending=reverse, inplace=True)
         elif p_int == 1:
-            self.data_frame.sort("DF", ascending=reverse, inplace=True)
+            self.data_frame.sort_values("DF", ascending=reverse, inplace=True)
         self._update_display_view()
         self.modelReset.emit()
 
@@ -432,12 +435,12 @@ class AnovaRegressorsModel(QAbstractTableModel):
 
         self.beginInsertRows(
             QtCore.QModelIndex(), len(self.data_frame), len(self.data_frame))
-        self.data_frame = self.data_frame.append(pd.DataFrame([(var_name, self._get_degrees_of_freedom(var_name), 0)],
-                                                              columns=[
-                                                                  "variable", "DF", "Interaction"],
-                                                              index=(
-                                                                  self.__next_index,)
-                                                              ))
+        new_row = pd.DataFrame(
+            [(var_name, self._get_degrees_of_freedom(var_name), 0)],
+            columns=["variable", "DF", "Interaction"],
+            index=(self.__next_index,),
+        )
+        self.data_frame = pd.concat([self.data_frame, new_row], axis=0)
         self.__next_index += 1
         self.endInsertRows()
         self._update_display_view()
@@ -543,7 +546,7 @@ class AnovaRegressorsModel(QAbstractTableModel):
 
         temp_data_frame = pd.DataFrame([(interactor_name, interactor_df, 1)], columns=["variable", "DF", "Interaction"],
                                        index=(interactor_idx,))
-        self.data_frame = self.data_frame.append(temp_data_frame)
+        self.data_frame = pd.concat([self.data_frame, temp_data_frame], axis=0)
         self.endInsertRows()
         self._update_display_view()
 
@@ -665,8 +668,7 @@ class NominalVariablesMeta(QAbstractTableModel):
                 self.unchecked.add(label)
             else:
                 return False
-            self.emit(
-                QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), QModelIndex, QModelIndex)
+            self.dataChanged.emit(QModelIndex, QModelIndex)
             return True
         return False
 
@@ -819,7 +821,7 @@ class AnovaResultsModel(QAbstractTableModel):
         reverse = True
         if Qt_SortOrder_order == QtCore.Qt.DescendingOrder:
             reverse = False
-        self.__df.sort(
+        self.__df.sort_values(
             self.__df.columns[p_int], ascending=reverse, inplace=True)
         self.modelReset.emit()
 
@@ -909,8 +911,7 @@ class DataFrameModel(QAbstractTableModel):
             self.__checked.add(idx)
         elif state == QtCore.Qt.Unchecked:
             self.__checked.remove(idx)
-        self.emit(
-            QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), QModelIndex, QModelIndex)
+        self.dataChanged.emit(QModelIndex, QModelIndex)
         return True
 
     def get_item_index(self, QModelIndex):
@@ -960,10 +961,10 @@ class DataFrameModel(QAbstractTableModel):
             self.__df.index.name = i_name
         else:
             if self.index_as_column:
-                self.__df.sort(
+                self.__df.sort_values(
                     self.__df.columns[p_int - 1], ascending=reverse, inplace=True)
             else:
-                self.__df.sort(
+                self.__df.sort_values(
                     self.__df.columns[p_int], ascending=reverse, inplace=True)
         self.modelReset.emit()
 
@@ -1459,9 +1460,10 @@ class ContextVariablesModel(QAbstractTableModel):
         if Qt_SortOrder_order == QtCore.Qt.DescendingOrder:
             reverse = False
         if p_int == 0:
-            self.data_frame.sort("variable", ascending=reverse, inplace=True)
+            self.data_frame.sort_values(
+                "variable", ascending=reverse, inplace=True)
         elif p_int == 1:
-            self.data_frame.sort("Type", ascending=reverse, inplace=True)
+            self.data_frame.sort_values("Type", ascending=reverse, inplace=True)
         self.modelReset.emit()
 
     def _get_type(self, var_idx):
@@ -1491,10 +1493,12 @@ class ContextVariablesModel(QAbstractTableModel):
 
         self.beginInsertRows(
             QtCore.QModelIndex(), len(self.data_frame), len(self.data_frame))
-        self.data_frame = self.data_frame.append(
-            pd.DataFrame([(braviz_tab_data.get_var_name(var_idx), self._get_type(var_idx))],
-                         columns=["variable", "Type"],
-                         index=(var_idx,)))
+        new_row = pd.DataFrame(
+            [(braviz_tab_data.get_var_name(var_idx), self._get_type(var_idx))],
+            columns=["variable", "Type"],
+            index=(var_idx,),
+        )
+        self.data_frame = pd.concat([self.data_frame, new_row], axis=0)
         self.endInsertRows()
         self.editables_dict[var_idx] = False
 
@@ -1670,7 +1674,7 @@ class SubjectDetails(QAbstractTableModel):
     def sort(self, p_int, Qt_SortOrder_order=None):
         if p_int == 0:
             ascending = not (Qt_SortOrder_order == QtCore.Qt.AscendingOrder)
-            self.__df.sort("name", inplace=True, ascending=ascending)
+            self.__df.sort_values("name", inplace=True, ascending=ascending)
             self.modelReset.emit()
 
 
@@ -2023,7 +2027,7 @@ class ScenariosTableModel(QAbstractTableModel):
         reverse = True
         if Qt_SortOrder_order == QtCore.Qt.DescendingOrder:
             reverse = False
-        self.df.sort(self.columns[p_int], ascending=reverse, inplace=True)
+        self.df.sort_values(self.columns[p_int], ascending=reverse, inplace=True)
         self.modelReset.emit()
 
     def get_index(self, row):
@@ -2266,8 +2270,8 @@ class SamplesSelectionModel(QAbstractTableModel):
         ascending = True
         if Qt_SortOrder_order == QtCore.Qt.DescendingOrder:
             ascending = False
-        self.data_frame.sort(
-            columns=sort_col, ascending=ascending, inplace=True)
+        self.data_frame.sort_values(
+            sort_col, ascending=ascending, inplace=True)
         self.modelReset.emit()
 
     def get_sample(self, QModelIndex):

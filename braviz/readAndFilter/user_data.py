@@ -264,7 +264,10 @@ def get_samples_df():
         indexed by the sample index
 
     """
+    from braviz.readAndFilter import user_data_db_creation
+
     conn = get_connection()
+    user_data_db_creation.ensure_subj_samples_table_schema(conn)
     q = "SELECT sample_idx, sample_name, sample_desc, sample_size FROM subj_samples"
     data = sql.read_sql(q, conn, index_col="sample_idx", coerce_float=False)
     return data

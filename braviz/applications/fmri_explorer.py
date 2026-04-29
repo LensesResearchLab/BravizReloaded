@@ -295,7 +295,7 @@ class FmriExplorer(QtGui.QMainWindow):
                             "Coordinates": [(cx, cy, cz)], "Contrast": [contrast],
                             "T Stat": [stat]},
                            index=[i])
-        self.__frozen_points = self.__frozen_points.append(df2)
+        self.__frozen_points = pd.concat([self.__frozen_points, df2], axis=0)
         self.__frozen_model.set_df(self.__frozen_points)
         self.time_plot.add_frozen_bold_signal(i, (cx, cy, cz))
         self.log_action("Froze point %s"%((i,(cx,cy,cz)),))
@@ -387,7 +387,7 @@ class FmriExplorer(QtGui.QMainWindow):
                                         "Contrast": [cont],
                                         "T Stat": [stat]},
                                        index=[i])
-                    self.__frozen_points = self.__frozen_points.append(df2)
+                    self.__frozen_points = pd.concat([self.__frozen_points, df2], axis=0)
                     self.__frozen_model.set_df(self.__frozen_points)
                     self.time_plot.add_frozen_bold_signal(
                         i, (cx, cy, cz), bold.get_data())

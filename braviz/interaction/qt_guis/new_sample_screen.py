@@ -166,7 +166,7 @@ class Ui_NewSampleWindow(object):
         self.label_5.setBuddy(self.comboBox)
 
         self.retranslateUi(NewSampleWindow)
-        QtCore.QObject.connect(self.cancel_button, QtCore.SIGNAL("clicked()"), NewSampleWindow.close)
+        self.cancel_button.clicked.connect(NewSampleWindow.close)
         QtCore.QMetaObject.connectSlotsByName(NewSampleWindow)
 
     def retranslateUi(self, NewSampleWindow):

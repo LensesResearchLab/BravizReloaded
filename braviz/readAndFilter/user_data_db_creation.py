@@ -17,6 +17,7 @@
 ##############################################################################
 
 
+import pickle
 import sys
 
 from braviz.readAndFilter.tabular_data import get_connection
@@ -90,6 +91,70 @@ def create_tables(conn=None):
     conn.commit()
 
 
+def _applications_column_names(conn):
+    cur = conn.execute("PRAGMA table_info(applications)")
+    return {row[1] for row in cur.fetchall()}
+
+
+def _subj_samples_column_names(conn):
+    cur = conn.execute("PRAGMA table_info(subj_samples)")
+    return {row[1] for row in cur.fetchall()}
+
+
+def ensure_subj_samples_table_schema(conn):
+    """
+    SQLite deja intacta una tabla ``subj_samples`` ya existente al hacer
+    ``CREATE TABLE IF NOT EXISTS``. Bases antiguas pueden no tener ``sample_size``.
+    """
+    cur = conn.execute(
+        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='subj_samples'"
+    )
+    if cur.fetchone()[0] == 0:
+        return
+    cols = _subj_samples_column_names(conn)
+    if "sample_size" in cols:
+        return
+    conn.execute("ALTER TABLE subj_samples ADD COLUMN sample_size INTEGER")
+    conn.commit()
+    cur = conn.execute("SELECT sample_idx, sample_data FROM subj_samples")
+    for sample_idx, blob in cur.fetchall():
+        if blob is None:
+            n = 0
+        else:
+            try:
+                data = pickle.loads(blob)
+            except Exception:
+                try:
+                    data = pickle.loads(str(blob))
+                except Exception:
+                    n = 0
+                else:
+                    n = len(data)
+            else:
+                n = len(data)
+        conn.execute(
+            "UPDATE subj_samples SET sample_size = ? WHERE sample_idx = ?",
+            (n, sample_idx),
+        )
+    conn.commit()
+
+
+def ensure_applications_table_schema(conn):
+    """
+    SQLite leaves an existing ``applications`` table unchanged on
+    ``CREATE TABLE IF NOT EXISTS``. Older Braviz DBs may lack ``exec_name``.
+    """
+    cur = conn.execute(
+        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='applications'"
+    )
+    if cur.fetchone()[0] == 0:
+        return
+    cols = _applications_column_names(conn)
+    if "exec_name" not in cols:
+        conn.execute("ALTER TABLE applications ADD COLUMN exec_name TEXT")
+        conn.commit()
+
+
 _applications_dir = {
     1: "subject_overview",
     2: "anova_task",
@@ -109,16 +174,19 @@ def update_current_applications(conn=None):
     applications = _applications_dir
     if conn is None:
         conn = get_connection()
+    ensure_applications_table_schema(conn)
+    ensure_subj_samples_table_schema(conn)
     q = "SELECT app_idx, exec_name FROM applications ORDER BY app_idx"
     cur = conn.execute(q)
     db_tuples = cur.fetchall()
     db_dict = dict(db_tuples)
-    add_q = "INSERT INTO applications VALUES (?,?)"
+    add_q = "INSERT INTO applications (app_idx, exec_name) VALUES (?,?)"
     update_q = "UPDATE OR ABORT applications SET exec_name = ? WHERE app_idx = ?"
     with conn:
         for k, v in applications.items():
-            v2 = db_dict.get(k)
-            if v2 is None:
+            if k not in db_dict:
                 conn.execute(add_q, (k, v))
-            elif str(v) != str(v2):
-                conn.execute(update_q, (v, k))
+            else:
+                v2 = db_dict[k]
+                if v2 is None or str(v) != str(v2):
+                    conn.execute(update_q, (v, k))

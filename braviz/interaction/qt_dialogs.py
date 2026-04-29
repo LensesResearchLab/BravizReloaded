@@ -288,7 +288,7 @@ class VariableSelectDialog(QtWidgets.QDialog):
 
     def show_plot_tooltip(self, subj, position):
         message = "Subject: %s" % subj
-        QtGui.QToolTip.showText(self.matplot_widget.mapToGlobal(
+        QtWidgets.QToolTip.showText(self.matplot_widget.mapToGlobal(
             QtCore.QPoint(*position)), message, self.matplot_widget)
 
     def show_delete_menu(self, pos):
@@ -373,10 +373,10 @@ class OutcomeSelectDialog(VariableSelectDialog):
 
     def update_plot(self, data):
         data2 = data.dropna()
-        data_values = data2.get_values()
+        data_values = np.asarray(data2).ravel()
         jitter = np.random.rand(len(data_values))
         self.matplot_widget.compute_scatter(data_values, jitter,
-                                            x_lab=self.var_name, y_lab="jitter", urls=data2.index.get_values())
+                                            x_lab=self.var_name, y_lab="jitter", urls=data2.index.to_numpy())
         if self.highlight_subj is not None:
             try:
                 subj_index = data2.index.get_loc(int(self.highlight_subj))
@@ -569,11 +569,11 @@ class MultiPlotOutcomeSelectDialog(OutcomeSelectDialog):
                 labels.append(v)
                 colors.append(colors_dict[k])
                 datay.append(
-                    data[self.var_name][data[nominal_factors[0]] == k].get_values())
+                    data[self.var_name][data[nominal_factors[0]] == k].to_numpy())
                 datax.append(
-                    data[real_factors[0]][data[nominal_factors[0]] == k].get_values())
+                    data[real_factors[0]][data[nominal_factors[0]] == k].to_numpy())
                 urls.append(
-                    data[self.var_name][data[nominal_factors[0]] == k].index.get_values())
+                    data[self.var_name][data[nominal_factors[0]] == k].index.to_numpy())
                 # print datax
             self.matplot_widget.compute_scatter(
                 datax, datay, real_factors[0], self.var_name, colors, labels, urls=urls)
@@ -595,14 +595,14 @@ class MultiPlotOutcomeSelectDialog(OutcomeSelectDialog):
             nominal_factors.sort(key=nlevels.get, reverse=True)
             # print nominal_factors
 
-            levels_second_factor = set(data[nominal_factors[1]].get_values())
-            levels_first_factor = set(data[nominal_factors[0]].get_values())
+            levels_second_factor = set(data[nominal_factors[1]].to_numpy())
+            levels_first_factor = set(data[nominal_factors[0]].to_numpy())
             data_lists_top = []
             for i in levels_second_factor:
                 data_list = []
                 for j in levels_first_factor:
                     data_col = data[self.var_name][(data[nominal_factors[1]] == i) &
-                                                   (data[nominal_factors[0]] == j)].get_values()
+                                                   (data[nominal_factors[0]] == j)].to_numpy()
                     data_list.append(data_col)
                 data_lists_top.append(data_list)
 
@@ -721,14 +721,14 @@ class RegressorSelectDialog(VariableSelectDialog):
                 both_data = regressor_data.join(outcome_data)
             both_data.dropna(inplace=True)
 
-            self.matplot_widget.compute_scatter(both_data[data.columns[0]].get_values(),
-                                                both_data[self.outcome_var].get_values(),
+            self.matplot_widget.compute_scatter(both_data[data.columns[0]].to_numpy(),
+                                                both_data[self.outcome_var].to_numpy(),
                                                 x_lab=self.var_name, y_lab=self.outcome_var,
-                                                urls=both_data.index.get_values())
+                                                urls=both_data.index.to_numpy())
         else:
             data2 = data.dropna()
             self.matplot_widget.compute_scatter(
-                data2.get_values(), urls=data2.index.get_values())
+                np.asarray(data2).ravel(), urls=data2.index.to_numpy())
 
     def finish_close(self):
         self.done(self.Accepted)
@@ -964,10 +964,10 @@ class ContextVariablesSelectDialog(VariableSelectDialog):
     def update_plot(self, data):
         data = data.dropna()
         self.jitter = np.random.random(len(data))
-        data_values = data.get_values()
+        data_values = np.asarray(data).ravel()
         xlimits = get_min_max_values_by_name(self.var_name)
         self.matplot_widget.compute_scatter(data_values, self.jitter, x_lab=self.var_name, xlims=xlimits,
-                                            urls=data.index.get_values())
+                                            urls=data.index.to_numpy())
         if self.current_subject is not None:
             try:
                 subj_index = data.index.get_loc(int(self.current_subject))
