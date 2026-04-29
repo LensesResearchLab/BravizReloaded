@@ -288,7 +288,7 @@ class VariableSelectDialog(QtWidgets.QDialog):
 
     def show_plot_tooltip(self, subj, position):
         message = "Subject: %s" % subj
-        QtGui.QToolTip.showText(self.matplot_widget.mapToGlobal(
+        QtWidgets.QToolTip.showText(self.matplot_widget.mapToGlobal(
             QtCore.QPoint(*position)), message, self.matplot_widget)
 
     def show_delete_menu(self, pos):

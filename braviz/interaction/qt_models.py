@@ -668,8 +668,7 @@ class NominalVariablesMeta(QAbstractTableModel):
                 self.unchecked.add(label)
             else:
                 return False
-            self.emit(
-                QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), QModelIndex, QModelIndex)
+            self.dataChanged.emit(QModelIndex, QModelIndex)
             return True
         return False
 
@@ -912,8 +911,7 @@ class DataFrameModel(QAbstractTableModel):
             self.__checked.add(idx)
         elif state == QtCore.Qt.Unchecked:
             self.__checked.remove(idx)
-        self.emit(
-            QtCore.SIGNAL("DataChanged(QModelIndex,QModelIndex)"), QModelIndex, QModelIndex)
+        self.dataChanged.emit(QModelIndex, QModelIndex)
         return True
 
     def get_item_index(self, QModelIndex):
