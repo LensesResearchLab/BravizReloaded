@@ -65,6 +65,30 @@ INITIAL_OUTCOMES = [x for x in INITIAL_OUTCOMES if x is not None]
 SAMPLE_TREE_COLUMNS = (def_vars["nom1"], def_vars["nom2"])
 
 
+def format_p_value(p):
+    """
+    Formato amigable para p-valores en notación científica cuando son muy chicos.
+
+    - NaN / None → "—"
+    - p < 1e-4 → notación científica con 2 cifras significativas (p.ej. "1.23e-40")
+    - p < 0.001 → "< 0.001"
+    - p >= 0.001 → 4 decimales (p.ej. "0.0234", "0.5000")
+    """
+    if p is None:
+        return "—"
+    try:
+        p = float(p)
+    except (TypeError, ValueError):
+        return "—"
+    if not np.isfinite(p):
+        return "—"
+    if p < 1e-4:
+        return "%.2e" % p
+    if p < 1e-3:
+        return "< 0.001"
+    return "%.4f" % p
+
+
 class LinearModelApp(QMainWindow):
     def __init__(self, scenario, server_broadcast_address, server_receive_address):
         QMainWindow.__init__(self)
@@ -77,7 +101,8 @@ class LinearModelApp(QMainWindow):
         empty_df = pd.DataFrame(columns=self.__table_cols)
         empty_df.index.name = "Coefficient"
         self.result_model = braviz_models.DataFrameModel(
-            empty_df, self.__table_cols, string_columns={0})
+            empty_df, self.__table_cols, string_columns={0},
+            column_formatters={"P Value": format_p_value})
         self.sample_model = braviz_models.SampleTree(SAMPLE_TREE_COLUMNS)
         self.plot = None
         self.plot_name = None
@@ -325,7 +350,8 @@ class LinearModelApp(QMainWindow):
             f_nom, f_dem = res.get("f_stat_df", (0, 0))
             self.ui.f_value_label.setText(
                 "F(%d,%d) = %.2f" % (f_nom, f_dem, res.get("f_stats_val", np.nan)))
-            self.ui.p_value_label.setText("P = %.6f" % res.get("f_pval", np.nan))
+            self.ui.p_value_label.setText(
+                "P = %s" % format_p_value(res.get("f_pval", np.nan)))
             coeffs_df = res["coefficients_df"]
             self.result_model.set_df(coeffs_df)
             self.coefs_df = coeffs_df

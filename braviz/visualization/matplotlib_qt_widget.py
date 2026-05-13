@@ -597,13 +597,20 @@ class CoefficientsPlot(AbstractPlot):
 
     def get_tooltip(self, event):
         y_coord = event.mouseevent.ydata
+        if y_coord is None:
+            return ""
         i = int(round(y_coord))
+        # self.centers es pd.Series con índice por nombre de coeficiente;
+        # i es una posición entera. Usamos .iloc para indexación posicional.
+        # En pandas <1.0 el [] caía a posicional como fallback; ahora no.
+        if i < 0 or i >= len(self.centers):
+            return ""
         try:
             name = self.names[i]
-            slope = self.centers[i]
+            slope = self.centers.iloc[i]
             message = "%s: %.2g" % (name, slope)
             return message
-        except IndexError:
+        except (IndexError, KeyError):
             return ""
 
 

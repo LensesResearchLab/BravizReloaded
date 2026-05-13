@@ -848,7 +848,8 @@ class DataFrameModel(QAbstractTableModel):
         checks (bool) : Display checkboxes next to the first column
     """
 
-    def __init__(self, data_frame, columns=None, string_columns=tuple(), index_as_column=True, checks=False):
+    def __init__(self, data_frame, columns=None, string_columns=tuple(), index_as_column=True, checks=False,
+                 column_formatters=None):
         if not isinstance(data_frame, pd.DataFrame):
             raise ValueError("A pandas data frame is required")
         if columns is None:
@@ -860,6 +861,9 @@ class DataFrameModel(QAbstractTableModel):
         self.__checked = set()
         self.__disabled = set()
         self.index_as_column = index_as_column
+        # Formateadores personalizados por nombre de columna. Cada valor es un
+        # callable que recibe el dato y devuelve un str.
+        self.__col_formatters = dict(column_formatters) if column_formatters else {}
         super(DataFrameModel, self).__init__()
 
     def rowCount(self, QModelIndex_parent=None, *args, **kwargs):
@@ -893,11 +897,11 @@ class DataFrameModel(QAbstractTableModel):
             else:
                 col_name = self.__cols[col - 1]
                 data = self.__df[col_name].iloc[line]
-                return self.format_data(col, data)
+                return self.format_data(col, data, col_name=col_name)
         else:
             col_name = self.__cols[col]
             data = self.__df[col_name].iloc[line]
-            return self.format_data(col, data)
+            return self.format_data(col, data, col_name=col_name)
 
     def setData(self, QModelIndex, QVariant, int_role=None):
         if int_role != QtCore.Qt.CheckStateRole or not self.__checks:
@@ -920,18 +924,22 @@ class DataFrameModel(QAbstractTableModel):
         row = QModelIndex.row()
         return self.__df.index[row]
 
-    def format_data(self, col_i, data):
+    def format_data(self, col_i, data, col_name=None):
         if col_i in self.__string_cols:
             return str(data)
-        else:
+        if col_name is not None and col_name in self.__col_formatters:
             try:
-                if isinstance(data,(int, np.integer)):
-                    ans = format(data,"d")
-                else:
-                    ans = format(data,".6f")
+                return self.__col_formatters[col_name](data)
             except Exception:
-                ans = str(data)
-            return ans
+                return str(data)
+        try:
+            if isinstance(data, (int, np.integer)):
+                ans = format(data, "d")
+            else:
+                ans = format(data, ".6f")
+        except Exception:
+            ans = str(data)
+        return ans
 
     def headerData(self, p_int, Qt_Orientation, int_role=None):
         if Qt_Orientation == QtCore.Qt.Horizontal:

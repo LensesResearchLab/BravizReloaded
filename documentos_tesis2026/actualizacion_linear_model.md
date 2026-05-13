@@ -301,3 +301,146 @@ El mismo patrón `df.loc[self.sample_manager.current_sample]` o `df.loc[sample]`
 
 Si alguno de estos módulos se renueva en el futuro, aplicar el mismo patrón `df.index.intersection(sample)`.
 
+---
+
+# Fase 5 — tooltip del Factor Plot lanza `KeyError` (2026-05-13)
+
+**Síntoma:** después de calcular la regresión lineal y ver el Factor Plot, **cada vez que el mouse se mueve sobre el plot** se imprime un traceback en la terminal (no rompe la app, pero spamea cientos de errores):
+
+```
+File "matplotlib_qt_widget.py", line 603, in get_tooltip
+    slope = self.centers[i]
+KeyError: 1
+```
+
+El usuario no veía el tooltip y la consola se llenaba de errores.
+
+## Diagnóstico
+
+En `CoefficientsPlot`:
+
+```python
+def __init__(self, axes, coefs_df, draw_intercept=False):
+    ...
+    self.centers = self._df.Slope  # pd.Series indexada por nombre de coef
+    ...
+
+def get_tooltip(self, event):
+    y_coord = event.mouseevent.ydata
+    i = int(round(y_coord))
+    try:
+        name = self.names[i]
+        slope = self.centers[i]   # ← pandas busca clave i en index de strings → KeyError
+        ...
+    except IndexError:            # ← solo atrapa IndexError, no KeyError
+        return ""
+```
+
+`self.centers` es una `pd.Series` cuyo índice son los **nombres de los coeficientes** (`"BIRTH_peso5"`, `"BIRTH_ballar5"`, …). `i` es una **posición entera** (0, 1, 2, …) calculada desde `event.mouseevent.ydata`. En pandas <1.0, `series[int]` con un índice no-numérico hacía **fallback a indexación posicional**. Desde pandas 1.0 ese fallback está deprecado y desde pandas 2.0 lanza `KeyError`. Como el código solo atrapaba `IndexError`, el error se propagaba hasta matplotlib y se imprimía en consola en cada evento de mouse.
+
+Aparte, había un bug adicional latente: si el mouse sale del `axes`, `event.mouseevent.ydata` es `None`, y `int(round(None))` lanza `TypeError`, también no atrapado.
+
+## Cambio en `braviz/visualization/matplotlib_qt_widget.py:598-607`
+
+| Problema | Código anterior | Código nuevo |
+|---|---|---|
+| Indexación posicional ambigua sobre `pd.Series` | `slope = self.centers[i]` | `slope = self.centers.iloc[i]` |
+| `int(round(None))` cuando el mouse sale del axes | sin guarda | `if y_coord is None: return ""` |
+| Bounds-check fuera del try/except | `try: ... except IndexError` | `if i < 0 or i >= len(self.centers): return ""; try: ... except (IndexError, KeyError)` |
+
+## Validación
+
+Smoke test con un `CoefficientsPlot` sintético de 3 coeficientes (con `(Intercept)` omitido para quedar en 2 filas):
+
+```
+tooltip i=1:    'BIRTH_ballar5: 0.7'
+tooltip i=0:    'BIRTH_peso5: -0.3'
+tooltip i=999:  ''
+tooltip i=None: ''
+```
+
+Cuatro casos: coordenadas válidas, primer coeficiente, fuera de rango, mouse fuera del axes. Todos pasan sin excepciones.
+
+## Resumen Fase 5
+
+Otro caso del mismo patrón de pandas <1.0 → 2.x: indexación con `[]` que **decide entre posicional o por etiqueta según el dtype del index**. El código viejo asumía fallback posicional cuando la clave era un int. La regla actual y futura: siempre usar `.iloc[i]` para posición y `.loc[label]` para etiqueta — `[]` es ambiguo.
+
+Esto NO afecta el cálculo de la regresión ni la interpretación de los resultados, solo el tooltip del Factor Plot. Pero el efecto visual era muy molesto (consola llena de tracebacks) y daba apariencia de bug grave.
+
+---
+
+# Fase 6 — p-valores muy pequeños se muestran como `0.000000`
+
+## Síntoma reportado
+
+Al correr la regresión, varios coeficientes mostraban `P Value = 0.000000` en la tabla de resultados, y el label superior `P = 0.000000` para el modelo global. El usuario verificó (en consola, en R) que los p-valores reales eran del orden de `1e-40` o menores: no eran cero, simplemente la representación con seis decimales los truncaba a cero, lo cual es **muy** confuso para la interpretación estadística (un p de `1e-40` y un p de `1e-300` se ven exactamente igual).
+
+## Diagnóstico
+
+Dos lugares formatean p-valores con `"%.6f"`:
+
+1. **Label del modelo global** (`lm_task.py:328`): `self.ui.p_value_label.setText("P = %.6f" % res.get("f_pval", np.nan))`.
+2. **Tabla de coeficientes** (`braviz/interaction/qt_models.py:923-934`, método `DataFrameModel.format_data`): aplica `format(data, ".6f")` a **todos** los floats por igual, sin distinguir columnas. Ese mismo modelo se reutiliza en muchos lugares de Braviz, así que cualquier cambio debía ser opt-in para no romper otras tablas (donde `Slope = 0.123456` sí tiene sentido).
+
+## Cambios
+
+### 1. Helper `format_p_value` en `braviz/applications/lm_task.py`
+
+Función con reglas de decisión por rango:
+
+| Rango de p | Formato |
+|---|---|
+| `NaN`, `None`, `inf`, no numérico | `"—"` |
+| `p < 1e-4` | notación científica con 2 cifras significativas (`"%.2e"`, e.g. `1.23e-40`) |
+| `1e-4 ≤ p < 1e-3` | `"< 0.001"` |
+| `p ≥ 1e-3` | 4 decimales (`"%.4f"`, e.g. `0.0234`) |
+
+El umbral `1e-4` para entrar en notación científica es la convención típica en publicaciones biomédicas; por arriba de eso, 4 decimales lee mejor que `2.34e-02`.
+
+### 2. `DataFrameModel` con formatters por columna
+
+Para no afectar otras tablas, agregué un parámetro opcional `column_formatters: dict[str, Callable]` al constructor. La firma de `format_data` se extendió con `col_name=None`, y si el nombre de columna está en el dict, se usa ese callable. Si falla, cae al formato genérico — defensivo.
+
+| Archivo | Cambio |
+|---|---|
+| `braviz/interaction/qt_models.py` | constructor acepta `column_formatters`; `data()` pasa `col_name` a `format_data()`; `format_data()` chequea el dict antes del default `%.6f` |
+| `braviz/applications/lm_task.py` (constructor `LinearModelApp`) | `DataFrameModel(..., column_formatters={"P Value": format_p_value})` |
+| `braviz/applications/lm_task.py` (`launch_regression` éxito) | `self.ui.p_value_label.setText("P = %s" % format_p_value(res.get("f_pval", np.nan)))` |
+
+Las demás tablas de Braviz que usan `DataFrameModel` (samples, variables nominales, anova, etc.) **no cambian** porque `column_formatters` es opcional y el comportamiento por defecto es idéntico al anterior.
+
+## Validación
+
+Smoke test con casos representativos:
+
+```
+NaN          -> —
+None         -> —
+string       -> —
+inf          -> —
+0.0          -> 0.00e+00
+1e-300       -> 1.00e-300
+1.234e-40    -> 1.23e-40
+1e-5         -> 1.00e-05
+9.9e-5       -> 9.90e-05
+0.0005       -> < 0.001
+0.0234       -> 0.0234
+0.5          -> 0.5000
+1.0          -> 1.0000
+```
+
+Y, en una tabla sintética de coeficientes pasada por `DataFrameModel`:
+
+```
+| Coefficient   | Slope         | T Value       | P Value       |
+| (Intercept)   | -0.691191     | -3.210000     | 1.20e-40      |
+| ageMRI        |  0.123456     |  1.100000     | 0.0234        |
+| GENDERIC      |  2.500000     | 12.500000     | 0.5000        |
+```
+
+Slope y T Value siguen con seis decimales (el default), P Value usa el formateador científico/condicional. Exactamente lo que se quería.
+
+## Resumen Fase 6
+
+Mejora de UX, no fix de bug, pero crítica para la interpretación correcta de la regresión. La arquitectura quedó como side-effect positivo: `DataFrameModel` ahora soporta formatters por columna, así que en el futuro podemos formatear "T Value" con signo explícito, "Slope" con CI entre paréntesis, etc., sin tocar el modelo base.
+
