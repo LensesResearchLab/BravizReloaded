@@ -24,7 +24,19 @@ __author__ = 'Diego'
 import logging
 
 
+import os
 import pandas as pd
+
+# On Windows, R's bin/x64 directory must be in PATH before any R DLLs are loaded.
+# rpy2 finds R_HOME but does not add R's own bin to PATH, so stats.dll and its
+# dependencies (R.dll) fail to load with "LoadLibrary failure".
+import rpy2.situation as _rpy2_situation
+_r_home = _rpy2_situation.get_r_home()
+if _r_home:
+    _r_bin = os.path.join(_r_home, "bin", "x64")
+    if _r_bin not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = _r_bin + os.pathsep + os.environ.get("PATH", "")
+
 import rpy2.rinterface
 from rpy2 import robjects
 from rpy2.robjects import default_converter, pandas2ri
@@ -100,11 +112,10 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
     if sample is not None:
         values_data_frame = values_data_frame.loc[sample]
     # remove columns with many NaNs
-    # df2=values_data_frame.dropna(1,thresh=40)
+    # pandas 3.x prohíbe argumentos posicionales en dropna; usar axis= explícito.
     n_rows, n_cols = values_data_frame.shape
-    values_data_frame.dropna(1, thresh=n_rows//10, inplace=True)
-    # df3=df2.dropna(0,thresh=200)
-    values_data_frame.dropna(0, thresh=n_cols//10, inplace=True)
+    values_data_frame.dropna(axis=1, thresh=n_rows//10, inplace=True)
+    values_data_frame.dropna(axis=0, thresh=n_cols//10, inplace=True)
     # fill nas with other values
     # shuffle
     permutation = np.random.permutation(list(range(len(values_data_frame))))
@@ -114,8 +125,8 @@ def calculate_ginni_index(outcome, data_frame, sample=None):
     values_data_frame = values_data_frame.iloc[rev_perm]
     values_data_frame.ffill(inplace=True)
     # just in case there are still nas
-    values_data_frame.dropna(0, inplace=True)
-    values_data_frame.dropna(1, inplace=True)
+    values_data_frame.dropna(axis=0, inplace=True)
+    values_data_frame.dropna(axis=1, inplace=True)
     # create R data frame
     original_column_names = values_data_frame.columns
 
@@ -399,22 +410,41 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
             assert False
     mean_sigma[outcome] = (
         np.mean(data_frame[outcome]), np.std(data_frame[outcome]))
+
+    # Pre-estandarización de Gelman en Python (reemplaza arm::standardize).
+    # Variables reales y outcome: (x - media) / (2 * sigma).
+    # Variables binarias: (x - media) / (max - min) → centering.
+    # Variables nominales con >2 niveles: sin cambio, R las codifica como factor.
+    data_frame_scaled = data_frame.copy()
+    m_y, s_y = mean_sigma[outcome]
+    if s_y > 0:
+        data_frame_scaled[outcome] = (data_frame_scaled[outcome] - m_y) / (2.0 * s_y)
+    for var, t in var_type.items():
+        if t == "r":
+            m, s = mean_sigma[var]
+            if s > 0:
+                data_frame_scaled[var] = (data_frame_scaled[var] - m) / (2.0 * s)
+        elif t == "b":
+            m, rng = mean_sigma[var]
+            if rng > 0:
+                data_frame_scaled[var] = (data_frame_scaled[var] - m) / rng
+
     # variable names can be strange (unicode) ... we are going to change them
     # to more abstract names like in anova
     standard_var_names = ["var_%d_R" % i for i in range(len(all_variables))]
     # now create a data frame with the new names
-    data_frame_std = data_frame.copy()
+    data_frame_std = data_frame_scaled.copy()
     assert np.all(data_frame_std.columns == all_variables)
     data_frame_std.columns = standard_var_names
 
     # now we are ready to go into the R world
     r_data_frame = data_frame_std
-    # create factor variables
+    # create factor variables (only nominal with >2 levels; binary is now numeric centered)
     r_environment = robjects.globalenv
     _assign_pandas_df_to_r(r_environment, "r_df", r_data_frame)
     for var, s_name in zip(all_variables, standard_var_names):
         t = var_type.get(var, "r")
-        if t != "r":
+        if t == "n":
             robjects.r('r_df["%s"] <- factor( r_df[["%s"]])' %
                        (s_name, s_name))
     r_data_frame = r_environment["r_df"]
@@ -429,18 +459,19 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
             factors.append(std_name)
         coefficients.append("*".join(factors))
     formula_str = "var_0_R ~ " + "+".join(coefficients[1:])
-    # calculate the linear model
+    # calculate the linear model on pre-standardized data (arm::standardize no longer needed)
+    # rpy2 on Windows sometimes initializes R without its base library in .libPaths().
+    # Add R.home("library") explicitly so stats (and lm) can be found.
+    robjects.r('.libPaths(unique(c(.libPaths(), file.path(R.home(), "library"))))')
+    robjects.r("library(stats)")
     robjects.r("r_lm <- lm(%s,data=r_df)" % formula_str)
-    # standardize
-    robjects.r("library('arm')")
-    robjects.r("s_lm_r <- standardize(r_lm,standardize.y=T)")
-    standardized_model = r_environment["s_lm_r"]
+    standardized_model = r_environment["r_lm"]
 
-    robjects.r("sum_r <- summary(s_lm_r)")
+    robjects.r("sum_r <- summary(r_lm)")
     fit_summary = r_environment["sum_r"]
     robjects.r(
         "f_pval_r <- pf(sum_r$fstatistic[1],sum_r$fstatistic[2],sum_r$fstatistic[3],lower.tail=FALSE)")
-    robjects.r("lm_ci_r <- confint(s_lm_r)")
+    robjects.r("lm_ci_r <- confint(r_lm)")
     conf_intervals = r_environment["lm_ci_r"]
     ses_r = fit_summary.rx2("coefficients").rx(True, 2)
     cof_t_r = fit_summary.rx2("coefficients").rx(True, 3)
@@ -477,12 +508,8 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
         orig_factors = []
         for f in factors:
             dummy_level = None
-            if f[1] == ".":
-                if f[0] == "c":
-                    # sentinel value
-                    #dummy_level = -1
-                    pass
-                f = f[2:]
+            # Sin arm, los nombres de coeficientes no tienen prefijos z./c.
+            # Los factores nominales llevan el nivel pegado al final (e.g. var_3_R2).
             if f[-1] != "R":
                 r_pos = f.rfind("R")
                 dummy_level = f[r_pos + 1:]
@@ -490,18 +517,8 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
             index = standard_var_names.index(f)
             orig_name = all_variables[index]
             if dummy_level is not None:
-                # sentinel from above
-                if dummy_level == -1:
-
-                    ls = list(labels_dicts[orig_name].items())
-                    ls.sort(key=lambda x: x[0])
-                    lst = tuple(l[1] for l in ls)
-                    label = "%s-%s" % lst
-
-                else:
-                    label = labels_dicts[orig_name][int(dummy_level)]
-                    dummy_vars_levels[orig_name][label] = int(dummy_level)
-
+                label = labels_dicts[orig_name][int(dummy_level)]
+                dummy_vars_levels[orig_name][label] = int(dummy_level)
                 orig_name_label = orig_name + "_%s" % label
             else:
                 orig_name_label = orig_name[:]
@@ -540,18 +557,8 @@ def calculate_normalized_linear_regression(outcome, regressors_data_frame, inter
     # print coefs_df
 
     # translate columns to standard names
-    std_names2orig_names = dict()
-    for var, r_var in zip(all_variables, standard_var_names):
-        t = var_type.get(var, "r")
-        if t == "r":
-            std_names2orig_names["z." + r_var] = var
-        elif t == "b":
-            std_names2orig_names["c." + r_var] = var
-        elif t == "n":
-            std_names2orig_names[r_var] = var
-        else:
-            pass
-            assert False
+    # Sin arm no hay prefijos z./c.; el nombre en R es directamente el standard_var_name.
+    std_names2orig_names = {r_var: var for var, r_var in zip(all_variables, standard_var_names)}
 
     with localconverter(default_converter + pandas2ri.converter):
         std_model = robjects.conversion.rpy2py(std_model)

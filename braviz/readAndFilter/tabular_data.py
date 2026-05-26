@@ -697,9 +697,13 @@ def get_subject_variables(subj_code, var_codes):
 def get_subjects():
     """
     Get a list subjects which exist in the database
+
+    Filtra IDs negativos (centinelas tipo INT_MIN = -2147483648 que pandas/numpy 2.x
+    inyectan al convertir NaN a int en importaciones). Un ID negativo es semánticamente
+    inválido para un sujeto y aparece como "sujeto fantasma" sin valores asociados.
     """
     conn = get_connection()
-    cur = conn.execute("SELECT subject FROM subjects ORDER BY subject")
+    cur = conn.execute("SELECT subject FROM subjects WHERE subject >= 0 ORDER BY subject")
     subj_list = [t[0] for t in cur.fetchall()]
     return subj_list
 

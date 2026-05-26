@@ -313,7 +313,7 @@ class MatplotWidget(FigureCanvasQTAgg):
             QtWidgets.QToolTip.hideText()
 
     def mouse_move_handler(self, event):
-        self.pick(event)
+        self.figure.pick(event)
 
     def mouse_click_handler(self, event):
         button = event.button
@@ -375,9 +375,9 @@ class MatplotBarPlot(AbstractPlot):
         if self.orientation == "vertical":
             self.axes.set_ylim(*ylims)
             self.axes.tick_params(
-                'y', left='off', right='on', labelleft='off', labelright='on')
+                'y', left=False, right=True, labelleft=False, labelright=True)
             self.axes.tick_params(
-                'x', top='off', bottom='on', labelbottom='on', labeltop='off')
+                'x', top=False, bottom=True, labelbottom=True, labeltop=False)
             self.axes.get_yaxis().set_label_position("right")
             self.axes.set_ylabel(col0)
             if ix_name is not None:
@@ -385,9 +385,9 @@ class MatplotBarPlot(AbstractPlot):
         else:
             self.axes.set_xlim(*ylims)
             self.axes.tick_params(
-                'y', left='on', right='off', labelleft='on', labelright='off')
+                'y', left=True, right=False, labelleft=True, labelright=False)
             self.axes.tick_params(
-                'x', top='off', bottom='on', labelbottom='on', labeltop='off')
+                'x', top=False, bottom=True, labelbottom=True, labeltop=False)
             self.axes.get_yaxis().set_label_position("left")
             self.axes.set_xlabel(col0)
             if ix_name is not None:
@@ -459,18 +459,18 @@ class MatplotBarPlot(AbstractPlot):
         ix_name = self.data.index.name
         if self.orientation == "vertical":
             self.axes.tick_params(
-                'y', left='off', right='on', labelleft='off', labelright='on')
+                'y', left=False, right=True, labelleft=False, labelright=True)
             self.axes.tick_params(
-                'x', top='off', bottom='on', labelbottom='on', labeltop='off')
+                'x', top=False, bottom=True, labelbottom=True, labeltop=False)
             self.axes.get_yaxis().set_label_position("right")
             self.axes.set_ylabel(self.col0)
             if ix_name is not None:
                 self.axes.set_xlabel(ix_name)
         else:
             self.axes.tick_params(
-                'y', left='on', right='off', labelleft='on', labelright='off')
+                'y', left=True, right=False, labelleft=True, labelright=False)
             self.axes.tick_params(
-                'x', top='off', bottom='on', labelbottom='on', labeltop='off')
+                'x', top=False, bottom=True, labelbottom=True, labeltop=False)
             self.axes.get_yaxis().set_label_position("left")
             self.axes.set_xlabel(self.col0)
             if ix_name is not None:
@@ -502,12 +502,12 @@ class MatplotBarPlot(AbstractPlot):
         col0 = data.columns[0]
         message_rows = ["%s:" % subj]
         # value
-        row = "%s : %.2f" % (col0, data.ix[subj, col0])
+        row = "%s : %.2f" % (col0, data.loc[subj, col0])
         message_rows.append(row)
         # group?
         if self.grouped:
             col1 = data.columns[1]
-            label = data.ix[subj, col1]
+            label = data.loc[subj, col1]
             if self.group_labels is not None:
                 label = self.group_labels[label]
             row = "%s : %s" % (col1, label)
@@ -559,11 +559,11 @@ class CoefficientsPlot(AbstractPlot):
         self.names = list(self._df.index)
         self.n_coefs = len(self._df)
         self.pos = list(range(self.n_coefs))
-        self.color = matplotlib.rcParams['axes.color_cycle'][1]
+        self.color = matplotlib.rcParams['axes.prop_cycle'].by_key()['color'][1]
         self.axes.tick_params(
-            'x', bottom='on', labelbottom='on', labeltop='off', top='off')
+            'x', bottom=True, labelbottom=True, labeltop=False, top=False)
         self.axes.tick_params(
-            'y', left='on', labelleft='on', labelright='off', right="off")
+            'y', left=True, labelleft=True, labelright=False, right=False)
         self.axes.yaxis.set_label_position("right")
         self.redraw()
 
@@ -597,13 +597,20 @@ class CoefficientsPlot(AbstractPlot):
 
     def get_tooltip(self, event):
         y_coord = event.mouseevent.ydata
+        if y_coord is None:
+            return ""
         i = int(round(y_coord))
+        # self.centers es pd.Series con índice por nombre de coeficiente;
+        # i es una posición entera. Usamos .iloc para indexación posicional.
+        # En pandas <1.0 el [] caía a posicional como fallback; ahora no.
+        if i < 0 or i >= len(self.centers):
+            return ""
         try:
             name = self.names[i]
-            slope = self.centers[i]
+            slope = self.centers.iloc[i]
             message = "%s: %.2g" % (name, slope)
             return message
-        except IndexError:
+        except (IndexError, KeyError):
             return ""
 
 
@@ -631,9 +638,9 @@ class ResidualsDiagnosticPlot(AbstractPlot):
         self.axes = self.fig.add_subplot(gs[1])
         self.axes.clear()
         self.axes.tick_params(
-            'x', bottom='on', labelbottom='on', labeltop='off', top='off')
+            'x', bottom=True, labelbottom=True, labeltop=False, top=False)
         self.axes.tick_params(
-            'y', left='off', labelleft='off', labelright='off', right="off")
+            'y', left=False, labelleft=False, labelright=False, right=False)
         self.axes.yaxis.set_label_position("right")
         self.axes.set_ylim(auto=True)
         # self.axes.set_ylabel("Residuals")
@@ -641,9 +648,9 @@ class ResidualsDiagnosticPlot(AbstractPlot):
         self.axes2 = self.fig.add_subplot(gs[0], sharey=self.axes)
 
         self.axes2.tick_params(
-            'x', bottom='on', labelbottom='on', labeltop='off', top='off')
+            'x', bottom=True, labelbottom=True, labeltop=False, top=False)
         self.axes2.tick_params(
-            'y', left='on', labelleft='on', labelright='off', right="off")
+            'y', left=True, labelleft=True, labelright=False, right=False)
         self.axes2.set_ylabel("Residuals")
         self.axes2.set_xlabel("Fitted")
         self.axes2.yaxis.set_label_position("left")
@@ -686,9 +693,9 @@ class MessagePlot(AbstractPlot):
 
         self.message = message
         self.axes.tick_params(
-            'x', bottom='off', labelbottom='off', labeltop='off', top='off')
+            'x', bottom=False, labelbottom=False, labeltop=False, top=False)
         self.axes.tick_params(
-            'y', left='off', labelleft='off', labelright='off', right="off")
+            'y', left=False, labelleft=False, labelright=False, right=False)
         self.axes.yaxis.set_label_position("right")
         self.redraw()
 
@@ -725,15 +732,15 @@ class ScatterPlot(AbstractPlot):
         self.axes = axes
         self.reg_line = reg_line
         self.axes.tick_params(
-            'x', bottom='on', labelbottom='on', labeltop='off', top='off')
+            'x', bottom=True, labelbottom=True, labeltop=False, top=False)
         self.axes.tick_params(
-            'y', left='off', labelleft='off', labelright='on', right="on")
+            'y', left=False, labelleft=False, labelright=True, right=True)
         self.axes.yaxis.set_label_position("right")
         self.axes.set_ylabel(ylabel)
         self.axes.set_xlabel(xlabel)
         self.axes.set_xlim(auto=True)
         self.axes.set_ylim(auto=True)
-        self.color = matplotlib.rcParams['axes.color_cycle'][0]
+        self.color = matplotlib.rcParams['axes.prop_cycle'].by_key()['color'][0]
         self.hue_labels = hue_labels
         self.qualitative_map = qualitative_map
         self.x_ticks = x_ticks
@@ -746,7 +753,7 @@ class ScatterPlot(AbstractPlot):
         self.axes.clear()
         if self.z_name is None:
             url = self.df.index
-            sns.regplot(self.x_name, self.y_name, data=self.df, fit_reg=self.reg_line,
+            sns.regplot(x=self.x_name, y=self.y_name, data=self.df, fit_reg=self.reg_line,
                         scatter_kws={"picker": 0.5, "url": url}, ax=self.axes,
                         color=self.color)
         else:
@@ -774,7 +781,7 @@ class ScatterPlot(AbstractPlot):
                 else:
                     label = "?"
                 url = df2.index
-                sns.regplot(self.x_name, self.y_name, data=df2, fit_reg=self.reg_line,
+                sns.regplot(x=self.x_name, y=self.y_name, data=df2, fit_reg=self.reg_line,
                             scatter_kws={"picker": 0.5, "url": url}, label=label, ax=self.axes,
                             color=c)
             self.add_legend()
@@ -847,9 +854,9 @@ class InterceptPlot(AbstractPlot):
         self.axes = axes
         self.ci_plot = ci_plot
         self.axes.tick_params(
-            'x', bottom='off', labelbottom='off', labeltop='off', top='off')
+            'x', bottom=False, labelbottom=False, labeltop=False, top=False)
         self.axes.tick_params(
-            'y', left='off', labelleft='off', labelright='on', right="on")
+            'y', left=False, labelleft=False, labelright=True, right=True)
         self.axes.yaxis.set_label_position("right")
         self.axes.set_ylabel(y_label)
         self.axes.set_xlabel("")
@@ -859,7 +866,7 @@ class InterceptPlot(AbstractPlot):
         self.internal_df.columns = ["y_data"]
         self.last_viewed = None
         if color is None:
-            self.color = matplotlib.rcParams['axes.color_cycle'][1]
+            self.color = matplotlib.rcParams['axes.prop_cycle'].by_key()['color'][1]
         else:
             self.color = color
         # calculate mean and confidence intervals
@@ -921,7 +928,7 @@ class InterceptPlot(AbstractPlot):
             ax.set_xticks(np.arange(0.5, len(self.arrays), 1))
             ax.set_xticklabels(self.x_ticks)
             self.axes.tick_params(
-                'x', bottom='on', labelbottom='on', labeltop='off', top='off')
+                'x', bottom=True, labelbottom=True, labeltop=False, top=False)
 
     def add_subjects(self, subjs):
         if self.subject_markers is not None:
@@ -937,10 +944,19 @@ class InterceptPlot(AbstractPlot):
         return self.last_viewed
 
 
-def _get_ci(array):
-    bootstrap = sns.algo.bootstrap(array, func=np.mean)
-    ci = tuple(sns.utils.ci(bootstrap))
-    return ci
+def _get_ci(array, n_boot=1000, ci=95):
+    # seaborn 0.12 eliminó sns.algo y sns.utils.ci.
+    # bootstrap percentile reimplementado con numpy.
+    array = np.asarray(array, dtype=float)
+    array = array[np.isfinite(array)]
+    if len(array) == 0:
+        return (np.nan, np.nan)
+    rng = np.random.default_rng()
+    idx = rng.integers(0, len(array), size=(n_boot, len(array)))
+    boot_means = np.mean(array[idx], axis=1)
+    low = (100 - ci) / 2
+    high = 100 - low
+    return tuple(np.percentile(boot_means, [low, high]))
 
 if __name__ == "__main__":
     # init widget

@@ -27,6 +27,7 @@ import PyQt5.QtWidgets as QtWidgets
 import PyQt5.QtGui as QtGui
 import PyQt5.QtCore as QtCore
 import numpy as np
+import pandas as pd
 
 import braviz
 from braviz.interaction.qt_guis.outcome_select import Ui_SelectOutcomeDialog
@@ -110,10 +111,11 @@ class VariableSelectDialog(QtWidgets.QDialog):
         self.var_name = var_name
         data = get_data_frame_by_name(self.var_name)
         data.dropna(inplace=True)
-        try:
-            self.data = data.loc[self.sample]
-        except KeyError:
-            self.data = data.loc[[]]
+        # pandas 2.0+ ya no tolera claves faltantes en .loc[lista]:
+        # lanza KeyError aunque solo falte un ID. Filtramos la intersección
+        # para conservar sólo los sujetos con valor en este DataFrame.
+        valid_subjects = data.index.intersection(self.sample)
+        self.data = data.loc[valid_subjects]
         # update scatter
         self.update_plot(self.data)
         var_description = get_var_description_by_name(var_name)
@@ -142,6 +144,11 @@ class VariableSelectDialog(QtWidgets.QDialog):
 
     def guess_max_min(self):
         data = self.data
+        if len(data) == 0:
+            self.rational["max"] = None
+            self.rational["min"] = None
+            self.rational["opt"] = None
+            return
         mini = data.min()[0]
         maxi = data.max(skipna=True)[0]
         medi = data.median()[0]
@@ -372,6 +379,8 @@ class OutcomeSelectDialog(VariableSelectDialog):
 
 
     def update_plot(self, data):
+        if not isinstance(data, (pd.DataFrame, pd.Series)):
+            return
         data2 = data.dropna()
         data_values = np.asarray(data2).ravel()
         jitter = np.random.rand(len(data_values))
