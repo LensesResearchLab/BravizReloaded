@@ -37,6 +37,9 @@ from PyQt5.QtWidgets import QMainWindow
 import numpy as np
 import pandas as pd
 
+import braviz
+import braviz.utilities
+import braviz.readAndFilter
 from braviz.interaction.qt_guis.linear_reg import Ui_LinearModel
 import braviz.interaction.qt_dialogs
 from braviz.interaction.qt_dialogs import (RegressorSelectDialog,
@@ -62,6 +65,30 @@ INITIAL_OUTCOMES = [x for x in INITIAL_OUTCOMES if x is not None]
 SAMPLE_TREE_COLUMNS = (def_vars["nom1"], def_vars["nom2"])
 
 
+def format_p_value(p):
+    """
+    Formato amigable para p-valores en notación científica cuando son muy chicos.
+
+    - NaN / None → "—"
+    - p < 1e-4 → notación científica con 2 cifras significativas (p.ej. "1.23e-40")
+    - p < 0.001 → "< 0.001"
+    - p >= 0.001 → 4 decimales (p.ej. "0.0234", "0.5000")
+    """
+    if p is None:
+        return "—"
+    try:
+        p = float(p)
+    except (TypeError, ValueError):
+        return "—"
+    if not np.isfinite(p):
+        return "—"
+    if p < 1e-4:
+        return "%.2e" % p
+    if p < 1e-3:
+        return "< 0.001"
+    return "%.4f" % p
+
+
 class LinearModelApp(QMainWindow):
     def __init__(self, scenario, server_broadcast_address, server_receive_address):
         QMainWindow.__init__(self)
@@ -74,7 +101,8 @@ class LinearModelApp(QMainWindow):
         empty_df = pd.DataFrame(columns=self.__table_cols)
         empty_df.index.name = "Coefficient"
         self.result_model = braviz_models.DataFrameModel(
-            empty_df, self.__table_cols, string_columns={0})
+            empty_df, self.__table_cols, string_columns={0},
+            column_formatters={"P Value": format_p_value})
         self.sample_model = braviz_models.SampleTree(SAMPLE_TREE_COLUMNS)
         self.plot = None
         self.plot_name = None
@@ -256,9 +284,13 @@ class LinearModelApp(QMainWindow):
         if self.outcome_var_name is not None:
             a_vars.append(self.outcome_var_name)
         whole_df = braviz_tab_data.get_data_frame_by_name(a_vars)
-        whole_df = whole_df.loc[self.sample_manager.current_sample]
+        # current_sample es frozenset; en pandas 2.x .loc[lista] con IDs
+        # faltantes lanza KeyError. Usamos intersección con el index.
+        sample = self.sample_manager.current_sample
+        valid = whole_df.index.intersection(sample)
+        whole_df = whole_df.loc[valid]
         whole_df.dropna(inplace=True)
-        self.missing = len(self.sample_manager.current_sample) - len(whole_df)
+        self.missing = len(sample) - len(whole_df)
 
         self.ui.missing_label.setText("Missing Values: %d" % self.missing)
 
@@ -288,7 +320,7 @@ class LinearModelApp(QMainWindow):
                 "Instalación típica: pip install rpy2\n\n"
                 "Detalle: %s" % (e,)
             )
-            msg.setIcon(msg.Warning)
+            msg.setIcon(QtGui.QMessageBox.Warning)
             msg.setWindowTitle("Modelo lineal — falta rpy2")
             msg.exec_()
             log.warning("LM omitido: %s", e)
@@ -303,7 +335,7 @@ class LinearModelApp(QMainWindow):
         except Exception as e:
             msg = QtGui.QMessageBox()
             msg.setText(str(e))
-            msg.setIcon(msg.Warning)
+            msg.setIcon(QtGui.QMessageBox.Warning)
             msg.setWindowTitle("lm Error")
             log.warning("lm Error")
             log.exception(e)
@@ -318,7 +350,8 @@ class LinearModelApp(QMainWindow):
             f_nom, f_dem = res.get("f_stat_df", (0, 0))
             self.ui.f_value_label.setText(
                 "F(%d,%d) = %.2f" % (f_nom, f_dem, res.get("f_stats_val", np.nan)))
-            self.ui.p_value_label.setText("P = %.6f" % res.get("f_pval", np.nan))
+            self.ui.p_value_label.setText(
+                "P = %s" % format_p_value(res.get("f_pval", np.nan)))
             coeffs_df = res["coefficients_df"]
             self.result_model.set_df(coeffs_df)
             self.coefs_df = coeffs_df
@@ -434,7 +467,8 @@ class LinearModelApp(QMainWindow):
     def draw_simple_scatter_plot(self, regressor_name):
         df = braviz_tab_data.get_data_frame_by_name(
             [self.outcome_var_name, regressor_name])
-        df = df.loc[self.sample_manager.current_sample]
+        valid = df.index.intersection(self.sample_manager.current_sample)
+        df = df.loc[valid]
         df.dropna(inplace=True)
         if braviz_tab_data.is_variable_name_real(regressor_name):
             reg_line = True
@@ -507,7 +541,8 @@ class LinearModelApp(QMainWindow):
     def draw_two_vars_scatter_plot(self, regressor1, regressor2):
         df = braviz_tab_data.get_data_frame_by_name(
             [regressor1, regressor2, self.outcome_var_name])
-        df = df.loc[self.sample_manager.current_sample]
+        valid = df.index.intersection(self.sample_manager.current_sample)
+        df = df.loc[valid]
         df.dropna(inplace=True)
         df, x_var, hue_var, outcome, labels, qualitative_map, x_labels = self.cut_and_sort(
             regressor1, regressor2, df)
@@ -668,7 +703,7 @@ class LinearModelApp(QMainWindow):
         if res == dialog.Accepted:
             # save main plot as screenshot
             scn_id = params["scn_id"]
-            pixmap = QtGui.QPixmap.grabWidget(self.plot)
+            pixmap = self.plot.grab()
             file_name = "scenario_%d.png" % scn_id
             data_root = braviz.readAndFilter.braviz_auto_dynamic_data_root()
             file_path = os.path.join(
@@ -679,13 +714,14 @@ class LinearModelApp(QMainWindow):
         log.info(state)
 
     def save_figure(self):
-        filename = str(QtGui.QFileDialog.getSaveFileName(self,
-                                                             "Save Plot", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)"))
-        self.plot.fig.savefig(filename)
+        filename, _ = QtGui.QFileDialog.getSaveFileName(self,
+                                                             "Save Plot", ".", "PDF (*.pdf);;PNG (*.png);;svg (*.svg)")
+        if filename:
+            self.plot.fig.savefig(filename)
 
     def save_data(self):
-        filename = str(QtGui.QFileDialog.getSaveFileName(self,
-                                                             "Save Data", ".", "csv (*.csv)"))
+        filename, _ = QtGui.QFileDialog.getSaveFileName(self,
+                                                             "Save Data", ".", "csv (*.csv)")
         if len(filename) > 0:
             a_vars = [self.outcome_var_name] + \
                      list(self.regressors_model.get_regressors())
@@ -843,8 +879,8 @@ class LinearModelApp(QMainWindow):
             log = logging.getLogger(__name__)
             log.info("beta1: %s", beta_1)
             log.info("beta0: %s", beta_0)
-            df3[self.outcome_var_name][l] = beta_0 + beta_1 * \
-                                                     df3[isolating_factor][l].values.squeeze().astype(float)
+            df3.loc[l, self.outcome_var_name] = beta_0 + beta_1 * \
+                                                         df3.loc[l, isolating_factor].values.squeeze().astype(float)
         df3[self.outcome_var_name] += res
         if un_standardize is False:
             return df3
@@ -908,8 +944,11 @@ class LinearModelApp(QMainWindow):
         if hue_t == "b":
             ks = sorted(labels.keys())
             pos = df2[hue_var] >= 0
-            df2[hue_var][pos] = ks[1]
-            df2[hue_var][np.logical_not(pos)] = ks[0]
+            # pandas 3.x deprecó downcasting float→int en asignaciones .loc;
+            # casteamos la columna a object antes de asignar las etiquetas originales.
+            df2[hue_var] = df2[hue_var].astype(object)
+            df2.loc[pos, hue_var] = ks[1]
+            df2.loc[~pos, hue_var] = ks[0]
         self.plot.draw_scatter(df2, x_var, outcome, hue_var=hue_var, reg_line=True, hue_labels=labels2,
                                qualitative_map=qualitative_map, x_labels=x_labels)
         self.plot.set_figure_title(
