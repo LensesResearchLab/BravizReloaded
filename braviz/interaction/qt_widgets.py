@@ -360,7 +360,12 @@ class MatplotWidget(FigureCanvas):
                 poss_ids = dict()
                 for x, y in zip(*ls.get_data()):
                         if x_var is not None:
-                            ids=data.loc[(data[x_var] == x_permutation[x]) & (data[y_var] == y)].index
+                            # matplotlib returns x positions as floats; pandas 3
+                            # disallows float scalar indexing, so coerce to int.
+                            x_idx = int(np.round(x))
+                            if x_idx < 0 or x_idx >= len(x_permutation):
+                                continue
+                            ids=data.loc[(data[x_var] == x_permutation[x_idx]) & (data[y_var] == y)].index
                         else:
                             ids=data.loc[(data[y_var] == y)].index
                         poss_ids.setdefault((x, y), set()).update(ids)
@@ -437,9 +442,11 @@ class MatplotWidget(FigureCanvas):
             if ls.get_markersize() == 10:
                 ls.set_picker(5)
                 for x, y in zip(*ls.get_data()):
-                    xx = np.round(x)
+                    xx = int(np.round(x))
                     zz = x - xx + offset
-                    zz = np.round(zz/each_width)
+                    zz = int(np.round(zz/each_width))
+                    if xx < 0 or xx >= len(x_permutation) or zz < 0 or zz >= len(z_permutation):
+                        continue
                     x_val = x_permutation[xx]
                     z_val = z_permutation[zz]
                     ids = data.loc[(data[x_name] == x_val)&(data[outcome] == y)&(data[z_name] == z_val)].index
