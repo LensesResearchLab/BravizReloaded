@@ -28,7 +28,7 @@ Braviz es una plataforma de escritorio para **análisis visual interactivo de da
 
 **Autor original:** Diego Angulo — desarrollo en Python 2.7 + PyQt4.
 
-**Proyecto de grado 2026-01 (Juanita Gil y Felipe Carvajal):** Migración completa a Python 3 + PyQt5 + bibliotecas modernas. Módulos renovados: *Subject Overview* (refactorizado con arquitectura modular MVC), *ANOVA* (rpy2 3.5+, R 4.5, pandas 2/3, PyQt5), *Linear Model* (eliminada dependencia de `arm`, estandarización en Python, 6 fases de corrección) y *Menú principal* (PyQt5, ZMQ Python 3).
+**Proyecto de grado 2026-01 (Juanita Gil y Felipe Carvajal):** Migración completa a Python 3 + PyQt5 + bibliotecas modernas. Módulos renovados: *Subject Overview* (refactorizado con arquitectura modular MVC), *ANOVA* (rpy2 3.5+, R 4.6, pandas 2/3, PyQt5), *Linear Model* (eliminada dependencia de `arm`, estandarización en Python, 6 fases de corrección) y *Menú principal* (PyQt5, ZMQ Python 3).
 
 ### Aplicaciones que componen el sistema
 
@@ -38,7 +38,7 @@ Braviz es una plataforma de escritorio para **análisis visual interactivo de da
 | **Subject Overview** | `braviz/applications/subject_overview/` (paquete) | Explorador 3D por sujeto (MRI, superficies, tractografía) |
 | **ANOVA** | `braviz/applications/anova_task.py` | Análisis de varianza sobre variables clínicas |
 | **Linear Model** | `braviz/applications/lm_task.py` | Regresión lineal normalizada con R |
-| **Correlaciones** | `braviz/applications/correlations.py` | Matrices de correlación |
+| **Correlaciones** | `braviz/applications/correlations.py` | Matrices de correlación *(pendiente — PyQt5 migrado, bug df.loc[sample] pendiente)* |
 | **fMRI Explorer** | `braviz/applications/fmri_explorer.py` | *(pendiente de migrar)* |
 | **ROI Builder** | `braviz/applications/build_roi.py` | *(pendiente de migrar)* |
 
@@ -64,7 +64,7 @@ App N ──PUSH──▶               ──PUB──▶ App N
 | `interaction/` (widgets, modelos, R) | ✅ Completo | rpy2 3.5+, PyQt5, pandas 3 |
 | `visualization/` (VTK, matplotlib) | ✅ Completo | VTK 9.6, matplotlib 3.10, seaborn 0.13 |
 | **Subject Overview** (app principal) | ✅ Completo | Nueva arquitectura MVC; flujo ZMQ end-to-end |
-| **ANOVA** | ✅ Completo | R 4.5 + paquete `car`; BD migra automáticamente |
+| **ANOVA** | ✅ Completo | R 4.6 + paquete `car`; BD migra automáticamente |
 | **Linear Model** | ✅ Completo | 6 fases de corrección; eliminada dependencia de `arm` |
 | **Menú principal** (`braviz_menu3`) | ✅ Completo | PyQt5; ZMQ bytes/strings corregido |
 | `interaction/connection.py` | ✅ Completo | ZMQ bytes vs strings (8 fixes) |
@@ -451,7 +451,7 @@ A continuación se registran los cambios realizados durante el proyecto de grado
 
 | API antigua | API nueva | Archivos afectados |
 |---|---|---|
-| `img.get_data()` | `img.get_fdata()` o `np.asanyarray(img.dataobj)` | `kmc_abstract.py`, `kmc40.py`, `kmc400.py`, `filter_fibers.py`, `images.py`, `color_fibers.py`, `readDartelTransform.py`, `read_tensor.py`, `structure_metrics.py` |
+| `img.get_data()` | `img.get_fdata()` o `np.asanyarray(img.dataobj)` | `kmc_abstract.py`, `kmc40.py`, `kmc400.py`, `filter_fibers.py`, `images.py`, `color_fibers.py`, `readDartelTransform.py`, `read_tensor.py` (en `readAndFilter/`) y `structure_metrics.py` (en `interaction/`) |
 | `img.get_affine()` | `img.affine` | Los mismos |
 | `img.get_shape()` | `img.shape` | Los mismos |
 
@@ -738,9 +738,8 @@ Creado para poder ejecutar el paquete como módulo con `python -m braviz.applica
 
 | Severidad | Archivo | Línea | Bug |
 |---|---|---|---|
-| Bajo | `qt_models.py` | ~473 | `if is_real == 1` debería ser `if is_real is None or is_real:` — funciona por coincidencia bool↔int |
-| Bajo | `r_functions.py` | ~567 | `std_model.index = data_frame.index` sin verificar longitudes — desalinearía si R dropea filas |
-| Bajo | `lm_task.py` | ~849, 904 | `df += list` alinea por posición; frágil si cambia el orden de la muestra |
+| Bajo | `r_functions.py` | 566 | `std_model.index = data_frame.index` sin verificar longitudes — desalinearía si R dropea filas |
+| Bajo | `lm_task.py` | 884, 939 | `df[col] += serie` alinea por posición; frágil si cambia el orden de la muestra |
 
 ### Patrón `df.loc[sample]` pendiente de corregir en módulos no migrados
 
